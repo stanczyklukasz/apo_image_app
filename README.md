@@ -4,7 +4,7 @@ Repozytorium aplikacji desktopowej rozwijanej na laboratoriach APO.
 
 ## Stack
 
-- Python 3.12
+- Python 3.14.5
 - uv
 - PySide6
 - NumPy
