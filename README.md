@@ -8,7 +8,7 @@ Repozytorium aplikacji desktopowej rozwijanej na laboratoriach APO.
 - uv
 - PySide6
 - NumPy
-- OpenCV
+- OpenCV (odczyt plików; algorytmy kursowe nadal ręczne)
 - pytest
 - ruff
 - pyright
@@ -29,8 +29,48 @@ uv run apo
 uv run pytest
 ```
 
-`uv run apo` otwiera puste główne okno PySide6. Można je zamknąć przyciskiem X.
-Menu i obsługa obrazów powstaną w kolejnych krokach planu laboratorium 1.
+`uv run apo` otwiera główne okno PySide6. Wybierz **Plik → Otwórz…** lub **Ctrl+O**,
+a następnie jeden lub kilka plików PNG, BMP, JPG/JPEG lub TIF/TIFF. Każdy obraz otwiera się
+w osobnym podoknie workspace; wcześniejsze zdjęcia pozostają otwarte. Kliknięcie podokna
+wybiera aktywne zdjęcie — polecenia z menu dotyczą tego dokumentu. Obrazy mają oryginalny
+rozmiar, większe można przewijać. Anulowanie lub błąd nie usuwa otwartych zdjęć.
+Program można zamknąć przez **Plik → Zakończ** lub X.
+
+| Polecenie | Skrót / działanie |
+| --- | --- |
+| Plik → Zapisz | Ctrl+S; zapis do ścieżki aktywnego obrazu; dla kopii wybór nowej nazwy |
+| Plik → Zapisz jako… | Ctrl+Shift+S; wybór nazwy i formatu |
+| Obraz → Duplikuj | Ctrl+D; niezależna kopia w nowym podoknie, bez ścieżki oryginału |
+| Plik → Zamknij obraz | Ctrl+W; zamknięcie aktywnego dokumentu |
+| Okno → Obok siebie / Kaskadowo | Rozmieszczenie podokien |
+
+Workspace jest stanem otwartych obrazów w bieżącym uruchomieniu, nie plikiem projektu.
+Zapis dotyczy pojedynczego obrazu. Zamknięcie kopii bez zapisu usuwa ją z workspace.
+
+Pozycja **O programie** otwiera dialog z informacjami o zajęciach, prowadzącej i autorze,
+zgodnie z [wymaganiami menu](docs/requirements/menu_items.md).
+
+Odczyt realizuje `OpenCvImageReader` przez `cv2.imdecode`. Dokument przechowuje
+własną tablicę NumPy `uint8`: szarości `(H, W)`, RGB `(H, W, 3)` lub RGBA `(H, W, 4)`.
+Przezroczystość PNG jest zachowana. Przy `IMREAD_UNCHANGED` czytnik zwraca orientację
+zapisaną w pikselach, bez obracania według EXIF.
+Obrazy o głębi większej niż 8 bitów na kanał otrzymują komunikat o nieobsługiwanym wariancie.
+Zapis realizuje `QtImageWriter` z PySide6. PNG/BMP/TIFF zachowują piksele szarości/RGB;
+JPEG jest formatem stratnym. Obrazy z kanałem alfa zapisuj jako PNG. Odczyt TIFF z alfa
+jest obecnie odrzucany, ponieważ sprawdzony kodek OpenCV zmieniał wartości kolorów.
+`QSaveFile` zatwierdza plik po poprawnym kodowaniu; nieudany zapis nie zmienia nazwy dokumentu.
+
+`OpenCvImageReader` w `apo.infrastructure.image_io.opencv_reader` jest zgodny
+z portem `ImageReader`. Na polecenie użytkownika OpenCV może dekodować pliki; przeliczenia
+kursowe nadal muszą być ręczne. Czytnik używa `cv2.imdecode` i jawnych pętli do przekopiowania
+kanałów BGR/BGRA na RGB/RGBA, bez `cv2.cvtColor`. Obsługuje ścieżki ze znakami Unicode,
+zachowuje szarości i alfa, a błędy oraz wyższą głębię bitową zgłasza jako `ImageReadError`.
+Jeśli wszystkie piksele RGB mają równe kanały, ręcznie rozpoznaje szarości i kopiuje wartości
+do tablicy 2D, tak jak obecny czytnik Qt; obrazy z kanałem alfa pozostają RGBA.
+Przy `IMREAD_UNCHANGED` zwraca orientację zapisaną w pikselach, bez obracania według EXIF
+([dokumentacja OpenCV](https://docs.opencv.org/4.13.0/d4/da8/group__imgcodecs.html)).
+Czytnik jest podłączony do `OpenImage` i `WorkspaceService` w `bootstrap.py`.
+`QtImageReader` pozostaje alternatywnym adapterem i jest objęty wspólnymi testami odczytu.
 
 ## Codex
 

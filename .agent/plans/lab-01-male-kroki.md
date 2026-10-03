@@ -4,7 +4,8 @@
 
 Zrealizować zakres `docs/LAB1_APOZ2026_2027.pdf` (11 pkt) stopniowo, tak aby po każdej zmianie
 dało się wskazać konkretny efekt i wyjaśnić go na zajęciach. Ten dokument jest planem przyszłej
-implementacji. Analiza jest ukończona; bieżące zlecenie obejmuje wyłącznie A01 i A02.
+implementacji. Analiza i A01–A02 są ukończone. Kolejne zlecenie obejmuje wybór, odczyt
+i wyświetlenie obrazu bez cv2; szczegóły w [planie tego wycinka](open-image-without-cv2.md).
 
 „Dashboard” oznacza główne okno aplikacji PySide6 z menu i obszarem obrazów.
 
@@ -86,27 +87,27 @@ poniższe zależności określają minimum dla zmiany kolejności.
 | --- | --- | --- | --- |
 | [x] | A01 | Uzgodnić wersję Pythona i sprawdzić środowisko. | Python 3.14.5 z `.python-version`; konfiguracja i instrukcje spójne, biblioteki importują się, kontrole przechodzą. |
 | [x] | A02 | Uruchomić puste główne okno („dashboard”). | `uv run apo` uruchamia puste okno; test w osobnym procesie potwierdza pokazanie i zakończenie po zamknięciu. |
-| [ ] | A03 | Dodać menu „Plik” i działające „Zakończ”. | Kliknięcie zamyka program. |
-| [ ] | A04 | Dodać „Otwórz” i dialog wyboru obrazu. | Filtry BMP/TIF/PNG/JPG; anulowanie działa; jeszcze bez odczytu. |
-| [ ] | A05 | Zdefiniować dokument obrazu i metadane. | Przechowuje tablicę, nazwę i ścieżkę, bez zależności od Qt. |
-| [ ] | A06 | Zdefiniować workspace z dodawaniem i wyborem dokumentu. | Dwa dokumenty mogą istnieć równocześnie; jeden jest aktywny. |
-| [ ] | A07 | Napisać odczyt jednego formatu: PNG. | Tablica ma znane wymiary i piksele; test odczytu próbki. |
-| [ ] | A08 | Ustalić reprezentację szarości/RGB na granicy I/O. | Czerwony i niebieski nie zamieniają kanałów; opisane dtype i reakcja na nieobsługiwane dane. |
-| [ ] | A09 | Wyświetlić jeden dokument jako obraz. | Po wybraniu PNG widać obraz; odczyt przez application, prezentacja w UI. |
-| [ ] | A10 | Obsłużyć nieudany odczyt. | Uszkodzony/nieobsługiwany plik daje komunikat; aplikacja dalej działa. |
-| [ ] | A11 | Dodać odczyt BMP. | BMP otwiera się; test odczytu próbki. |
-| [ ] | A12 | Dodać odczyt TIF/TIFF. | TIFF otwiera się; jawny komunikat dla nieobsługiwanej odmiany. |
-| [ ] | A13 | Dodać odczyt JPG/JPEG. | JPEG otwiera się; sprawdzone wymiary i przybliżone kolory z uwzględnieniem stratności. |
-| [ ] | A14 | Otworzyć drugi obraz w osobnym podoknie. | Otwarcie B nie zastępuje A. |
-| [ ] | A15 | Powiązać wybór podokna z aktywnym dokumentem. | Kliknięcie A/B zmienia dokument do zapisu/operacji. |
-| [ ] | A16 | Rozmieścić podokna obok siebie. | Dwa obrazy są widoczne jednocześnie. |
-| [ ] | A17 | Zamykać pojedynczy dokument. | Zamknięcie A pozostawia B; zamknięcie ostatniego nie zostawia błędnej aktywności. |
-| [ ] | A18 | Duplikować aktywny obraz. | Drugi dokument ma identyczne piksele i niezależną pamięć; test wyklucza wspólny bufor. |
-| [ ] | A19 | Dodać „Zapisz jako” dla PNG. | Zapis pod wybraną nazwą daje się ponownie otworzyć; anulowanie działa. |
-| [ ] | A20 | Dodać zwykłe „Zapisz”. | Zapis do istniejącej ścieżki; duplikat bez ścieżki przechodzi przez wybór nazwy. |
-| [ ] | A21 | Dodać zapis BMP. | Ponowny odczyt zachowuje piksele obsługiwanego obrazu. |
-| [ ] | A22 | Dodać zapis TIF/TIFF. | Ponowny odczyt zachowuje piksele obsługiwanego obrazu. |
-| [ ] | A23 | Dodać zapis JPG/JPEG i obsługę błędu zapisu. | JPEG daje się otworzyć; błąd zapisu daje komunikat i nie zmienia ścieżki dokumentu. |
+| [x] | A03 | Dodać menu „Plik” i działające „Zakończ”. | Kliknięcie zamyka program. |
+| [x] | A04 | Dodać „Otwórz” i dialog wyboru obrazu. | Filtry BMP/TIF/PNG/JPG; anulowanie działa; jeszcze bez odczytu. |
+| [x] | A05 | Zdefiniować dokument obrazu i metadane. | Przechowuje tablicę, nazwę i ścieżkę, bez zależności od Qt. |
+| [x] | A06 | Zdefiniować workspace z dodawaniem i wyborem dokumentu. | Dwa dokumenty mogą istnieć równocześnie; jeden jest aktywny. |
+| [x] | A07 | Napisać odczyt jednego formatu: PNG. | Tablica ma znane wymiary i piksele; test odczytu próbki. |
+| [x] | A08 | Ustalić reprezentację szarości/RGB na granicy I/O. | Czerwony i niebieski nie zamieniają kanałów; opisane dtype i reakcja na nieobsługiwane dane. |
+| [x] | A09 | Wyświetlić jeden dokument jako obraz. | Po wybraniu PNG widać obraz; odczyt przez application, prezentacja w UI. |
+| [x] | A10 | Obsłużyć nieudany odczyt. | Uszkodzony/nieobsługiwany plik daje komunikat; aplikacja dalej działa. |
+| [x] | A11 | Dodać odczyt BMP. | BMP otwiera się; test odczytu próbki. |
+| [x] | A12 | Dodać odczyt TIF/TIFF. | TIFF otwiera się; jawny komunikat dla nieobsługiwanej odmiany. |
+| [x] | A13 | Dodać odczyt JPG/JPEG. | JPEG otwiera się; sprawdzone wymiary i przybliżone kolory z uwzględnieniem stratności. |
+| [x] | A14 | Otworzyć drugi obraz w osobnym podoknie. | Otwarcie B nie zastępuje A. |
+| [x] | A15 | Powiązać wybór podokna z aktywnym dokumentem. | Kliknięcie A/B zmienia dokument do zapisu/operacji. |
+| [x] | A16 | Rozmieścić podokna obok siebie. | Dwa obrazy są widoczne jednocześnie. |
+| [x] | A17 | Zamykać pojedynczy dokument. | Zamknięcie A pozostawia B; zamknięcie ostatniego nie zostawia błędnej aktywności. |
+| [x] | A18 | Duplikować aktywny obraz. | Drugi dokument ma identyczne piksele i niezależną pamięć; test wyklucza wspólny bufor. |
+| [x] | A19 | Dodać „Zapisz jako” dla PNG. | Zapis pod wybraną nazwą daje się ponownie otworzyć; anulowanie działa. |
+| [x] | A20 | Dodać zwykłe „Zapisz”. | Zapis do istniejącej ścieżki; duplikat bez ścieżki przechodzi przez wybór nazwy. |
+| [x] | A21 | Dodać zapis BMP. | Ponowny odczyt zachowuje piksele obsługiwanego obrazu. |
+| [x] | A22 | Dodać zapis TIF/TIFF. | Ponowny odczyt zachowuje piksele obsługiwanego obrazu. |
+| [x] | A23 | Dodać zapis JPG/JPEG i obsługę błędu zapisu. | JPEG daje się otworzyć; błąd zapisu daje komunikat i nie zmienia ścieżki dokumentu. |
 | [ ] | A24 | Dodać „100% / piksel w piksel”. | Jeden piksel obrazu odpowiada jednemu pikselowi widoku przy zdefiniowanej obsłudze DPI; duży obraz można przewijać. |
 | [ ] | A25 | Dodać „Dopasuj do okna”. | Obraz mieści się po zmianie rozmiaru okna, z zachowaniem proporcji. |
 | [ ] | A26 | Dodać pełny ekran obrazu i wyjście przez Esc. | Aktywny obraz wypełnia widok pełnoekranowy; po wyjściu wraca poprzedni układ. |
@@ -237,6 +238,8 @@ To nie zastępuje ręcznej kontroli pełnego ekranu, wyglądu i pracy z podoknam
 - [x] Rozpisano 73 małe kroki z efektami i zależnościami.
 - [x] Rozstrzygnięto wersję Pythona (A01): 3.14.5, zgodnie z decyzją użytkownika.
 - [x] Uruchomiono puste główne okno (A02).
+- [x] Dodano menu, wybór i odczyt zdjęcia oraz jego widok bez cv2 (A03–A05, A07–A13).
+- [x] Dodano workspace, wiele podokien, aktywny kontekst, zapis i duplikowanie (A06, A14–A23).
 - [ ] Zrealizowano zadanie 1 (A02–A26).
 - [ ] Zrealizowano zadanie 2 (B01–B09).
 - [ ] Zrealizowano zadanie 3 (C01–C10).
@@ -252,6 +255,16 @@ To nie zastępuje ręcznej kontroli pełnego ekranu, wyglądu i pracy z podoknam
 - Edycja LUT i progowanie odwrotne wymagają doprecyzowania tylko zależnych kroków.
 - Nie zmieniono kodu, konfiguracji Pythona ani zależności podczas analizy.
 - Plan celowo rozbija pięć zadań na pojedyncze zlecenia. Nie narzuca liczby spotkań.
+
+Kolejna decyzja użytkownika: OpenCV dopuszczone do odczytu plików, przy zachowaniu ręcznych
+przeliczeń. Przygotowano `OpenCvImageReader` zgodny z portem `ImageReader`; do GUI zostanie
+podłączony w osobnym kroku. Dekodowanie przez `cv2.imdecode`, kanały kopiowane w pętlach,
+bez `cv2.cvtColor` i bez implementacji bibliotecznych algorytmów kursowych.
+Wspólne testy kontraktu odczytu obejmują obecnie oba czytniki. Szczegóły ograniczeń w README.
+Rozpoznawanie obrazów zapisanych jako RGB z równymi kanałami i kopiowanie ich do szarości
+są również ręczne. Weryfikacja przygotowanego czytnika: 37 testów przeszło, ruff check,
+ruff format --check i pyright bez błędów; poprawnie odczytano wszystkie 7 zdjęć z `resources/`.
+`bootstrap.py` nadal używa `QtImageReader` — podłączenie OpenCV pozostaje następnym krokiem.
 
 Realizacja A01–A02:
 
@@ -269,8 +282,19 @@ Realizacja A01–A02:
 
 Dostarczono analizę, plan 73 kroków i specyfikację zgodną z PDF-em. Ukończono A01 i A02:
 spójne środowisko Python 3.14.5 oraz puste główne okno PySide6 uruchamiane przez `uv run apo`.
-Pozostałe kroki pozostają niewykonane. Do końcowego pokazu potrzebne są wszystkie zadania
-i własne obrazy.
+Ukończono również A03–A05 i A07–A13: menu, dialog, dokument, odczyt i prezentację zdjęcia bez cv2.
+Ukończono A06 i A14–A23: workspace, wiele obrazów, wybór aktywnego dokumentu, zapis
+oraz duplikację. GUI używa już przygotowanego czytnika OpenCV. Pełny opis aktualnego wycinka:
+[workspace, zapis i duplikowanie](workspace-save-duplicate.md). Pozostają A24–A26 i dalsze grupy
+planu. Do końcowego pokazu potrzebne są wszystkie zadania i własne obrazy.
+
+Ukończony wycinek otwierania zdjęcia jest opisany w `open-image-without-cv2.md`.
+Obejmuje menu, dialog, dokument, odczyt PNG/BMP/JPEG/TIFF i widok jednego obrazu z przewijaniem.
+Nie obejmuje workspace A06, równoczesnych podokien, zapisu ani duplikacji. Odczyt przez Qt,
+bez importów cv2; zaakceptowane RGB/RGBA i szarości `uint8`.
+
+Weryfikacja otwierania zdjęcia: 18 testów przeszło; ruff check, ruff format --check i pyright
+bez błędów. Testy obejmują kolor, szarości, alfa, padding, formaty, błędy oraz menu i anulowanie.
 
 Weryfikacja A01–A02 03.10.2026: `uv run pytest` — 1 test przeszedł;
 `uv run ruff check .` i `uv run ruff format --check .` — bez błędów;

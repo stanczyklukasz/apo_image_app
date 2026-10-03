@@ -20,6 +20,20 @@ Specyfikacja i plan opisują wymagania; nie oznaczają, że funkcje już działa
 repozytorium lub organizacji aplikacji; PDF nie wydziela ich jako osobnych punktów.
 „Dashboard” w planie oznacza główne okno desktopowe z menu i obszarem obrazów.
 
+Aktualne ustalenie użytkownika: OpenCV może służyć do otwierania/dekodowania plików;
+przeliczenia i algorytmy kursowe pozostają ręczne. Przygotowano `OpenCvImageReader`
+w warstwie infrastruktury, z ręcznym kopiowaniem BGR/BGRA do RGB/RGBA. Jest już podłączony do GUI.
+Dane dokumentu są tablicami NumPy `uint8` w szarości, RGB lub RGBA; alfa jest zachowana.
+Wyższe głębie bitowe wymagają jawnego rozszerzenia, jeśli prowadzący zleci taki wariant.
+
+Workspace utrzymuje kilka dokumentów i aktywny obraz wybrany kliknięciem podokna.
+Zapis i duplikacja dotyczą tego kontekstu. Duplikat ma własną tablicę pikseli i początkowo
+nie ma ścieżki źródła; zwykły zapis pyta wtedy o nową nazwę. Zapis pod nową nazwą aktualizuje
+ścieżkę dopiero po sukcesie. Zamknięcie dokumentu nie usuwa pozostałych obrazów.
+Zapis przez Qt obsługuje PNG/BMP/JPEG/TIFF dla szarości i RGB, a RGBA zapisuje w PNG.
+TIFF z alfa nie jest obecnie przyjmowany przez czytnik OpenCV, aby nie zmieniać wartości pikseli
+przez zachowanie sprawdzonego kodeka. Jest to jawne ograniczenie integracji, nie wymóg kursu.
+
 ## Zadanie 2 — tablicowa reprezentacja histogramu / LUT (1,5 pkt)
 
 - Samodzielny algorytm tworzenia tablicy dla obrazów monochromatycznych i kolorowych.
