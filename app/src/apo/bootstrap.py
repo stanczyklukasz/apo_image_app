@@ -1,5 +1,17 @@
-"""Application composition root.
+"""Create the Qt application and run its main window."""
 
-Create and wire concrete UI/application/infrastructure objects here once implementation starts.
-Keep dependency composition out of algorithm modules.
-"""
+import sys
+
+from PySide6.QtWidgets import QApplication
+
+from apo.ui.main_window import MainWindow
+
+
+def run_application() -> int:
+    application = QApplication(sys.argv)
+    application.setApplicationName("APO")
+
+    window = MainWindow()
+    window.show()
+
+    return application.exec()

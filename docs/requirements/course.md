@@ -32,7 +32,7 @@ Aplikacja powinna umożliwiać co najmniej:
 
 ## Biblioteki
 
-- Język: Python 3.12.
+- Język: Python 3.14.5, zgodnie z `.python-version` i decyzją użytkownika.
 - GUI: PySide6.
 - Reprezentacja obrazu w pamięci: NumPy `ndarray`.
 - OpenCV jest częścią docelowego środowiska, ale gotowe implementacje algorytmów wolno stosować

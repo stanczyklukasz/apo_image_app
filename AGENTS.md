@@ -21,7 +21,7 @@ conflicting, point this out before making a choice that would affect grading.
 
 Use:
 
-- Python 3.12
+- Python 3.14.5 (pinned in `.python-version`)
 - `uv` for environment and dependency management
 - NumPy as the canonical in-memory image array representation
 - PySide6 for the desktop GUI

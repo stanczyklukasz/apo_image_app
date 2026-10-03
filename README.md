@@ -4,7 +4,7 @@ Repozytorium aplikacji desktopowej rozwijanej na laboratoriach APO.
 
 ## Stack
 
-- Python 3.14.5
+- Python 3.14.5 (wersja przypięta w `.python-version`)
 - uv
 - PySide6
 - NumPy
@@ -22,15 +22,15 @@ Następnie w PowerShell z katalogu repo:
 .\scripts\bootstrap.ps1
 ```
 
-Sprawdzenie template'u:
+Uruchomienie aplikacji i testów:
 
 ```powershell
 uv run apo
 uv run pytest
 ```
 
-Na świeżym template `uv run apo` tylko potwierdza, że pakiet jest poprawnie spięty. Pierwszym
-zadaniem na zajęciach może być stworzenie właściwego bootstrapu PySide6 i głównego okna.
+`uv run apo` otwiera puste główne okno PySide6. Można je zamknąć przyciskiem X.
+Menu i obsługa obrazów powstaną w kolejnych krokach planu laboratorium 1.
 
 ## Codex
 

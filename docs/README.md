@@ -9,3 +9,6 @@ Ten katalog rozdziela trzy typy informacji:
 
 Przed każdym laboratorium zaktualizuj odpowiedni plik `requirements/lab-XX.md` na podstawie
 najświeższej instrukcji prowadzącego.
+
+Laboratorium 1: [wymagania z PDF-a](requirements/lab-01.md) oraz
+[plan 73 małych kroków do wykonywania na zajęciach](../.agent/plans/lab-01-male-kroki.md).

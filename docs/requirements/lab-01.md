@@ -1,62 +1,110 @@
-# Laboratorium 1 — środowisko, histogram/LUT i operacje punktowe
+# Laboratorium 1 — wymagania z instrukcji laboratoryjnej
 
-Status: przygotowane jako robocza specyfikacja implementacyjna na podstawie materiałów wykładu 1.
-Przed zajęciami/zadaniem zaktualizuj ten plik, jeśli prowadzący poda nowszą instrukcję.
+Źródło podstawowe: [LAB1_APOZ2026_2027.pdf](../LAB1_APOZ2026_2027.pdf), strony 1–2.
+Zakres poniżej zastępuje wcześniejszą roboczą specyfikację opartą na wykładzie.
+Materiał pomocniczy: [wykład 1](../AlgorytmyPO-Z-2026_2027_1z4_W1.pdf).
+Instrukcja laboratoryjna ma pierwszeństwo przy różnicach zakresu.
 
-## 1. Środowisko pracy z obrazami
+Plan realizacji: [lista małych zadań](../../.agent/plans/lab-01-male-kroki.md).
+Specyfikacja i plan opisują wymagania; nie oznaczają, że funkcje już działają.
 
-Aplikacja powinna umożliwiać:
+## Zadanie 1 — środowisko pracy z obrazami (3 pkt)
 
-- wczytywanie BMP, TIF/TIFF, PNG i JPG/JPEG;
-- zapisywanie obrazu;
-- Save As;
-- duplikowanie obrazu;
-- jednoczesne wyświetlanie wielu obrazów, w tym operandów i wyniku;
-- dopasowanie obrazu do okna;
-- wyświetlenie w naturalnej rozdzielczości.
+- Wczytywanie i zapisywanie BMP, TIF, PNG i JPG.
+- Duplikowanie obrazu.
+- Jednoczesne wyświetlanie wielu obrazów, w tym operandów i wyniku.
+- Minimum trzy sposoby wyświetlania: dopasowanie do okna ustalonego przez użytkownika,
+  pełny ekran oraz naturalna rozdzielczość (piksel w piksel).
 
-## 2. Histogram / LUT
+„Zapisz jako”, aktywny dokument i zamykanie dokumentów wynikają także z ogólnych wymagań
+repozytorium lub organizacji aplikacji; PDF nie wydziela ich jako osobnych punktów.
+„Dashboard” w planie oznacza główne okno desktopowe z menu i obszarem obrazów.
 
-Dla obrazów monochromatycznych i kolorowych:
+## Zadanie 2 — tablicowa reprezentacja histogramu / LUT (1,5 pkt)
 
-- przygotować tablicową reprezentację histogramu (LUT/liczniki poziomów);
-- zliczać wartości jawnie, piksel po pikselu;
-- dla obrazu kolorowego obsługiwać kanały niezależnie;
-- przygotować prezentację tablicy LUT;
-- przygotować graficzną prezentację histogramu.
+- Samodzielny algorytm tworzenia tablicy dla obrazów monochromatycznych i kolorowych.
+- Tablica zawiera informacje do prezentacji, manipulacji lub analizy histogramu.
+- Narzędzie prezentacji **i edycji** tablicy LUT.
+- Przesuwanie okienkowe/przewijanie umożliwiające dostęp do całej tablicy.
 
-Wykres histogramu ma być zbudowany na podstawie policzonej tablicy; nie korzystaj z gotowej funkcji
-rysującej histogram jako rozwiązania zadania. Sam interfejs graficzny może używać prymitywów
-rysujących linie/prostokąty.
+Wykład, strona 3, określa edycję jako nieobowiązkową, ale PDF laboratorium jej wymaga.
+Obowiązuje zakres instrukcji laboratoryjnej.
 
-Do histogramu należy móc pokazać podstawowe informacje statystyczne wymagane przez aktualną
-instrukcję (np. liczba pikseli, średnia, mediana, odchylenie — potwierdź dokładny zestaw na zajęciach).
+W tym zadaniu „LUT” oznacza tablicę liczników histogramu. Nie utożsamiać jej automatycznie
+z tablicą przekodowania jasności stosowaną w zadaniach 4–5. PDF nie definiuje, czy edycja ma
+zmieniać tylko dane analizy, tablicę przekodowania, czy również obraz. Ten efekt wymaga ustalenia
+przed implementacją zatwierdzania edycji; samo przeliczenie liczników nie odtwarza obrazu.
 
-## 3. Manipulacje histogramem
+## Zadanie 3 — wykres histogramu i statystyki (2,5 pkt)
 
-Zakres z materiałów obejmuje:
+- Wykres słupkowy na podstawie tablicy histogramu.
+- Samodzielne, algorytmiczne normowanie wysokości słupków.
+- Opis statystycznych wielkości charakteryzujących obraz.
+- Zakaz procedur automatycznie generujących wykres słupkowy.
 
-- liniowe rozciąganie histogramu;
-- wariant z/bez przesycenia (w materiale: maksymalnie 5% pikseli dla wariantu z przesyceniem);
-- nieliniowe rozciąganie (gamma/logarytmiczne — zgodnie z aktualną instrukcją);
-- selektywne wyrównanie/equalizację implementowaną samodzielnie według algorytmu z wykładu.
+PDF nie wylicza statystyk. Wykład, strona 4, wskazuje liczbę pikseli, średnią, medianę
+i odchylenie standardowe oraz informacje o poziomach jasności. Plan przyjmuje te cztery
+statystyki na podstawie wykładu. Dopuszczalne są prymitywy rysowania Qt, np. linie/prostokąty,
+z wysokościami obliczonymi samodzielnie.
 
-Nie implementuj całego punktu 3 z góry, jeżeli prowadzący zleci tylko fragment.
+## Zadanie 4 — manipulacje histogramem (2 pkt)
 
-## 4. Operacje punktowe jednoargumentowe
+- Liniowe rozciąganie histogramu i generowanie obrazu po transformacji.
+- Selektywne wyrównanie histogramu przez equalizację i generowanie obrazu wynikowego.
+- Samodzielna implementacja, bez procedur OpenCV wykonujących te algorytmy.
 
-Zakres z materiałów:
+Wykład, strony 6–8, podaje algorytmy pomocnicze, m.in. equalizację z dystrybuantą i pierwszą
+niezerową wartością dystrybuanty. Wybór wzoru, zaokrąglanie i obsługę obrazu stałego należy zapisać
+przed implementacją. Wykład pokazuje różne warianty i wyniki — nie traktować ich jako zamiennych.
 
-- negacja;
-- redukcja liczby poziomów szarości / ponowna kwantyzacja;
-- progowanie binarne z progiem użytkownika;
-- progowanie z zachowaniem poziomów szarości.
+PDF nie żąda gamma, rozciągania logarytmicznego ani osobnego wariantu z przesyceniem 5%.
+Pozostają rozszerzeniami z wykładu, do dodania dopiero po osobnym zleceniu.
 
-Parametry operacji powinny być możliwe do podania w GUI tam, gdzie zadanie tego wymaga.
+## Zadanie 5 — operacje punktowe na obrazach monochromatycznych (2 pkt)
 
-## Kryteria implementacyjne
+- Negacja.
+- Redukcja poziomów szarości przez powtórną kwantyzację; liczba poziomów zadana przez użytkownika.
+- Progowanie binarne; próg zadany przez użytkownika przy widocznym histogramie.
+- Progowanie **odwrotne z zachowaniem poziomów szarości**; próg zadany przez użytkownika
+  przy widocznym histogramie.
+- Samodzielne implementacje, bez procedur OpenCV wykonujących te operacje.
 
-- Algorytmy z tego laboratorium są domyślnie implementowane ręcznie.
-- `cv2.calcHist`, `np.histogram`, `np.bincount`, `cv2.equalizeHist` i analogiczne skróty nie są
-  implementacją zadania.
-- Każdy algorytm ma mieć test z małą macierzą wejściową i oczekiwanym wynikiem.
+Ostatnia operacja nie jest w PDF-ie zdefiniowana wzorem. Wykład na stronach 10–11 opisuje kilka
+odmian, w tym progowanie odwrotne binarne i warianty zachowujące szarości/negację z dwoma progami.
+Nie rozstrzyga to jednoznacznie wymaganej tu operacji z jednym progiem. Przed implementacją
+potrzebny jest wzór lub przykład od prowadzącego, również dla piksela równego progowi.
+
+## Własne obrazy testowe — strona 2
+
+Przygotować własne monochromatyczne obrazy i przetestować funkcjonalności na trzech grupach:
+
+1. Histogram dwumodalny z głęboką doliną: rozdzielone zakresy jasności obiektu i tła.
+2. Zawężony zakres tonów: brak skrajnie ciemnych i skrajnie jasnych wartości.
+3. Pełny zakres tonów.
+
+Dołączyć opis wejść i obserwowanych wyników. Drobne macierze w pytest sprawdzają poprawność
+algorytmów; nie zastępują własnych obrazów do prezentacji.
+
+## Wspólne kryteria implementacyjne
+
+- Zasady repozytorium: [algorithm-policy.md](algorithm-policy.md), `AGENTS.md` i architektura.
+- Algorytmy ręczne: jawne liczniki, pętle, LUT przekodowania i kroki obliczeń.
+- `cv2.calcHist`, `np.histogram`, `np.bincount`, `cv2.equalizeHist` i analogiczne skróty
+  nie stanowią implementacji zadania.
+- Obliczenia poza UI; Qt odpowiada za prezentację i zbieranie parametrów.
+- Każdy algorytm ma małe testy: normalny przypadek, granice, dtype/zakres,
+  niepoprawne wejście i brak zmiany źródła.
+- Operacja domyślnie tworzy nowy dokument; źródło pozostaje do porównania.
+- PDF nie ustala głębokości bitowej, obsługi alfa ani wariantu transformacji koloru.
+  Plan startuje od `uint8`, szarości i RGB jako jawnego założenia technicznego.
+
+## Punktacja
+
+| Zadanie | Punkty |
+| --- | ---: |
+| 1. Środowisko pracy | 3 |
+| 2. Tablica LUT | 1,5 |
+| 3. Histogram i statystyki | 2,5 |
+| 4. Manipulacje histogramem | 2 |
+| 5. Operacje punktowe | 2 |
+| **Razem** | **11** |
