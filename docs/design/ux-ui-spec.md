@@ -118,3 +118,14 @@ Przykładowy zakres skal 10–1600% podlega sprawdzeniu ergonomii; nie stanowi w
 7. Uruchom `O programie` z launchera — tytuł i treść **byte-for-byte w UTF-8** identyczne z kontraktem, brak zmiany informacji o autorze/uczelni/prowadzącej.
 
 **Release gate:** funkcje wymagane przez PDF blokują LAB1. Migracja pełnego systemu okien (`GUI-001..004`, `UX-001`) jest **docelową decyzją architektoniczną**, ale nie jest obowiązkowym warunkiem LAB1 v0.1.0, jeżeli aktualne MDI spełnia wszystkie wymagania kursu. `GUI-000` chroni treść About i jest twardym kryterium bezpieczeństwa zmian UI.
+
+
+## Zaktualizowany UX — LAB 2 (checkpoint implementacji)
+
+Niezależne `ImageWindow` dla obrazów szarych mają menu **LAB 2 — operacje na obrazach** prowadzące do niemodalnego `Lab2Window`. Launcher nadal służy wyłącznie do otwierania i aktywowania dokumentów. LAB 1, LUT i progowanie zachowują dotychczasowe działanie.
+
+Okno LAB2 grupuje 15 akcji w jednym selektorze zadania: arytmetyka, logika, konwersja masek, wybór 16 masek dla konwolucji, Sobel, mediana i Canny. Przed wykonaniem pokazuje wyłącznie parametry właściwe danej operacji. Można wybierać i odświeżać listę otwartych operandów; błędy typu/wymiaru są zgłaszane jawnie, a wynik pojawia się w nowym oknie systemowym.
+
+W konwolucji i medianie użytkownik zawsze widzi 3 strategie brzegów; wybrana macierz maski jest pokazana jako liczby. Dla masek 0/1 obraz widoczny jest w czerni/bieli (wartość 1 rysowana jako 255), natomiast oryginalne dane i wartości piksela pozostają 0/1.
+
+**Status:** GUI zapisane w kodzie, czeka na testy Windows 11 (`docs/engineering/lab2-gui-smoke.md`).

@@ -1,0 +1,36 @@
+# LAB 2 — lista testów GUI na Windows 11 x64
+
+**Status:** przygotowane do ręcznego odbioru; nie wykonane w aktualnym środowisku (brak PySide6). **Nie zatwierdzać wydania `v0.2.0`, dopóki testy nie zostaną wykonane.**
+
+## Uruchomienie
+
+```powershell
+uv sync --group dev
+uv run apo
+uv run pytest -ra
+uv run ruff check .
+uv run ruff format --check .
+uv run pyright
+```
+
+## Operacje i oczekiwane wyniki
+
+- [ ] Otwórz `lab2_arytmetyka_A.png` i `lab2_arytmetyka_B.png`, zobacz dwa niezależne okna i menu **LAB 2 — operacje na obrazach → Arytmetyka, logika, filtry i krawędzie…**.
+- [ ] Dodaj A + B z wysyceniem. Sprawdź, że piksele o sumie ponad 255 mają wartość 255, a oryginały pozostają bez zmian.
+- [ ] Dodaj A + B bez wysycenia, porównaj obraz wynikowy. W tej wersji **każdy operand jest uprzednio liniowo zawężany do zakresu 0..floor(255/N)**.
+- [ ] Otwórz łącznie pięć monochromatycznych obrazów, wybierz cztery dodatkowe i sprawdź sumę pięciu.
+- [ ] Dodaj i pomnóż przez stałą. Sprawdź wysycenie i wariant bez wysycenia; sprawdź ujemną stałą.
+- [ ] Sprawdź różnicę A−B (ujemne wartości obcięte do 0) i różnicę bezwzględną |A−B|.
+- [ ] Wczytaj obraz o innym wymiarze lub RGB jako operand. Sprawdź czytelną walidację i brak obrazu wynikowego.
+- [ ] Sprawdź NOT/AND/OR/XOR dla obrazów monochromatycznych. Załaduj `lab2_maska_01.png` i `lab2_maska_0255.png`, przetestuj konwersję 0/1↔0/255 oraz czytelność maski 0/1 (widok 1=biały, dane nadal 1).
+- [ ] Filtry: sprawdź maski uśredniające, ważone i Gaussa; trzy warianty Laplasjanu; Sobel Gx i Gy; gradient Sobela oraz wszystkie osiem kierunków Kirscha. Upewnij się, że w dialogu widoczna jest macierz maski.
+- [ ] Zmień strategię brzegów: stała ramka wejściowa, stała ramka wyniku, odbicie `BORDER_REFLECT`. Dla obu opcji stałej ustaw wartość np. 37 i sprawdź różnicę w narożnikach.
+- [ ] Na `lab2_szum_impulsowy.png` uruchom medianę 3×3, 5×5, 7×7, 9×9, z wszystkimi trzema strategiami brzegów.
+- [ ] Na `lab2_krawedzie.png` uruchom Canny; ustaw różne progi i sprawdź, czy powstaje nowy obraz krawędzi.
+- [ ] Ponownie otwórz histogram i LUT obrazu z LAB 1; sprawdź, że działają jak wcześniej, także osobne histogramy RGB/RGBA.
+- [ ] Otwórz `O programie`. Porównaj treść z `docs/engineering/about-dialog-immutable.md`. Żaden znak nie może się różnić.
+- [ ] Zamknij obraz źródłowy i sprawdź zachowanie powiązanego okna operacji. Zamknij program i uruchom ponownie bez błędów.
+
+## Raport
+
+Do protokołu odbioru dopisz: data, Windows 11 build, Python/uv, testy PASS/FAIL, lista usterek i ewentualny tag Git. Zrzuty ekranu dla każdego zadania LAB2 i przykłady wejście/wynik powinny znaleźć się w dokumentacji oddawanej prowadzącej.

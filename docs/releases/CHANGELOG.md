@@ -47,3 +47,14 @@
 
 ## [v1.0.0] — PLANOWANE (LAB6)
 - Wydanie końcowe, build wykonywalny, przekazanie.
+
+
+## LAB2 preview — 2026-11-20 (NOT RELEASED)
+
+- Manualne operacje punktowe arytmetyczne dla 2–5 obrazów, różnica i abs różnica.
+- NOT/AND/OR/XOR, konwersja masek 0/1↔0/255.
+- Maska uśredniająca/ważona/Gauss, Laplasjan x3, Sobel x/y, Kirsch x8 i gradient Sobela.
+- Trzy polityki brzegów dla filtracji i mediany; mediana 3/5/7/9 i Canny.
+- Niemodalne narzędzie LAB2 ze wskazywaniem innych obrazów i podglądem maski, nowy wynik jako niezależny dokument.
+- Dodatkowe testy oraz własne obrazy demonstracyjne.
+- Pełne GUI QA/ruff/pyright na Windows pozostaje otwarte. Nie utworzono tagu `v0.2.0`.

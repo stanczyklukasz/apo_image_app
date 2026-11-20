@@ -22,7 +22,7 @@ conflicting, point this out before making a choice that would affect grading.
 
 ## Target GUI design (implemented in source, pending Windows GUI QA)
 
-Read `docs/design/ux-ui-spec.md` and `docs/architecture/adr/0005-launcher-native-windows.md` before UI work. The desired design is **small launcher + independent top-level ImageWindow per document + modeless ToolWindow, coordinated by WindowManager**. Do **not** build a monolithic central tabs/QSplitter/grid/dock workspace as the target. The bootstrap runs a launcher and top-level `ImageWindow` via `WindowManager` with independent tool windows. `QMdiArea` is no longer on the startup path; `document_window.py` is legacy. `GUI-000..004`, `UX-001` are implemented in source but require Windows GUI QA. Before further work read `IMPLEMENTATION_CHECKPOINT_LAB1_NATIVE.md`.
+Read `docs/design/ux-ui-spec.md` and `docs/architecture/adr/0005-launcher-native-windows.md` before UI work. The desired design is **small launcher + independent top-level ImageWindow per document + modeless ToolWindow, coordinated by WindowManager**. Do **not** build a monolithic central tabs/QSplitter/grid/dock workspace as the target. The bootstrap runs a launcher and top-level `ImageWindow` via `WindowManager` with independent tool windows. `QMdiArea` is no longer on the startup path; `document_window.py` is legacy. `GUI-000..004`, `UX-001` are implemented in source but require Windows GUI QA. Before further work read `CHECKPOINT.md` and `docs/LAB2_IMPLEMENTATION_STATUS.md`.
 
 ## Technology baseline
 
@@ -132,6 +132,10 @@ uv run pyright
 ```
 
 If a check cannot run, state why instead of pretending it passed.
+
+## Current LAB2 checkpoint
+
+The user explicitly authorized moving to LAB2 despite pending formal LAB1 Windows QA. LAB2 code is implemented provisionally; complete Windows QA before claiming v0.2.0. Read `docs/engineering/lab2-gui-smoke.md`. Do not change About text or LAB1 threshold/LUT behavior.
 
 ## Planning
 

@@ -1,3 +1,25 @@
+# Aktualny handoff LAB2 — od teraz ten prompt jest nadrzędny
+
+```text
+Pracujemy nad APO Studio, LAB2 (kod zaimplementowany, GUI Windows jeszcze NIEZWERYFIKOWANE).
+Przeczytaj: AGENTS.md, CHECKPOINT.md, docs/LAB2_IMPLEMENTATION_STATUS.md,
+docs/LAB2_APOZ2026_2027.pdf, docs/engineering/lab2-gui-smoke.md,
+docs/requirements/algorithm-policy.md, docs/engineering/about-dialog-immutable.md.
+Nie zaczynaj LAB2 od nowa: arithmetic.py, logic.py, filters.py i ui/lab2_window.py już są.
+Na Windows 11 uruchom uv sync --group dev, uv run pytest -ra,
+uv run ruff check ., uv run ruff format --check ., uv run pyright, uv run apo.
+Zrealizuj pełny smoke LAB2 z 2–5 operandami, RGB/rozmiar mismatch,
+16 maskami filtracji, 3 rodzajami brzegów, medianą 3/5/7/9, Canny.
+Sprawdź również regresję LAB1, separację RGB/RGBA histogramów,
+LUT, progowanie i tekst "O programie" (bez zmiany jednego znaku).
+Wykonaj poprawki tylko na podstawie wykrytych błędów i testów.
+Zgłoś PASS/FAIL/NOT_RUN i dowody; nie ogłaszaj v0.2.0 bez Windows QA.
+```
+
+---
+
+## Poprzedni handoff LAB1 — historyczny, nie jest już aktywnym poleceniem
+
 # Aktualny handoff LAB1_NATIVE — NAJPIERW QA na Windows 11 x64
 
 Ten plik miał wcześniej prompt fazy planowania. **Nie zaczynaj od L1-001 od zera.** Kod GUI i algorytmów już istnieje. Przeczytaj `IMPLEMENTATION_CHECKPOINT_LAB1_NATIVE.md` i oryginalny PDF.

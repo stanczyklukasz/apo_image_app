@@ -1,6 +1,6 @@
 # APO Studio — Algorytmy Przetwarzania Obrazów
 
-**LAB 1: implementacja wstępna wraz z przebudowanym natywnym GUI.** Wymagane jest jeszcze uruchomienie i testy GUI na Windows 11 x64; to **nie jest zatwierdzony release `v0.1.0`**.
+**LAB 1:** użytkownik uznał za funkcjonalnie ukończone (formalny odbiór Windows nadal otwarty). **LAB 2:** algorytmy i narzędzie GUI dodane; trwa walidacja na Windows 11 x64. Nie jest to jeszcze zatwierdzony release `v0.2.0`. Szczegóły: `docs/LAB2_IMPLEMENTATION_STATUS.md`.
 
 ## Uruchomienie na Windows 11 x64
 
@@ -30,6 +30,10 @@ uv run pyright
 - **Okna → Obok siebie / siatka / Kaskadowo:** rozmieszcza niezależne okna; **Okna → Synchronizuj powiększenie i przesuwanie** przełącza link zoom/pan.
 - **Histogram:** obrazy szare zachowują istniejący histogram **z progowaniem**. Dla RGB otwierają się 3 osobne okna histogramów (R/G/B); dla RGBA **4** (R/G/B/A), z osobnymi statystykami i ręcznymi słupkami `QPainter`. Ponowne uruchomienie aktywuje okna już otwarte. **LUT** i progowanie pozostają bez zmian. Narzędzia nie zamykają obrazu.
 - **Rezultat operacji:** zawsze nowe okno obrazu, a źródło pozostaje niezmienione.
+
+## Zakres LAB 2 (najnowsze)
+
+Z menu okna obrazu wybierz **LAB 2 — operacje na obrazach → Arytmetyka, logika, filtry i krawędzie…**. W narzędziu wybierz funkcję, opcjonalne obrazy B–E i parametry. Każdy wynik otwiera się w nowym oknie. Implementacja, polityka OpenCV i testy: [`docs/LAB2_IMPLEMENTATION_STATUS.md`](docs/LAB2_IMPLEMENTATION_STATUS.md). Checklista: [`docs/engineering/lab2-gui-smoke.md`](docs/engineering/lab2-gui-smoke.md).
 
 ## Zakres LAB 1
 

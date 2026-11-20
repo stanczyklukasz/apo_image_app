@@ -57,6 +57,9 @@ class ImageWindow(QMainWindow):
         if self._is_grayscale:
             threshold = self.menuBar().addMenu("Progowanie")
             self._action(threshold, "Progowanie na histogramie…", None, commands["histogram"])
+        lab2_menu = self.menuBar().addMenu("LAB 2 — operacje na obrazach")
+        lab2_menu.setEnabled(self._is_grayscale)
+        self._action(lab2_menu, "Arytmetyka, logika, filtry i krawędzie…", None, commands["lab2"])
         view = self.menuBar().addMenu("Widok")
         self._action(view, "Dopasuj do okna", "Ctrl+0", self.view.fit)
         self._action(view, "Oryginalny rozmiar 100%", "Ctrl+1", self.view.original)

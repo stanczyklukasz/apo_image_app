@@ -40,3 +40,8 @@ Stan bazowy `feat_apo1` przed implementacją LAB1_NATIVE (kolumna „Stan bazowy
 
 Nie przedstawiaj napisania kodu jako pełnego zaliczenia zadania. GUI, QA Windows i kompletne `pytest` nadal są wymagane. Zobacz `IMPLEMENTATION_CHECKPOINT_LAB1_NATIVE.md`.
 
+
+
+## Checkpoint implementacji LAB2 (20.11.2026)
+
+Kod dla wszystkich pięciu zadań dodany w `algorithms/arithmetic.py`, `logic.py`, `filters.py` oraz `ui/lab2_window.py`; status **IMPLEMENTED_PENDING_WIN_GUI_QA**, nie ACCEPTED. Zobacz `docs/LAB2_IMPLEMENTATION_STATUS.md` i checklistę `docs/engineering/lab2-gui-smoke.md`. Status LAB1 funkcjonalnie zaakceptowany przez użytkownika, pełen GUI gate Windows nie wykonany.

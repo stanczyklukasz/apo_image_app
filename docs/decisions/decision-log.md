@@ -34,3 +34,8 @@
 ## Dowody przed uznaniem decyzji za IMPLEMENTED
 
 Testy na małych macierzach + GUI smoke Windows + zgodność z PDF + aktualizacja macierzy wymagań. Sam dokument decyzji nie jest dowodem wykonania.
+
+
+## Checkpoint LAB 2 — wyjątek od reguły etapowania
+
+Użytkownik uznał LAB 1 za funkcjonalnie zakończony i wyraźnie polecił rozpoczęcie LAB 2. Dotychczasowy warunek pełnego Windows GUI QA LAB 1 pozostaje niezakończony; nie jest to automatycznie zatwierdzony tag `v0.1.0`. Dla LAB2 zad.1 utrzymujemy absolutny zakaz OpenCV, a zadania 2–5 zgodnie z PDF dopuszczają OpenCV. **Robocze** zasady: brak wysycenia przez wstępne skalowanie operandów do bezpiecznego zakresu, zwykła różnica ujemna obcinana do 0. Wymagają obserwacji na demo, jeśli prowadząca zdefiniuje je inaczej.
