@@ -1,78 +1,78 @@
-# APO — Algorytmy Przetwarzania Obrazów
+# APO Studio — Algorytmy Przetwarzania Obrazów
 
-Repozytorium aplikacji desktopowej rozwijanej na laboratoriach APO.
+**LAB 1: implementacja wstępna wraz z przebudowanym natywnym GUI.** Wymagane jest jeszcze uruchomienie i testy GUI na Windows 11 x64; to **nie jest zatwierdzony release `v0.1.0`**.
 
-## Stack
+## Uruchomienie na Windows 11 x64
 
-- Python 3.14.5
-- uv
-- PySide6
-- NumPy
-- OpenCV
-- pytest
-- ruff
-- pyright
-
-## Start na Windows
-
-Jeżeli `uv` nie jest jeszcze zainstalowany, zainstaluj go zgodnie z oficjalną instrukcją Astral.
-Następnie w PowerShell z katalogu repo:
+Wymaga [uv](https://docs.astral.sh/uv/) i środowiska Python określonego w `.python-version`.
 
 ```powershell
-.\scripts\bootstrap.ps1
-```
-
-Sprawdzenie template'u:
-
-```powershell
+uv sync --group dev
 uv run apo
-uv run pytest
 ```
 
-Na świeżym template `uv run apo` tylko potwierdza, że pakiet jest poprawnie spięty. Pierwszym
-zadaniem na zajęciach może być stworzenie właściwego bootstrapu PySide6 i głównego okna.
+Alternatywnie: `uv run python -m apo`.
 
-## Codex
+Aby sprawdzić projekt przed prezentacją:
 
-Codex otrzymuje główne reguły z `AGENTS.md`.
+```powershell
+uv run pytest -ra
+uv run ruff check .
+uv run ruff format --check .
+uv run pyright
+```
 
-Repo zawiera też skills:
+## Interfejs (nowa implementacja UX-02)
 
-- `$implement-course-feature`
-- `$implement-manual-algorithm`
-- `$build-ui-feature`
-- `$review-course-compliance`
+- **Launcher:** wyłącznie przycisk **Otwórz obrazy**, lista obrazów i podstawowe menu `Plik / Okna / O programie`. Dwuklik na liście aktywuje okno obrazu. Operacje i zapis są dostępne bezpośrednio w oknach obrazów; synchronizacja zoom/pan jest w `Okna`. Brak opisów instruktażowych w launcherze.
+- **Każdy obraz:** niezależne systemowe okno Windows, które można przenieść, zminimalizować i położyć obok innych. Menu `Plik / Obraz / Analiza / Przekształcenia / [Progowanie dla szarości] / Widok`; nazwy operacji są użytkowe, np. `Negacja`, `Redukcja poziomów szarości`, `Rozciąganie histogramu`, `Wyrównywanie histogramu`.
+- **Widok:** domyślnie Dopasuj do okna, oryginalny rozmiar 100%, dowolny zoom np. 73%, +/−, Ctrl+0 (Fit), Ctrl+1 (100%), Ctrl++/Ctrl+−, Ctrl+kółko (zoom), samo kółko (przewijanie), F11 (pełny ekran), Esc (powrót).
+- **Okna → Obok siebie / siatka / Kaskadowo:** rozmieszcza niezależne okna; **Okna → Synchronizuj powiększenie i przesuwanie** przełącza link zoom/pan.
+- **Histogram:** obrazy szare zachowują istniejący histogram **z progowaniem**. Dla RGB otwierają się 3 osobne okna histogramów (R/G/B); dla RGBA **4** (R/G/B/A), z osobnymi statystykami i ręcznymi słupkami `QPainter`. Ponowne uruchomienie aktywuje okna już otwarte. **LUT** i progowanie pozostają bez zmian. Narzędzia nie zamykają obrazu.
+- **Rezultat operacji:** zawsze nowe okno obrazu, a źródło pozostaje niezmienione.
 
-Przykładowe prompty:
+## Zakres LAB 1
+
+| PDF | Implementacja |
+|---|---|
+| Z1: BMP/TIF/PNG/JPG, otwieranie/zapis/duplikacja/wiele widoków, Fit/Full screen/100% | W kodzie; Windows QA oczekuje |
+| Z2: algorytm ręcznej LUT szarości/RGB, edycja, nawigacja | W kodzie: `QAbstractTableModel`, 256 wierszy, edycja kopii, reset, kroki 1/10/50 |
+| Z3: ręcznie rysowany słupkowy histogram ze statystykami | W kodzie: pętle po 256 słupkach, `QPainter`, N/średnia/mediana/σ/min/max |
+| Z4: rozciąganie i selektywna equalizacja **bez OpenCV** | W kodzie: ręczne mapowanie i CDF według W1 |
+| Z5: negacja, kwantyzacja, progowanie binarne i odwrotne przy widocznym histogramie **bez OpenCV** | W kodzie: progowanie odwrotne `p<=t→p`, `p>t→0` |
+
+Dodatkowo: tablica mapowania jasności `p→q`, link zoom/pan, praca algorytmów przez `QThreadPool`, czysty dark mode, generator własnych obrazów demo.
+
+**Polityka bibliotek:** OpenCV służy wyłącznie do dekodowania plików w LAB 1, a wymagane algorytmy są własne. Rysowanie histogramu nie korzysta z `matplotlib`, `cv2.calcHist` ani innych generatorów wykresów. Użyto standardowych komponentów PySide6.
+
+## Testy i dokumentacja dla ChatGPT / Codex CLI
+
+- [`CHECKPOINT.md`](CHECKPOINT.md) — aktywny checkpoint, decyzje i stan projektu.
+- [`IMPLEMENTATION_CHECKPOINT_LAB1_NATIVE.md`](IMPLEMENTATION_CHECKPOINT_LAB1_NATIVE.md) — wykonane funkcje, dowody testowe i niezamknięty Windows QA.
+- [`AGENTS.md`](AGENTS.md) — zasady działania agentów i ochrona materiałów kursu.
+- [`docs/engineering/codex-handoff.md`](docs/engineering/codex-handoff.md) — prompt do kolejnych zadań Codex.
+- [`docs/engineering/gui-smoke-ux03.md`](docs/engineering/gui-smoke-ux03.md) — test ręczny osobnych histogramów RGB/RGBA, menu i launchera na Windows.
+- [`docs/LAB1_APOZ2026_2027.pdf`](docs/LAB1_APOZ2026_2027.pdf) — nadrzędna instrukcja prowadzącej.
+- [`docs/engineering/about-dialog-immutable.md`](docs/engineering/about-dialog-immutable.md) — dokładny, niezmienialny tekst „O programie”.
+- [`backlog/backlog.csv`](backlog/backlog.csv) — statusy ticketów LAB1 i kolejnych wydań.
+- [`app/tests/fixtures/images`](app/tests/fixtures/images) — własne obrazy testowe (bimodalny, zawężony zakres, pełen zakres, RGB).
+
+**Sprawdzone w tej wersji:** 47 testów niezależnych od GUI oraz kompilacja źródeł — PASS. **Nie sprawdzono:** uruchomienie PySide6 ani GUI Windows (brak PySide6 i dostępu do indeksu paczek w środowisku). Żaden release nie jest jeszcze zatwierdzony.
+
+## Technologia i architektura
+
+Python 3.14.5 według repozytorium, `uv`, PySide6, NumPy, OpenCV wyłącznie I/O dla LAB1, pytest, ruff, pyright.
 
 ```text
-$build-ui-feature Przygotuj init aplikacji. Dodaj główne okno PySide6 z menu File,
-bez implementowania algorytmów. Zachowaj architekturę repo.
+LauncherWindow / ImageWindow / ToolWindows
+                 |
+           WindowManager
+                 |
+       WorkspaceService, OperationService
+          /                    \
+      Domain              Algorithms (manual)
+          \
+       Infrastructure (I/O)
 ```
 
-```text
-$implement-manual-algorithm Zaimplementuj histogram i tablicę LUT z lab-01.
-Zliczaj piksele jawnie w pętlach. Nie używaj cv2.calcHist, np.histogram ani np.bincount.
-Dodaj testy na małych macierzach.
-```
-
-```text
-$review-course-compliance Sprawdź aktualny diff pod kątem wymagań lab-01 i tego,
-czy histogram jest faktycznie policzony ręcznie.
-```
-
-## Architektura
-
-Zobacz `docs/architecture/overview.md`.
-
-W skrócie:
-
-```text
-ui -> application -> domain
-          |
-          +-------> algorithms
-
-infrastructure -> application/domain ports
-```
-
-Algorytmy pozostają niezależne od GUI.
+**„O programie” — oryginalny tytuł i tekst zachowane znak w znak. Nie zmieniać ich.**

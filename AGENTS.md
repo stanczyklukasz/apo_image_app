@@ -9,19 +9,26 @@ Treat this file as the default contract for every coding task in the repository.
 
 1. The user's explicit task is the highest-priority task instruction.
 2. Course requirements in `docs/requirements/` define what the application must do.
-3. The manual-algorithm rule below may only be relaxed when the user explicitly states that
-   the current course task allows a ready-made OpenCV/library implementation.
+3. The manual-algorithm rule may be relaxed **only for specific tasks allowed in the current PDF** and accepted in `docs/decisions/decision-log.md`: LAB2 task 2–5 currently allow OpenCV; LAB1 processing/histogram and LAB2 task 1 do not.
 4. Architecture rules in `docs/architecture/` define module boundaries.
 5. Repo-scoped Codex skills under `.codex/skills/` provide reusable workflows.
 
 Do not invent course requirements. If the available requirement documents are incomplete or
 conflicting, point this out before making a choice that would affect grading.
 
+## Frozen user-facing text — non-negotiable
+
+**DO NOT MODIFY THE CONTENT OR TITLE of the "O programie" (About) dialog, including spelling, punctuation, line breaks, and author details.** Source-of-truth and SHA-256 snapshot: `docs/engineering/about-dialog-immutable.md`, original: `app/src/apo/ui/main_window.py::_show_about`. When migrating the About action into the launcher, reuse the exact text and protect it with a regression test (ticket `GUI-000`). Updating the checksum to accommodate an accidental change is forbidden.
+
+## Target GUI design (implemented in source, pending Windows GUI QA)
+
+Read `docs/design/ux-ui-spec.md` and `docs/architecture/adr/0005-launcher-native-windows.md` before UI work. The desired design is **small launcher + independent top-level ImageWindow per document + modeless ToolWindow, coordinated by WindowManager**. Do **not** build a monolithic central tabs/QSplitter/grid/dock workspace as the target. The bootstrap runs a launcher and top-level `ImageWindow` via `WindowManager` with independent tool windows. `QMdiArea` is no longer on the startup path; `document_window.py` is legacy. `GUI-000..004`, `UX-001` are implemented in source but require Windows GUI QA. Before further work read `IMPLEMENTATION_CHECKPOINT_LAB1_NATIVE.md`.
+
 ## Technology baseline
 
 Use:
 
-- Python 3.12
+- Python 3.14.5 (pinned in `.python-version`)
 - `uv` for environment and dependency management
 - NumPy as the canonical in-memory image array representation
 - PySide6 for the desktop GUI
@@ -58,7 +65,7 @@ Read `docs/architecture/overview.md` before significant structural changes.
 
 ## Manual course algorithms — critical rule
 
-Algorithms required by the course must be implemented explicitly, step by step.
+Algorithms that the course **requires to be manual** must be implemented explicitly, step by step. For LAB2 task 2–5, OpenCV calls are allowed by the PDF instruction preceding task 2; keep documented inputs/parameters and tests. Do not apply this exception to LAB1 or LAB2 task 1.
 
 For those implementations:
 
@@ -75,8 +82,7 @@ Examples of forbidden shortcuts for a manual histogram task include `cv2.calcHis
 Examples of forbidden shortcuts for a manual equalization task include `cv2.equalizeHist` or
 using a ready-made library equalization operation as the production implementation.
 
-OpenCV/reference implementations may be used in tests as an oracle when useful, provided the
-course implementation itself remains manual and the current lab does not forbid that use.
+OpenCV/reference implementations may be used as a test oracle for manual tasks when suitable; production OpenCV algorithms are allowed only in LAB2 tasks 2–5 at this checkpoint, with documented evidence. Detailed source precedence and open decisions live in CHECKPOINT.md.
 
 The detailed policy is in `docs/requirements/algorithm-policy.md`.
 
@@ -153,3 +159,22 @@ A task is done when:
 - tests cover new algorithmic behavior;
 - checks pass or failures are explicitly reported;
 - documentation is updated when a behavior, dependency or architectural decision changes.
+
+## GUI migration safety
+
+- Keep document data in `WorkspaceService`, window handles/context in `WindowManager`, algorithms outside UI.
+- Bind per-window operations to **that ImageWindow's document_id**; multi-image operations select explicit operand IDs.
+- Keep `HistogramToolWindow` modeless with manual `QPainter` bars; do not hide mandatory threshold controls away from the visible histogram.
+- Test closing documents/tools/launcher independently, multi-monitor behavior if available, full screen, and all zoom shortcuts.
+- NEVER change `O programie` title/text (see frozen contract above).
+
+## Mandatory handoff checkpoint
+
+**Before working on any ticket, read `CHECKPOINT.md`, `docs/decisions/decision-log.md`, and `docs/engineering/codex-handoff.md`.** The original lab PDFs are present in `docs/` and outrank planning prose. Current active lab is LAB1; do not begin LAB2 work until LAB1 v0.1.0 is accepted.
+
+## Aktualny UX-03 (obowiązuje od bieżącego checkpointu)
+
+- Launcher tylko otwiera obrazy, pokazuje listę i podstawowe menu Okna; narzędzia w menu ImageWindow. Nie przywracać zbędnych przycisków i napisów w launcherze.
+- Dla RGB są 3 osobne okna histogramów; dla RGBA są 4 (R/G/B/A). Każde okno rysuje ręcznie przez HistogramPlot/QPainter.
+- `HistogramWindow` dla szarości z progowaniem, `LutDialog` i dokładna treść `O programie` mają pozostać niezmienione.
+- Przed wydaniem LAB1 uruchomić pełny smoke i pytest na Windows 11.

@@ -1,12 +1,11 @@
-"""Temporary project entry point.
+"""Command-line entry point for the desktop application."""
 
-The real PySide6 bootstrap is intentionally left for the first implementation task.
-"""
+from apo.bootstrap import run_application
 
 
-def main() -> None:
-    print("APO scaffold ready. Next step: implement the PySide6 application bootstrap.")
+def main() -> int:
+    return run_application()
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

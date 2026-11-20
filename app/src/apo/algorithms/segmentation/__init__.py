@@ -1,1 +1,0 @@
-"""algorithms segmentation package."""

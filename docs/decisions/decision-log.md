@@ -1,0 +1,36 @@
+# Dziennik decyzji — checkpoint 2026-11-20
+
+`ACCEPTED` oznacza zatwierdzone rozwiązanie projektowe, a **nie** gotowy kod. Dokument uzupełnia `open-questions.md`.
+
+| ID | Status | Decyzja | Źródło / charakter |
+|---|---|---|---|
+| DEC-01 | ACCEPTED | Dwa modele LUT: edytowalna kopia liczników histogramu (obowiązkowa) oraz mapa jasności `p→q` stosowana do nowego obrazu (extra). Edycja histogramu nie zmienia źródła; zmiana wykresu ma jawny napis „dane robocze”. | LAB1 zad.2 + W1 str.4–5,9, decyzja użytkownika o zamknięciu planu |
+| DEC-02 | ACCEPTED | Progowanie odwrotne zachowujące szarości: `p <= t ? p : 0`. Granica `t` włącznie po stronie zachowującej szarość; sterowanie przy widocznym histogramie. | Decyzja użytkownika, PDF nie podaje równania |
+| DEC-09 | ACCEPTED (OS/termin) | Windows 11 x64; deadline LAB1 i LAB2: 2026-11-20 23:00 Europe/Warsaw. | Decyzja użytkownika |
+| DEC-10 | ACCEPTED | OpenCV: odczyt plików dozwolony; LAB1 algorytmy manualne; LAB2 zad.1 bez OpenCV, zad.2–5 dopuszczają OpenCV zgodnie z instrukcją po zad.1. Zakres LAB3–4 według PDF, bez domniemania globalnej zgody. | LAB1, LAB2 (str.1), decyzja użytkownika |
+| DEC-11 | ACCEPTED | Domyślny dark mode; light mode jako extra, nie blokuje releasu. | Decyzja użytkownika |
+| UX-01 | ACCEPTED | Fit, 100%, fullscreen, przyciski i skróty +/- , dowolna skala %, Ctrl+wheel, samo wheel = scroll; wiele widocznych obrazów obowiązkowe. Dla pary okien systemowych synchronizacja zoom/pan jest dodatkiem UX-001. | LAB1 zad.1 + rozszerzenia użytkownika |
+| UX-02 | ACCEPTED (TARGET, nie wdrożone) | Docelowy UI: mały launcher, niezależne top-level ImageWindow per dokument, niemodalne ToolWindow i WindowManager. Porównanie/siatka przez ustawienie okien na pulpicie. Bez jednego dużego QSplitter/QTabWidget/dock workspace. Przejściowo obecne MDI może zapewniać LAB1 minimum. | Jawna decyzja użytkownika, ADR-0005 |
+| UX-03 | ACCEPTED / IMPLEMENTED IN CODE, GUI QA PENDING | Minimalny launcher (Otwórz + lista + podstawowe menu). Nazwy menu okna obrazu funkcjonalne. Szarości: niezmieniony histogram z progowaniem. RGB: 3 osobne niemodalne histogramy; RGBA: 4 (z alfa). LUT bez zmian. | Zatwierdzona rozmowa z użytkownikiem; EXTRA GUI ponad PDF |
+| ABOUT-01 | ACCEPTED / IMMUTABLE | **NIGDY nie zmieniaj tytułu ani tekstu „O programie”**. Dokładny tekst i jego SHA-256 zdefiniowano w `docs/engineering/about-dialog-immutable.md`; GUI-000 ma dodać test. | Jawna decyzja użytkownika |
+| REL-01 | ACCEPTED | Release osobno dla LAB1, LAB2, LAB3 itd.; nie zaczynać zakresu LAB N+1 przed zamknięciem LAB N. Extra nie blokują gate. | Decyzja użytkownika |
+| SCOPE-01 | ACCEPTED | Brak 16-bit bez wymogu z PDF; Git repo oparte na `feat_apo1`. | Decyzja użytkownika |
+
+## Wciąż otwarte / celowo nieustalone
+
+- **DEC-03:** dokładne przekształcenie operandów w trybie „bez wysycenia” LAB2. PDF podaje przykład zakresu 1–127, ale nie narzuca jednej uniwersalnej metody dla 2–5 obrazów.
+- **DEC-04:** prezentacja wyników ujemnych różnic (`signed` wewnętrznie, jawne mapowanie do widoku).
+- **DEC-05:** wybór trzech konkretnych macierzy Laplasjanu ze slajdów W2 i sposób prezentacji odpowiedzi ujemnych.
+- **DEC-06:** GraphCut czy konkretny GrabCut (LAB3); nie domniemywać.
+- **DEC-07:** zakres momentów, obwód i analiza wielu komponentów (LAB4).
+- **DEC-08:** Hough albo inpainting (LAB4); **nie przyjmować Hougha jako zatwierdzonego**.
+
+## Granica pojęć LUT
+
+- `SourceHistogramCounts`: niezmienny wynik ręcznego zliczania rzeczywistych pikseli.
+- `EditableHistogramDraft`: modyfikowalna kopia, walidacja `int >= 0`, reset i przeliczenie; po edycji wykres i statystyki mogą pokazywać dane robocze z widoczną adnotacją. Nigdy nie podmieniać niejawnie historii źródła.
+- `IntensityTransformLUT`: 256-elementowa mapa `uint8` `0..255 -> 0..255`, edycja z walidacją, akcja `Zastosuj` tworzy nowy `ImageDocument`; inny widok i inny ticket niż edycja licznika.
+
+## Dowody przed uznaniem decyzji za IMPLEMENTED
+
+Testy na małych macierzach + GUI smoke Windows + zgodność z PDF + aktualizacja macierzy wymagań. Sam dokument decyzji nie jest dowodem wykonania.

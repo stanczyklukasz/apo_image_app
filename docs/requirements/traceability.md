@@ -1,0 +1,42 @@
+# Macierz śledzenia wymagań (requirements traceability)
+
+Stan bazowy `feat_apo1` przed implementacją LAB1_NATIVE (kolumna „Stan bazowy” pozostaje historyczna). `PARTIAL` nie oznacza zaliczonego zadania. **Po każdym PR zaktualizować status i dowody.**
+
+| ID | PDF / punkty | Wymóg | Stan bazowy | Ticket(y) | Dowód odbioru |
+|---|---|---|---|---|---|
+| L1-1 | LAB1 z1 3 | I/O, duplikacja, wiele obrazów, fit/fullscreen/1:1 | PARTIAL | L1-004..L1-008 (w tym przejściowe MDI); GUI-000..004/UX-001 — docelowy UX, extra wobec PDF | UI smoke 3 skale + 4 formaty + porównanie |
+| L1-2 | LAB1 z2 1,5 | Ręczne LUT + edycja + przewijanie | PARTIAL | L1-009;L1-013..L1-015 | Edycja roboczej kopii, reset, 1/10/50, 256 poziomów, unit count; mapa p→q poza wymaganiem PDF |
+| L1-3 | LAB1 z3 2,5 | Manual histogram + statystyki | NOT_STARTED | L1-010..L1-012 | Screenshot, wyliczenie przykładowej skali i mean/median/std |
+| L1-4 | LAB1 z4 2 | Rozciąganie/equalizacja manualna | NOT_STARTED | L1-016;L1-017 | golden img i sprawdzenie zakazu cv2 |
+| L1-5 | LAB1 z5 2 | Negacja/kwantyzacja/dwa progowania, dane testowe | NOT_STARTED | L1-018..L1-022 | 4 operacje z dialogami i histogramem |
+| L2-1 | LAB2 z1 2 | Manual arytmetyka, 2–5 op., saturacja | NOT_STARTED | L2-001..L2-004 | macierze 2/3/5 i walidacja |
+| L2-2 | LAB2 z2 1 | Bitwise logic + konwersja mask | NOT_STARTED | L2-005;L2-006 | ręczne bitwise + maska |
+| L2-3 | LAB2 z3 5 | Wygładzanie/Laplace/Sobel/Kirsch/border | NOT_STARTED | L2-007..L2-011 | maske UI + test 3 brzegów |
+| L2-4 | LAB2 z4 1 | Mediana 3/5/7/9 | NOT_STARTED | L2-012 | test 4 okien i 3 brzegów |
+| L2-5 | LAB2 z5 0,5 | Canny | NOT_STARTED | L2-013 | jawna konfiguracja/test cv2.Canny dozwolone przez LAB2 |
+| L3-1 | LAB3 z1 1 | p1/p2 → q3/q4 | NOT_STARTED | L3-001 | mapowanie 4 parametrów |
+| L3-2 | LAB3 z2 4 | 2 progi/Otsu/adaptive/GraphCut | NOT_STARTED | L3-002..L3-007 | 4 demonstracje, w tym GraphCut |
+| L3-3 | LAB3 z3 2 | 4 morfologie x 2 maski | NOT_STARTED | L3-008..L3-010 | 8 kombinacji |
+| L3-4 | LAB3 z4 1 | Szkieletyzacja | NOT_STARTED | L3-011 | thin check + topologia |
+| L4-1 | LAB4 z1 3 | momenty/obwód/cechy/eksport/figury | NOT_STARTED | L4-001..L4-006 | CSV + symbole |
+| L4-2 | LAB4 z2 2 | Hough albo inpainting | NOT_STARTED | L4-007;L4-008 | Hough screenshot + wynik testów |
+| L5-1 | LAB5 pkt1 | testy wzajemne max12 | NOT_STARTED | L5-001..L5-003 | protokół testów i poprawki |
+| L5-2 | LAB5 pkt2-3 | prezentacja i opis | NOT_STARTED | L5-004;L5-005 | scenariusz + slajdy/film/dokument |
+| L6-1 | LAB6 pkt1-2 | dokumentacja + źródło + exe + Teams | NOT_STARTED | L6-001..L6-006 | archiwum + instalacja test + potwierdzenie oddania |
+
+## Zależność wymagań od decyzji GUI
+
+**Uwaga:** rodzaj okna Qt nie jest wymogiem laboratoryjnym. Docelowy wybór `UX-02` (launcher + oddzielne natywne okna) ma własne ticket GUI-000..004 i UX-001. LAB1 z1 może zostać odebrane na istniejącym MDI, jeżeli równoczesny widok obrazów i trzy tryby skalowania rzeczywiście działają. Wymóg ręcznego histogramu/edycji LUT nie ulega zmianie. `O programie` jest chronione przez `ABOUT-01`.
+
+## Aktualny stan — LAB1_NATIVE (kod wykonany, GUI niezweryfikowane)
+
+| Zadanie PDF | Kod | Testy bez GUI | GUI Windows | Odbiór |
+|---|---|---|---|---|
+| L1-1 | Launcher + ImageWindow + I/O, zoom, fullscreen, układanie | Testy GUI napisane | **NOT_RUN** | **NIE** |
+| L1-2 | Manualna LUT + QTableView edycja + skoki 1/10/50 | Testy GUI napisane; count przetestowany | **NOT_RUN** | **NIE** |
+| L1-3 | Manualny QPainter + statystyki | Testy statystyk i polityki PASS | **NOT_RUN** | **NIE** |
+| L1-4 | Manualny stretch/equalize | Testy na macierzach PASS | **NOT_RUN** | **NIE** |
+| L1-5 | Manualna negacja/kwantyzacja/progowanie + fixture | Testy na macierzach PASS | **NOT_RUN** | **NIE** |
+
+Nie przedstawiaj napisania kodu jako pełnego zaliczenia zadania. GUI, QA Windows i kompletne `pytest` nadal są wymagane. Zobacz `IMPLEMENTATION_CHECKPOINT_LAB1_NATIVE.md`.
+

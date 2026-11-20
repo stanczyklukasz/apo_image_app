@@ -1,0 +1,406 @@
+"""Rejestr natywnych okien obrazów i narzędzi — bez QMdiArea.
+
+Dokumenty należą do WorkspaceService; WindowManager utrzymuje wyłącznie widoki,
+ich geometrię i oczekujące zadania. Akcje mają jawny document_id.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Callable
+from pathlib import Path
+from uuid import UUID
+
+import numpy as np
+from numpy.typing import NDArray
+from PySide6.QtCore import QObject, QThreadPool, QTimer, Qt, Signal, Slot
+from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox, QWidget
+
+from apo.algorithms.histogram import count_histogram
+from apo.algorithms.point import (
+    apply_mapping, equalize_selective, negate, requantize, stretch_linear,
+    threshold_binary, threshold_inverse_gray,
+)
+from apo.application.operation_service import OperationService
+from apo.application.ports.image_io import ImageReadError, ImageWriteError
+from apo.application.workspace_service import WorkspaceService
+from apo.domain.image_document import ImageDocument
+from apo.ui.channel_histogram_window import ChannelHistogramWindow
+from apo.ui.histogram_window import HistogramWindow
+from apo.ui.image_window import ImageWindow
+from apo.ui.lut_dialog import LutDialog
+from apo.ui.operation_worker import ImageOperationJob
+from apo.ui.operations_window import OperationsWindow
+
+
+class WindowManager(QObject):
+    changed = Signal()
+    operation_finished = Signal(str)
+
+    def __init__(self, service: WorkspaceService, owner: QWidget) -> None:
+        super().__init__(owner)
+        self.service = service
+        self.owner = owner
+        self.images: dict[UUID, ImageWindow] = {}
+        self.tools: dict[tuple[UUID, str], QWidget] = {}
+        self._operation_service = OperationService(service.workspace)
+        self._workers = QThreadPool(self)
+        self._jobs: dict[object, ImageOperationJob] = {}
+        self._sync_enabled = False
+        self._propagating = False
+
+    @property
+    def busy(self) -> bool:
+        return bool(self._jobs)
+
+    def open_dialog(self) -> None:
+        paths, _ = QFileDialog.getOpenFileNames(
+            self.owner, "Otwórz obrazy", "",
+            "Obrazy (*.bmp *.tif *.tiff *.png *.jpg *.jpeg);;Wszystkie pliki (*)",
+        )
+        for filename in paths:
+            try:
+                self.open_path(Path(filename))
+            except ImageReadError as error:
+                QMessageBox.warning(self.owner, "Błąd otwierania", f"{filename}\n{error}")
+
+    def open_path(self, path: Path) -> ImageDocument:
+        document = self.service.open(path)
+        self._add_image(document)
+        return document
+
+    def _add_image(self, document: ImageDocument) -> None:
+        doc_id = document.document_id
+        callbacks: dict[str, Callable[[], None]] = {
+            "open": self.open_dialog,
+            "save": lambda *_, key=doc_id: self.save(key),
+            "save_as": lambda *_, key=doc_id: self.save_as(key),
+            "duplicate": lambda *_, key=doc_id: self.duplicate(key),
+            "lut": lambda *_, key=doc_id: self.show_lut(key),
+            "histogram": lambda *_, key=doc_id: self.show_histogram(key),
+            "operations": lambda *_, key=doc_id: self.show_operations(key),
+            "negate": lambda *_, key=doc_id: self.show_operations(key, "negate"),
+            "requantize": lambda *_, key=doc_id: self.show_operations(key, "requantize"),
+            "stretch": lambda *_, key=doc_id: self.show_operations(key, "stretch"),
+            "equalize": lambda *_, key=doc_id: self.show_operations(key, "equalize"),
+        }
+        window = ImageWindow(document, callbacks)
+        self.images[doc_id] = window
+        window.closed.connect(self._closed_image)
+        window.activated.connect(self.activate_context)
+        window.view.scale_changed.connect(lambda value, key=doc_id: self._sync_scale(key, value))
+        window.view.position_changed.connect(lambda x, y, key=doc_id: self._sync_position(key, x, y))
+        window.show()
+        QTimer.singleShot(0, window.view.fit)
+        self.service.select(doc_id)
+        self.changed.emit()
+
+    def activate_context(self, document_id: UUID) -> None:
+        if document_id in self.images:
+            self.service.select(document_id)
+            self.changed.emit()
+
+    def activate(self, document_id: UUID) -> None:
+        window = self.images.get(document_id)
+        if window is not None:
+            if window.isMinimized():
+                window.showNormal()
+            window.raise_()
+            window.activateWindow()
+            self.activate_context(document_id)
+
+    def _closed_image(self, document_id: UUID) -> None:
+        if document_id not in self.images:
+            return
+        self.images.pop(document_id, None)
+        for key in list(self.tools):
+            if key[0] == document_id:
+                tool = self.tools.pop(key)
+                tool.close()
+        self.service.close(document_id)
+        self.changed.emit()
+
+    def close_image(self, document_id: UUID) -> None:
+        window = self.images.get(document_id)
+        if window is not None:
+            window.close()
+
+    def close_all(self) -> None:
+        for doc_id in list(self.images):
+            self.close_image(doc_id)
+
+    def duplicate(self, document_id: UUID) -> None:
+        if document_id in self.images:
+            self._add_image(self.service.duplicate(document_id))
+
+    def save(self, document_id: UUID) -> None:
+        if document_id not in self.images:
+            return
+        document = self.service.workspace.get(document_id)
+        if document.path is None:
+            self.save_as(document_id)
+        else:
+            self._write(document_id, None)
+
+    def save_as(self, document_id: UUID) -> None:
+        if document_id not in self.images:
+            return
+        document = self.service.workspace.get(document_id)
+        filters = {
+            "PNG (*.png)": ".png",
+            "BMP (*.bmp)": ".bmp",
+            "JPEG (*.jpg *.jpeg)": ".jpg",
+            "TIFF (*.tif *.tiff)": ".tif",
+        }
+        initial = str(document.path) if document.path else f"{document.name}.png"
+        preferred_suffix = Path(initial).suffix.lower()
+        default_filter = next(
+            (k for k, v in filters.items() if preferred_suffix in (v, ".jpeg" if v == ".jpg" else ".tiff" if v == ".tif" else "")),
+            "PNG (*.png)",
+        )
+        filename, selected = QFileDialog.getSaveFileName(
+            self.owner, "Zapisz obraz jako", initial, ";;".join(filters), default_filter,
+        )
+        if filename:
+            path = Path(filename)
+            if not path.suffix:
+                path = path.with_suffix(filters.get(selected, ".png"))
+            self._write(document_id, path)
+
+    def _write(self, document_id: UUID, path: Path | None) -> None:
+        try:
+            self.service.save(document_id, path)
+        except ImageWriteError as error:
+            QMessageBox.warning(self.owner, "Błąd zapisu", str(error))
+            return
+        doc = self.service.workspace.get(document_id)
+        self.images[document_id].setWindowTitle(doc.name)
+        self.changed.emit()
+
+    def _show_tool(self, document_id: UUID, kind: str, factory: Callable[[], QWidget]) -> QWidget | None:
+        if document_id not in self.images:
+            return None
+        key = (document_id, kind)
+        existing = self.tools.get(key)
+        if existing is not None:
+            existing.show()
+            existing.raise_()
+            existing.activateWindow()
+            return existing
+        tool = factory()
+        tool.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        self.tools[key] = tool
+        tool.destroyed.connect(lambda *_, k=key: self.tools.pop(k, None))
+        tool.show()
+        return tool
+
+    def show_histogram(self, document_id: UUID) -> None:
+        """Szarości: niezmieniony histogram z progowaniem.
+
+        RGB/RGBA: osobne, niezależne okno dla każdego kanału. Ponowne wywołanie
+        aktywuje otwarte okna zamiast tworzyć duplikaty. LUT pozostaje niezależna.
+        """
+        if document_id not in self.images:
+            return
+        try:
+            doc = self.service.workspace.get(document_id)
+            if doc.pixels.ndim == 2:
+
+                def build_gray() -> QWidget:
+                    counts = self.service.histogram(document_id)
+                    dialog = HistogramWindow(doc, counts)
+                    dialog.threshold_requested.connect(self._on_threshold)
+                    return dialog
+
+                self._show_tool(document_id, "histogram", build_gray)
+                return
+
+            # Ręczne zliczanie włącznie z alfa; nie zmieniamy kontraktu LUT.
+            counts = count_histogram(doc.pixels, include_alpha=True)
+            new_windows: list[tuple[int, QWidget]] = []
+            for index, name in enumerate(("R", "G", "B", "A")[: counts.shape[1]]):
+                kind = f"histogram_{name}"
+                was_open = (document_id, kind) in self.tools
+
+                def build_channel(i: int = index) -> QWidget:
+                    return ChannelHistogramWindow(doc, counts[:, i], i)
+
+                tool = self._show_tool(document_id, kind, build_channel)
+                if tool is not None and not was_open:
+                    new_windows.append((index, tool))
+            self._position_channel_histograms(document_id, new_windows)
+        except ValueError as error:
+            QMessageBox.warning(self.owner, "Histogram", str(error))
+
+    def _position_channel_histograms(
+        self, document_id: UUID, windows: list[tuple[int, QWidget]]
+    ) -> None:
+        """Ułóż tylko nowe okna; nigdy nie przestawiaj ręcznie ułożonych."""
+        if not windows:
+            return
+        image_window = self.images.get(document_id)
+        if image_window is None:
+            return
+        screen = (
+            QApplication.screenAt(image_window.frameGeometry().center())
+            or QApplication.primaryScreen()
+        )
+        if screen is None:
+            return
+        area = screen.availableGeometry()
+        tile_width = min(465, max(220, (area.width() - 36) // 2))
+        tile_height = min(355, max(180, (area.height() - 48) // 2))
+        start_x = max(area.left(), area.right() - 2 * tile_width - 12)
+        start_y = area.top() + 12
+        for index, window in windows:
+            column, row = index % 2, index // 2
+            window.setGeometry(
+                start_x + column * tile_width,
+                start_y + row * tile_height,
+                tile_width,
+                tile_height,
+            )
+
+    def show_lut(self, document_id: UUID) -> None:
+        def build() -> QWidget:
+            doc = self.service.workspace.get(document_id)
+            counts = self.service.histogram(document_id)
+            dialog = LutDialog(doc, counts)
+            dialog.mapping_applied.connect(
+                lambda values, key=document_id: self.run_algorithm(
+                    key, "LUT przekodowania", lambda pix: apply_mapping(pix, values)
+                )
+            )
+            return dialog
+        try:
+            self._show_tool(document_id, "lut", build)
+        except ValueError as error:
+            QMessageBox.warning(self.owner, "LUT", str(error))
+
+    def show_operations(self, document_id: UUID, operation: str | None = None) -> None:
+        def build() -> QWidget:
+            doc = self.service.workspace.get(document_id)
+            tool = OperationsWindow(doc)
+            tool.requested.connect(self._on_operation)
+            return tool
+        tool = self._show_tool(document_id, "operations", build)
+        if isinstance(tool, OperationsWindow) and operation is not None:
+            index = tool.operation.findData(operation)
+            if index >= 0:
+                tool.operation.setCurrentIndex(index)
+
+    def _on_operation(self, document_id: UUID, key: str, params: object) -> None:
+        if key in ("binary", "inverse"):
+            self.show_histogram(document_id)
+            return
+        if not isinstance(params, dict):
+            return
+        if key == "negate":
+            self.run_algorithm(document_id, "negacja", negate)
+        elif key == "requantize":
+            level = int(params["levels"])
+            self.run_algorithm(document_id, f"kwantyzacja {level} poziomów", lambda pix: requantize(pix, level))
+        elif key == "equalize":
+            self.run_algorithm(document_id, "equalizacja selektywna", equalize_selective)
+        elif key == "stretch":
+            lo = None if params["auto"] else int(params["source_min"])
+            hi = None if params["auto"] else int(params["source_max"])
+            dest_lo, dest_hi = int(params["target_min"]), int(params["target_max"])
+            self.run_algorithm(document_id, "rozciąganie liniowe", lambda pix: stretch_linear(pix, lo, hi, dest_lo, dest_hi))
+
+    def _on_threshold(self, document_id: UUID, key: str, threshold: int) -> None:
+        if key == "binary":
+            self.run_algorithm(document_id, f"progowanie binarne t={threshold}", lambda pix: threshold_binary(pix, threshold))
+        elif key == "inverse":
+            self.run_algorithm(document_id, f"progowanie odwrotne t={threshold}", lambda pix: threshold_inverse_gray(pix, threshold))
+
+    def run_algorithm(
+        self, source_id: UUID, label: str,
+        algorithm: Callable[[NDArray[np.uint8]], NDArray[np.uint8]],
+    ) -> None:
+        if source_id not in self.images:
+            return
+        document = self.service.workspace.get(source_id)
+        if document.pixels.ndim != 2:
+            QMessageBox.warning(self.owner, "Operacja LAB 1", "Operacje punktowe LAB 1 wymagają obrazu monochromatycznego (skala szarości).")
+            return
+        job = ImageOperationJob(source_id, label, document.pixels, algorithm)
+        self._jobs[job.token] = job
+        job.signals.completed.connect(self._on_completed, Qt.ConnectionType.QueuedConnection)
+        job.signals.failed.connect(self._on_failed, Qt.ConnectionType.QueuedConnection)
+        self._workers.start(job)
+        self.changed.emit()
+
+    @Slot(object)
+    def _on_completed(self, info: object) -> None:
+        token, source_id, label, pixels = info
+        self._jobs.pop(token, None)
+        if source_id in self.images:
+            try:
+                result = self._operation_service.add_result(source_id, label, pixels)
+                self._add_image(result)
+            except (ValueError, KeyError) as error:
+                QMessageBox.warning(self.owner, "Wynik operacji", str(error))
+        self.changed.emit()
+
+    @Slot(object)
+    def _on_failed(self, info: object) -> None:
+        token, message = info
+        self._jobs.pop(token, None)
+        QMessageBox.warning(self.owner, "Błąd operacji", str(message))
+        self.changed.emit()
+
+    def set_link_enabled(self, enabled: bool) -> None:
+        self._sync_enabled = enabled
+
+    def _sync_scale(self, source_id: UUID, percent: float) -> None:
+        if not self._sync_enabled or self._propagating:
+            return
+        self._propagating = True
+        try:
+            for doc_id, window in self.images.items():
+                if doc_id != source_id:
+                    window.view.set_scale(max(1, min(1600, percent)))
+        finally:
+            self._propagating = False
+
+    def _sync_position(self, source_id: UUID, x: float, y: float) -> None:
+        if not self._sync_enabled or self._propagating:
+            return
+        self._propagating = True
+        try:
+            for doc_id, window in self.images.items():
+                if doc_id != source_id:
+                    window.view.set_normalized_position(x, y)
+        finally:
+            self._propagating = False
+
+    def arrange(self, mode: str) -> None:
+        if not self.images:
+            return
+        screen = self.owner.screen() or QApplication.primaryScreen()
+        if screen is None:
+            return
+        area = screen.availableGeometry()
+        windows = list(self.images.values())
+        count = len(windows)
+        if mode == "cascade":
+            w = max(400, round(area.width() * 0.60))
+            h = max(300, round(area.height() * 0.65))
+            for index, window in enumerate(windows):
+                offset = (index * 34) % max(35, min(250, area.width() - w + 1, area.height() - h + 1))
+                window.showNormal()
+                window.setGeometry(area.x() + offset, area.y() + offset, w, h)
+                window.raise_()
+        else:
+            cols = 2 if count == 2 else math.ceil(math.sqrt(count))
+            rows = math.ceil(count / cols)
+            tile_width, tile_height = area.width() // cols, area.height() // rows
+            for index, window in enumerate(windows):
+                col, row = index % cols, index // cols
+                window.showNormal()
+                window.setGeometry(
+                    area.x() + col * tile_width, area.y() + row * tile_height,
+                    tile_width, tile_height,
+                )
+        self.changed.emit()

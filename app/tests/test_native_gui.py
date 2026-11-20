@@ -1,0 +1,164 @@
+"""Integracyjne testy systemowych okien, narzędzi i workflow LAB1 (Windows/offscreen)."""
+
+import hashlib
+from pathlib import Path
+
+import numpy as np
+from PySide6.QtWidgets import QMessageBox
+from pytestqt.qtbot import QtBot
+
+from apo.application.open_image import OpenImage
+from apo.application.workspace_service import WorkspaceService
+from apo.infrastructure.image_io.opencv_reader import OpenCvImageReader
+from apo.infrastructure.image_io.qt_writer import QtImageWriter
+from apo.ui.histogram_window import HistogramWindow
+from apo.ui.channel_histogram_window import ChannelHistogramWindow
+from apo.ui.lut_dialog import LutDialog
+from apo.ui.main_window import MainWindow
+
+
+def launcher(qtbot: QtBot) -> MainWindow:
+    main = MainWindow(WorkspaceService(OpenImage(OpenCvImageReader()), QtImageWriter()))
+    qtbot.addWidget(main)
+    main.show()
+    return main
+
+
+def test_histogram_is_modeless_and_pinned_to_selected_document(qtbot: QtBot, tmp_path: Path) -> None:
+    first = tmp_path / "a.png"
+    second = tmp_path / "b.png"
+    QtImageWriter().write(np.array([[0, 127, 255]], dtype=np.uint8), first)
+    QtImageWriter().write(np.array([[[255, 0, 0], [0, 255, 0]]], dtype=np.uint8), second)
+    main = launcher(qtbot)
+    a = main.manager.open_path(first)
+    b = main.manager.open_path(second)
+    main.manager.show_histogram(a.document_id)
+    main.manager.show_histogram(b.document_id)
+    histogram_a = main.manager.tools[(a.document_id, "histogram")]
+    assert isinstance(histogram_a, HistogramWindow)
+    assert histogram_a.isVisible()
+    assert histogram_a.channel.count() == 1  # Nie zmieniamy progowania monochromatycznego.
+    for index, channel in enumerate("RGB"):
+        histogram_b = main.manager.tools[(b.document_id, f"histogram_{channel}")]
+        assert isinstance(histogram_b, ChannelHistogramWindow)
+        assert histogram_b.isVisible()
+        assert histogram_b.channel_index == index
+        assert histogram_b.document_id == b.document_id
+    assert (b.document_id, "histogram") not in main.manager.tools
+    assert len(main.manager.tools) == 4
+    main.manager.show_histogram(b.document_id)
+    assert len(main.manager.tools) == 4  # Ponowne wywołanie aktywuje te same okna.
+    main.manager.close_image(a.document_id)
+    qtbot.waitUntil(lambda: (a.document_id, "histogram") not in main.manager.tools)
+    assert b.document_id in main.manager.images
+    assert main.manager.tools[(b.document_id, "histogram_R")].isVisible()
+    main.manager.close_all()
+
+
+def test_rgba_opens_four_independent_histograms_and_reopens_closed_channel(
+    qtbot: QtBot, tmp_path: Path
+) -> None:
+    path = tmp_path / "rgba.png"
+    pixels = np.array([[[10, 20, 30, 0], [200, 100, 50, 255]]], dtype=np.uint8)
+    QtImageWriter().write(pixels, path)
+    main = launcher(qtbot)
+    document = main.manager.open_path(path)
+    assert document.pixels.shape == (1, 2, 4)
+    main.manager.show_histogram(document.document_id)
+    windows = [main.manager.tools[(document.document_id, f"histogram_{c}")] for c in "RGBA"]
+    assert len({id(window) for window in windows}) == 4
+    assert all(isinstance(window, ChannelHistogramWindow) and window.isVisible() for window in windows)
+    assert windows[3].plot._values[0] == 1  # Alfa: jeden całkiem przezroczysty piksel.
+    assert windows[3].plot._values[255] == 1
+    windows[3].close()
+    qtbot.waitUntil(lambda: (document.document_id, "histogram_A") not in main.manager.tools)
+    main.manager.show_histogram(document.document_id)
+    assert len([key for key in main.manager.tools if key[0] == document.document_id]) == 4
+    assert main.manager.tools[(document.document_id, "histogram_A")].isVisible()
+    main.manager.close_image(document.document_id)
+    qtbot.waitUntil(lambda: not any(key[0] == document.document_id for key in main.manager.tools))
+
+
+def test_launcher_is_minimal_and_tools_are_in_image_menu(qtbot: QtBot, tmp_path: Path) -> None:
+    main = launcher(qtbot)
+    assert main.open_button.text() == "Otwórz obrazy…"
+    assert not hasattr(main, "hist_button")
+    assert not hasattr(main, "lut_button")
+    assert not hasattr(main, "operations_button")
+    assert main.link_zoom_action.isCheckable()
+    assert main.menuBar().actions()[0].text() == "Plik"
+    assert main.menuBar().actions()[1].text() == "Okna"
+    path = tmp_path / "gray.png"
+    QtImageWriter().write(np.array([[40]], dtype=np.uint8), path)
+    document = main.manager.open_path(path)
+    image = main.manager.images[document.document_id]
+    menu_titles = [action.text() for action in image.menuBar().actions()]
+    assert "Analiza" in menu_titles
+    assert "Przekształcenia" in menu_titles
+    assert "Progowanie" in menu_titles
+    main.manager.show_operations(document.document_id, "requantize")
+    assert main.manager.tools[(document.document_id, "operations")].operation.currentData() == "requantize"
+    main.manager.close_all()
+
+
+def test_threshold_result_opens_new_native_window(qtbot: QtBot, tmp_path: Path) -> None:
+    path = tmp_path / "threshold.png"
+    QtImageWriter().write(np.array([[127, 128, 129]], dtype=np.uint8), path)
+    main = launcher(qtbot)
+    source = main.manager.open_path(path)
+    main.manager.show_histogram(source.document_id)
+    histogram = main.manager.tools[(source.document_id, "histogram")]
+    histogram.threshold_spin.setValue(128)
+    histogram.binary_button.click()
+    qtbot.waitUntil(lambda: len(main.manager.images) == 2, timeout=15000)
+    other = next(d for d in main._service.workspace.documents if d.document_id != source.document_id)
+    np.testing.assert_array_equal(other.pixels, [[0, 0, 255]])
+    np.testing.assert_array_equal(source.pixels, [[127, 128, 129]])
+    main.manager.close_all()
+
+
+def test_about_dialog_kept_identical_after_gui_migration(qtbot: QtBot, monkeypatch) -> None:
+    main = launcher(qtbot)
+    observed = []
+    monkeypatch.setattr(QMessageBox, "about", lambda parent, title, text: observed.append((title, text)))
+    main._show_about()
+    assert len(observed) == 1
+    assert observed[0][0] == "O programie"
+    assert hashlib.sha256(observed[0][1].encode("utf-8")).hexdigest() == (
+        "ad9a82b46430cc762761ae6f2f48929494879ce71e7e5e227fbd718d330acb0a"
+    )
+
+
+def test_lut_is_independent_window_and_count_changes_do_not_modify_pixels(qtbot: QtBot, tmp_path: Path) -> None:
+    path = tmp_path / "test.png"
+    pixels = np.array([[0, 0, 255]], dtype=np.uint8)
+    QtImageWriter().write(pixels, path)
+    main = launcher(qtbot)
+    doc = main.manager.open_path(path)
+    main.manager.show_lut(doc.document_id)
+    dialog = main.manager.tools[(doc.document_id, "lut")]
+    assert isinstance(dialog, LutDialog)
+    assert dialog.isWindow() and dialog.isVisible()
+    assert dialog._model.setData(dialog._model.index(0, 1), "999")
+    np.testing.assert_array_equal(doc.pixels, pixels)
+    dialog.close()
+    qtbot.waitUntil(lambda: (doc.document_id, "lut") not in main.manager.tools)
+    assert doc.document_id in main.manager.images
+    main.manager.close_all()
+
+
+def test_window_link_zoom_and_arrange(qtbot: QtBot, tmp_path: Path) -> None:
+    image = np.full((100, 120), 80, dtype=np.uint8)
+    path = tmp_path / "link.png"
+    QtImageWriter().write(image, path)
+    main = launcher(qtbot)
+    a = main.manager.open_path(path)
+    main.manager.duplicate(a.document_id)
+    assert len(main.manager.images) == 2
+    ids = list(main.manager.images)
+    main.link_zoom_action.setChecked(True)
+    main.manager.images[ids[0]].view.set_scale(73)
+    assert round(main.manager.images[ids[1]].view.percent) == 73
+    main.manager.arrange("tile")
+    assert all(w.isVisible() for w in main.manager.images.values())
+    main.manager.close_all()
