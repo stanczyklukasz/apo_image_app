@@ -8,10 +8,18 @@ Repozytorium aplikacji desktopowej rozwijanej na laboratoriach APO.
 - uv
 - PySide6
 - NumPy
-- OpenCV (odczyt plików; algorytmy kursowe nadal ręczne)
+- OpenCV (I/O; LAB2 zad.2–5 dopuszcza algorytmy biblioteczne, LAB1 i LAB2 zad.1 — manualne)
 - pytest
 - ruff
 - pyright
+
+
+```
+uv python install 3.14
+uv python pin 3.14; uv lock; uv sync;
+uv run apo
+
+```
 
 ## Start na Windows
 
@@ -43,7 +51,7 @@ Program można zamknąć przez **Plik → Zakończ** lub X.
 | Obraz → Duplikuj | Ctrl+D; niezależna kopia w nowym podoknie, bez ścieżki oryginału |
 | Obraz → Wyświetl tablicę LUT… | Przewijana tabela histogramu aktywnego zdjęcia, poziomy 0–255 |
 | Plik → Zamknij obraz | Ctrl+W; zamknięcie aktywnego dokumentu |
-| Okno → Obok siebie / Kaskadowo | Rozmieszczenie podokien |
+| Okno → Obok siebie / Kaskadowo | Historycznie planowane, obecnie **niedostępne** (akcje zakomentowane w kodzie); docelowo single/compare/grid |
 
 Workspace jest stanem otwartych obrazów w bieżącym uruchomieniu, nie plikiem projektu.
 Zapis dotyczy pojedynczego obrazu. Zamknięcie kopii bez zapisu usuwa ją z workspace.
@@ -52,7 +60,7 @@ Tablica LUT pokazuje **liczbę pikseli** dla każdego poziomu: jedną kolumnę d
 lub osobne kolumny R, G i B dla koloru. Liczniki są obliczane od nowa przy otwarciu tabeli,
 ręcznie w pętlach po pikselach, poza GUI. Obraz pozostaje bez zmian. Dla RGBA zliczamy RGB
 wszystkich pikseli, także przezroczystych; alfa jest pomijana. Tabela ma 256 wierszy i jest
-obecnie tylko do odczytu. Edycja to osobny krok wymagający ustalenia jej znaczenia na zajęciach.
+obecnie tylko do odczytu. Edycja została uzgodniona jako modyfikacja **roboczej kopii liczników** z resetem/recalc; drugi widok mapowania jasności jest dodatkową funkcją. W **aktualnym kodzie** edycja nadal NIE jest zaimplementowana — opis decyzji znajduje się w `CHECKPOINT.md`.
 
 Pozycja **O programie** otwiera dialog z informacjami o zajęciach, prowadzącej i autorze,
 zgodnie z [wymaganiami menu](docs/requirements/menu_items.md).
@@ -123,3 +131,12 @@ infrastructure -> application/domain ports
 ```
 
 Algorytmy pozostają niezależne od GUI.
+
+
+## Plan rozwoju LAB 1–6
+
+Zobacz [dokumentację i roadmapę APO Studio](docs/PROJECT_PLAN_README.md), [backlog](backlog/backlog.csv), [macierz wymagań](docs/requirements/traceability.md) i [politykę manualną](docs/engineering/algorithm-policy-strict.md). To jest **plan**, kod aplikacji nie został jeszcze zaktualizowany do pełnych wymagań.
+
+## CHECKPOINT 2026-11-20 (ChatGPT / Codex CLI)
+
+Najpierw przeczytaj [`CHECKPOINT.md`](CHECKPOINT.md) i [`docs/engineering/codex-handoff.md`](docs/engineering/codex-handoff.md). Zatwierdzone decyzje: `docs/decisions/decision-log.md`. Paczka jest planem i istniejącym kodem bazowym, a nie implementacją LAB1/LAB2.

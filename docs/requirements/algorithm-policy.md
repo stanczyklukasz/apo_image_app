@@ -40,8 +40,7 @@ Domyślnie niedozwolone w implementacji algorytmu dydaktycznego:
 OpenCV może być używany do integracji lub jako implementacja referencyjna w testach, ale nie może
 zastępować algorytmu wymaganego do samodzielnego napisania.
 
-Wyjątek istnieje tylko, gdy aktualna instrukcja laboratorium lub użytkownik wyraźnie mówi, że dla
-konkretnej operacji należy/można użyć gotowej funkcji OpenCV.
+Wyjątek jest już przyjęty dla LAB2 zad.2–5: po zad.1 PDF zawiera jawne polecenie użycia OpenCV. LAB2 zad.1 ma bezpośredni zakaz; LAB1 algorytmy (LUT, histogram, transformacje i punktowe) muszą być ręczne. Dla LAB3/4 sprawdzaj PDF zadanie po zadaniu. Szczegóły i cytowane źródło: `docs/engineering/algorithm-policy-strict.md` oraz `docs/decisions/decision-log.md`.
 
 ## Testy referencyjne
 

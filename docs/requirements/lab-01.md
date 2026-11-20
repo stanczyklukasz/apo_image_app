@@ -1,130 +1,69 @@
-# Laboratorium 1 — wymagania z instrukcji laboratoryjnej
+# LAB1 — kanoniczna specyfikacja na podstawie PDF
 
-Źródło podstawowe: [LAB1_APOZ2026_2027.pdf](../LAB1_APOZ2026_2027.pdf), strony 1–2.
-Zakres poniżej zastępuje wcześniejszą roboczą specyfikację opartą na wykładzie.
-Materiał pomocniczy: [wykład 1](../AlgorytmyPO-Z-2026_2027_1z4_W1.pdf).
-Instrukcja laboratoryjna ma pierwszeństwo przy różnicach zakresu.
+Źródło: `docs/LAB1_APOZ2026_2027.pdf`; punktacja: **11 pkt**. To jest **wymaganie**, nie raport implementacji.
 
-Plan realizacji: [lista małych zadań](../../.agent/plans/lab-01-male-kroki.md).
-Specyfikacja i plan opisują wymagania; nie oznaczają, że funkcje już działają.
+## Zakres i kryteria odbioru
 
-## Zadanie 1 — środowisko pracy z obrazami (3 pkt)
+### Z1, 3 pkt
 
-- Wczytywanie i zapisywanie BMP, TIF, PNG i JPG.
-- Duplikowanie obrazu.
-- Jednoczesne wyświetlanie wielu obrazów, w tym operandów i wyniku.
-- Minimum trzy sposoby wyświetlania: dopasowanie do okna ustalonego przez użytkownika,
-  pełny ekran oraz naturalna rozdzielczość (piksel w piksel).
+BMP/TIF/PNG/JPG, otwieranie, zapis, duplikowanie, jednoczesny widok wielu obrazów/operandów/wyniku; fit, pełny ekran, 1:1.
 
-„Zapisz jako”, aktywny dokument i zamykanie dokumentów wynikają także z ogólnych wymagań
-repozytorium lub organizacji aplikacji; PDF nie wydziela ich jako osobnych punktów.
-„Dashboard” w planie oznacza główne okno desktopowe z menu i obszarem obrazów.
+### Z2, 1,5 pkt
 
-Aktualne ustalenie użytkownika: OpenCV może służyć do otwierania/dekodowania plików;
-przeliczenia i algorytmy kursowe pozostają ręczne. Przygotowano `OpenCvImageReader`
-w warstwie infrastruktury, z ręcznym kopiowaniem BGR/BGRA do RGB/RGBA. Jest już podłączony do GUI.
-Dane dokumentu są tablicami NumPy `uint8` w szarości, RGB lub RGBA; alfa jest zachowana.
-Wyższe głębie bitowe wymagają jawnego rozszerzenia, jeśli prowadzący zleci taki wariant.
+Ręczne tworzenie tablicy histogram/LUT dla szarości i koloru, jej prezentacja, **edycja**, wydajne przewijanie całej tabeli. DEC-01: edycja roboczej kopii liczników jest obligatoryjna; mapa przekodowań jasności `p→q` to drugi, dodatkowy widok (nie jest warunkiem PDF).
 
-Workspace utrzymuje kilka dokumentów i aktywny obraz wybrany kliknięciem podokna.
-Zapis i duplikacja dotyczą tego kontekstu. Duplikat ma własną tablicę pikseli i początkowo
-nie ma ścieżki źródła; zwykły zapis pyta wtedy o nową nazwę. Zapis pod nową nazwą aktualizuje
-ścieżkę dopiero po sukcesie. Zamknięcie dokumentu nie usuwa pozostałych obrazów.
-Zapis przez Qt obsługuje PNG/BMP/JPEG/TIFF dla szarości i RGB, a RGBA zapisuje w PNG.
-TIFF z alfa nie jest obecnie przyjmowany przez czytnik OpenCV, aby nie zmieniać wartości pikseli
-przez zachowanie sprawdzonego kodeka. Jest to jawne ograniczenie integracji, nie wymóg kursu.
+### Z3, 2,5 pkt
 
-## Zadanie 2 — tablicowa reprezentacja histogramu / LUT (1,5 pkt)
+Histogram słupkowy rysowany przez własne normowanie wysokości; statystyki; bez automatycznych procedur wykresów słupkowych.
 
-- Samodzielny algorytm tworzenia tablicy dla obrazów monochromatycznych i kolorowych.
-- Tablica zawiera informacje do prezentacji, manipulacji lub analizy histogramu.
-- Narzędzie prezentacji **i edycji** tablicy LUT.
-- Przesuwanie okienkowe/przewijanie umożliwiające dostęp do całej tablicy.
+### Z4, 2 pkt
 
-Wykład, strona 3, określa edycję jako nieobowiązkową, ale PDF laboratorium jej wymaga.
-Obowiązuje zakres instrukcji laboratoryjnej.
+Liniowe rozciąganie i selektywna equalizacja histogramu z obrazami wynikowymi, bez procedur OpenCV.
 
-W tym zadaniu „LUT” oznacza tablicę liczników histogramu. Nie utożsamiać jej automatycznie
-z tablicą przekodowania jasności stosowaną w zadaniach 4–5. PDF nie definiuje, czy edycja ma
-zmieniać tylko dane analizy, tablicę przekodowania, czy również obraz. Ten efekt wymaga ustalenia
-przed implementacją zatwierdzania edycji; samo przeliczenie liczników nie odtwarza obrazu.
+### Z5, 2 pkt
 
-Zrealizowano prezentację: Obraz → Wyświetl tablicę LUT… dla aktywnego dokumentu.
-Ręczne pętle zliczają piksele do 256 liczników szarości lub trzech kolumn R/G/B, w typie
-int64 chroniącym przed przepełnieniem uint8. Dialog prezentuje całą tablicę z przewijaniem,
-nazwą obrazu i liczbą pikseli, bez zmiany źródła. RGBA: zliczane są wartości RGB wszystkich
-pikseli, alfa pomijana (jawne założenie techniczne). Edycja pozostaje krokiem B07–B09.
+Negacja, redukcja poziomów szarości/rekantyzacja, próg binarny i odwrotny z zachowaniem szarości; progi w kontekście histogramu, bez OpenCV; własne obrazy dwumodalne/zawężone/pełen zakres. Zatwierdzona definicja projektowa progu odwrotnego: `p<=t → p`, `p>t → 0` (DEC-02).
 
-## Zadanie 3 — wykres histogramu i statystyki (2,5 pkt)
+## Backlog implementacyjny
 
-- Wykres słupkowy na podstawie tablicy histogramu.
-- Samodzielne, algorytmiczne normowanie wysokości słupków.
-- Opis statystycznych wielkości charakteryzujących obraz.
-- Zakaz procedur automatycznie generujących wykres słupkowy.
+| ID | Zakres | Warunek odbioru | Status |
+|---|---|---|---|
+| L1-001 | Baseline repo i testy | Zapisany raport z wynikami; baseline + lista błędów GUI; brak deklaracji nieuruchomionych testów. | PARTIAL |
+| L1-002 | Usuń print z histogramu i popraw menu | Brak logów pikseli; odpowiedni test histogramu przechodzi; menu dokumentowane zgodnie z rzeczywistością. | PARTIAL |
+| L1-003 | Szkielet dark theme + menu | Menu działa z klawiatury; ciemny motyw czytelny przy HiDPI; brak pustych aktywnych poleceń. | NOT_STARTED |
+| L1-004 | Lista dokumentów i aktywny kontekst | Aktywny dokument zawsze jasny; wybór aktualizuje menu i histogram; zamknięcie bez usuwania pozostałych. | NOT_STARTED |
+| L1-005 | ImageCanvas fit/zoom/1:1 | Fit bez kadrowania; 1:1, fullscreen przez L1-006, 73%; Ctrl+wheel zoom, wheel scroll; test 3 rozmiarów. | NOT_STARTED |
+| L1-006 | Pełnoekranowy podgląd | F11/akcja otwiera pełny ekran aktywnego; Esc przywraca stan/zoom. | NOT_STARTED |
+| L1-007 | Równoczesny podgląd wielu obrazów — minimum PDF | Obraz źródłowy i wynik widać jednocześnie; można ułożyć okna obok siebie; aktywny dokument jednoznaczny; zamknięcie jednego nie usuwa pozostałych. | NOT_STARTED |
+| L1-008 | Regresja otwórz/zapisz/duplikuj | BMP/TIF/PNG/JPG odczyt i zapis w dozwolonych kanałach; kopia niezależna; anulowanie nie zmienia stanu. | PARTIAL |
+| L1-009 | Ręczne liczniki szarości/RGB | 256 liczników/kanał; suma N; testy obrazów stałych i R/G/B; zakaz bibliotecznego histogramu. | PARTIAL |
+| L1-010 | Statystyki histogramu | Testy na małych macierzach z oczekiwanym wynikiem; kanał aktualizuje statystyki. | NOT_STARTED |
+| L1-011 | Ręczny wykres QPainter | Żadnej procedury plot bars; słupki rysowane w pętli; resize, max=0, 256 poziomów; screenshot test. | NOT_STARTED |
+| L1-012 | Histogram w kontekście dokumentu | Zmiana aktywnego obrazu aktualizuje wykres i nazwy kanałów; operacje nie chowają histogramu. | NOT_STARTED |
+| L1-013 | QAbstractTableModel i przewijanie | QAbstractTableModel, 256 poziomów × kanały, przewijanie, sprawne odczyty, podpisy kanałów; źródłowy histogram read-only. | PARTIAL |
+| L1-014 | Edycja tablicy LUT | Akceptowane tylko integer >= 0, reset/recalc, odświeżenie QPainter, czytelny napis dane robocze i brak mutacji obrazu. | NOT_STARTED |
+| L1-015 | Kontrola okienkowa 1/10/50 | Przejście przez wszystkie 256 poziomów; zawsze widoczna bieżąca pozycja. | NOT_STARTED |
+| L1-016 | Ręczne rozciąganie histogramu | Zero OpenCV, test zawężonego zakresu i stałego obrazu, nie modyfikuje źródła. | NOT_STARTED |
+| L1-017 | Ręczna equalizacja selektywna | Ręczne liczniki, CDF, cdf_min; test 4x5 z W1; zero OpenCV. | NOT_STARTED |
+| L1-018 | Negacja | Test [0,127,255], wynik nowy i niezmienione źródło. | NOT_STARTED |
+| L1-019 | Powtórna kwantyzacja | 2..256, test granic/num_levels, wynik ma nie więcej niż żądaną liczbę poziomów. | NOT_STARTED |
+| L1-020 | Progowanie binarne z histogramem | Histogram widoczny i oznaczony próg, poprawna granica, wynik osobny. | NOT_STARTED |
+| L1-021 | Progowanie odwrotne z zachowaniem szarości | Na pikselach t-1,t,t+1 wynik zgodny z DEC-02, widoczna linia progu, nowe dokumenty, bez cv2. | NOT_STARTED |
+| L1-022 | Własne obrazy testowe LAB1 | 3 własne przypadki + opisy histogramów + oczekiwane zachowanie dla algorytmów. | NOT_STARTED |
+| L1-023 | OperationService i rejestr operacji | Oryginał bez zmian, walidacja, nowe UUID i nazwy, test integracyjny. | NOT_STARTED |
+| L1-024 | QThread worker i obsługa błędów | GUI reaguje na kliknięcia, worker kończy się bez orphan; cancel nie zostawia wyniku. | NOT_STARTED |
+| L1-026 | Dodatkowa LUT mapowania jasności p→q | Mapa 0..255, walidacja, nowy wynik, niezmienione źródło, możliwość resetu; oddzielony od roboczego histogramu. | NOT_STARTED |
+| UX-001 | Docelowe widoki single/compare/grid i synchronizacja | Przełączane tryby, 2 źródła porównane; link zoom/pan można wyłączyć; zmiana widoku nie zamyka dokumentu; wynik można porównać. | NOT_STARTED |
+| L1-025 | Odbiór i tag LAB1 | Lista LAB1 podpisana ACCEPTED; sprawdzone GUI na Windows; tag v0.1.0. | NOT_STARTED |
 
-PDF nie wylicza statystyk. Wykład, strona 4, wskazuje liczbę pikseli, średnią, medianę
-i odchylenie standardowe oraz informacje o poziomach jasności. Plan przyjmuje te cztery
-statystyki na podstawie wykładu. Dopuszczalne są prymitywy rysowania Qt, np. linie/prostokąty,
-z wysokościami obliczonymi samodzielnie.
+## Gate wydania
 
-## Zadanie 4 — manipulacje histogramem (2 pkt)
-
-- Liniowe rozciąganie histogramu i generowanie obrazu po transformacji.
-- Selektywne wyrównanie histogramu przez equalizację i generowanie obrazu wynikowego.
-- Samodzielna implementacja, bez procedur OpenCV wykonujących te algorytmy.
-
-Wykład, strony 6–8, podaje algorytmy pomocnicze, m.in. equalizację z dystrybuantą i pierwszą
-niezerową wartością dystrybuanty. Wybór wzoru, zaokrąglanie i obsługę obrazu stałego należy zapisać
-przed implementacją. Wykład pokazuje różne warianty i wyniki — nie traktować ich jako zamiennych.
-
-PDF nie żąda gamma, rozciągania logarytmicznego ani osobnego wariantu z przesyceniem 5%.
-Pozostają rozszerzeniami z wykładu, do dodania dopiero po osobnym zleceniu.
-
-## Zadanie 5 — operacje punktowe na obrazach monochromatycznych (2 pkt)
-
-- Negacja.
-- Redukcja poziomów szarości przez powtórną kwantyzację; liczba poziomów zadana przez użytkownika.
-- Progowanie binarne; próg zadany przez użytkownika przy widocznym histogramie.
-- Progowanie **odwrotne z zachowaniem poziomów szarości**; próg zadany przez użytkownika
-  przy widocznym histogramie.
-- Samodzielne implementacje, bez procedur OpenCV wykonujących te operacje.
-
-Ostatnia operacja nie jest w PDF-ie zdefiniowana wzorem. Wykład na stronach 10–11 opisuje kilka
-odmian, w tym progowanie odwrotne binarne i warianty zachowujące szarości/negację z dwoma progami.
-Nie rozstrzyga to jednoznacznie wymaganej tu operacji z jednym progiem. Przed implementacją
-potrzebny jest wzór lub przykład od prowadzącego, również dla piksela równego progowi.
-
-## Własne obrazy testowe — strona 2
-
-Przygotować własne monochromatyczne obrazy i przetestować funkcjonalności na trzech grupach:
-
-1. Histogram dwumodalny z głęboką doliną: rozdzielone zakresy jasności obiektu i tła.
-2. Zawężony zakres tonów: brak skrajnie ciemnych i skrajnie jasnych wartości.
-3. Pełny zakres tonów.
-
-Dołączyć opis wejść i obserwowanych wyników. Drobne macierze w pytest sprawdzają poprawność
-algorytmów; nie zastępują własnych obrazów do prezentacji.
-
-## Wspólne kryteria implementacyjne
-
-- Zasady repozytorium: [algorithm-policy.md](algorithm-policy.md), `AGENTS.md` i architektura.
-- Algorytmy ręczne: jawne liczniki, pętle, LUT przekodowania i kroki obliczeń.
-- `cv2.calcHist`, `np.histogram`, `np.bincount`, `cv2.equalizeHist` i analogiczne skróty
-  nie stanowią implementacji zadania.
-- Obliczenia poza UI; Qt odpowiada za prezentację i zbieranie parametrów.
-- Każdy algorytm ma małe testy: normalny przypadek, granice, dtype/zakres,
-  niepoprawne wejście i brak zmiany źródła.
-- Operacja domyślnie tworzy nowy dokument; źródło pozostaje do porównania.
-- PDF nie ustala głębokości bitowej, obsługi alfa ani wariantu transformacji koloru.
-  Plan startuje od `uint8`, szarości i RGB jako jawnego założenia technicznego.
-
-## Punktacja
-
-| Zadanie | Punkty |
-| --- | ---: |
-| 1. Środowisko pracy | 3 |
-| 2. Tablica LUT | 1,5 |
-| 3. Histogram i statystyki | 2,5 |
-| 4. Manipulacje histogramem | 2 |
-| 5. Operacje punktowe | 2 |
-| **Razem** | **11** |
+- [ ] Każdy wymagany algorytm poprawny na małej macierzy z wynikiem kontrolnym.
+- [ ] Wszystkie wymagane parametry da się ustawić w GUI; błędy pokazują komunikaty.
+- [ ] Obraz źródłowy i wynik można równocześnie zobaczyć i zapisać.
+- [ ] Policy review: brak zakazanych procedur i magicznych wywołań w kodzie produkcyjnym.
+- [ ] Testy jednostkowe, integracyjne, GUI (na środowisku z PySide6) i manualny smoke zakończone.
+- [ ] Zrzuty ekranu, własne dane testowe i komentarze do algorytmów dołączone.
+- [ ] Changelog, commit i tag wydania.
+- [ ] Dla LAB1 z2: przewijanie tabeli z krokami 1/10/50 i jasne rozróżnienie liczników źródłowych / roboczych.
+- [ ] Dla LAB1 z5: sprawdzone p=t, p=t-1 i p=t+1 dla progowania odwrotnego.

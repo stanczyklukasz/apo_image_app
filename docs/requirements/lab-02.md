@@ -1,47 +1,59 @@
-# Laboratorium 2 — operacje wieloargumentowe, logiczne, konwolucja i krawędzie
+# LAB2 — kanoniczna specyfikacja na podstawie PDF
 
-Status: robocza specyfikacja na podstawie materiałów wykładu 1. Aktualna instrukcja zajęć ma
-pierwszeństwo.
+Źródło: `docs/LAB2_APOZ2026_2027.pdf`; punktacja: **9,5 pkt**. To jest **wymaganie**, nie raport implementacji.
 
-## Zakres roboczy
+## Zakres i kryteria odbioru
 
-- operacje arytmetyczne na obrazach monochromatycznych;
-- operacje logiczne na obrazach monochromatycznych/binarnych;
-- filtracja konwolucyjna;
-- detekcja krawędzi;
-- filtr medianowy;
-- włączenie OpenCV na etapie wskazanym przez prowadzącego.
+### Z1, 2 pkt
 
-## Operacje arytmetyczne
+Manualne operacje arytmetyczne: suma 2–5 obrazów (wysycenie/bez), dodanie i mnożenie przez całkowitą (wysycenie/bez), różnica i abs różnica; walidacja rozmiaru/typu. Bez procedur OpenCV.
 
-Materiał wymienia m.in.:
+### Polityka OpenCV dla LAB2
 
-- dodawanie 2–5 obrazów, z kontrolą wysycenia/przekroczenia zakresu;
-- dodawanie, dzielenie i mnożenie obrazu przez liczbę całkowitą;
-- różnicę bezwzględną obrazów.
+Zadanie 1 ma jawny zakaz OpenCV. W tej samej instrukcji, **po zadaniu 1, a przed zadaniem 2**, prowadząca poleca dołączyć i wykorzystywać OpenCV; dlatego zadania 2–5 mogą używać gotowych operacji OpenCV. Dla zad.3 i zad.4 poprawne maski oraz trzy polityki brzegu pozostają obowiązkowe. Odczyt pliku przez OpenCV jest dopuszczony także w LAB1. Zobacz `docs/engineering/algorithm-policy-strict.md`.
 
-## Operacje logiczne
+### Z2, 1 pkt
 
-- NOT;
-- AND;
-- OR;
-- XOR.
+Bitowe NOT/AND/OR/XOR dla szarości i binarnych; zgodność rozmiaru i typu; maska 0/1 ↔ 0/255; własne dane.
 
-Przed operacją wieloobrazową waliduj zgodność wymiarów i wymagany typ obrazu.
+### Z3, 5 pkt
 
-## Operacje sąsiedztwa / filtry
+Wybór masek: uśredniająca, ważona, Gauss; 3 maski Laplasjanu, Sobel Gx/Gy, 8 kierunkowych masek Kirscha; trzy polityki brzegów: BORDER_CONSTANT n, brzeg wyniku n, BORDER_REFLECT.
 
-Zakres materiałów obejmuje m.in.:
+### Z4, 1 pkt
 
-- maski wygładzające (średnia, ważona, Gauss);
-- maski Laplasjanu;
-- kierunkowe maski Prewitta;
-- Sobel;
-- medianę dla okien 3x3, 5x5, 7x7, 9x9;
-- politykę obsługi pikseli brzegowych;
-- Canny — potwierdź na zajęciach, czy dla tej operacji używamy gotowej funkcji OpenCV.
+Mediana z wyborem 3×3,5×5,7×7,9×9 i każdą polityką brzegową z Z3.
 
-## Reguła biblioteczna
+### Z5, 0,5 pkt
 
-Nie zakładaj, że obecność OpenCV oznacza zgodę na zastępowanie nim każdego algorytmu. Dla każdej
-operacji sprawdź aktualne wymaganie.
+Canny.
+
+## Backlog implementacyjny
+
+| ID | Zakres | Warunek odbioru | Status |
+|---|---|---|---|
+| L2-001 | Operator picker 2–5 obrazów | Różne wymiary lub RGB wywołują poprawny komunikat | NOT_STARTED |
+| L2-002 | Manualne dodawanie 2–5 obrazów | Test 2/3/5 operandów; brak overflow uint8 | NOT_STARTED |
+| L2-003 | Dodawanie/mnożenie przez liczbę | Granice 0/255, stała ujemna i 0 obsłużone zgodnie z polityką | NOT_STARTED |
+| L2-004 | Różnica i różnica bezwzględna | Test ujemnej różnicy i abs, sposób wyświetlania jawny | NOT_STARTED |
+| L2-005 | NOT/AND/OR/XOR | Zgodność kanałów/wymiarów, testy z 0,127,255 | NOT_STARTED |
+| L2-006 | Maska 0/1 ↔ 0/255 | Wynik poprawny i odwracalny dla danych binarnych | NOT_STARTED |
+| L2-007 | Moduł filtracji i 3 polityki brzegów (OpenCV dopuszczone) | Trzy polityki i narożniki przetestowane; dobór maski, borderType i mapowania signed jawny. | NOT_STARTED |
+| L2-008 | Trzy warianty wygładzania | Macierze wyświetlane, poprawny wynik testu ze slajdów | NOT_STARTED |
+| L2-009 | 3 maski Laplasjanu | Maski opisane i przetestowane; poprawne przetworzenie signed | NOT_STARTED |
+| L2-010 | Sobel Gx/Gy | Test gradientu pionowego/poziomego, obrzeża | NOT_STARTED |
+| L2-011 | 8 kierunkowych masek Kirscha | 8 nazwanych kierunków; test każdej maski; nie Prewitt | NOT_STARTED |
+| L2-012 | Mediana 3/5/7/9 | Wyniki 4 okien i 3 polityk brzegu, narożniki, stała n, ziarno impulsowe; GUI wybiera opcję. | NOT_STARTED |
+| L2-013 | Canny (OpenCV dopuszczone) | Dwa progi użytkownika, test znanej krawędzi i parametrów; odnotowane API cv2.Canny. | NOT_STARTED |
+| L2-014 | Własne obrazy testowe LAB2 | Dane wejścia + expected + porównanie zdjęć | NOT_STARTED |
+| L2-015 | Odbiór i tag LAB2 | 5 zadań LAB2 przyjętych; regresja LAB1; tag v0.2.0 | NOT_STARTED |
+
+## Gate wydania
+
+- [ ] Każdy wymagany algorytm poprawny na małej macierzy z wynikiem kontrolnym.
+- [ ] Wszystkie wymagane parametry da się ustawić w GUI; błędy pokazują komunikaty.
+- [ ] Obraz źródłowy i wynik można równocześnie zobaczyć i zapisać.
+- [ ] Policy review: zad.1 manualne i bez OpenCV, w zad.2–5 każde wywołanie OpenCV ma odnotowane źródło zgody, parametry i test.
+- [ ] Testy jednostkowe, integracyjne, GUI (na środowisku z PySide6) i manualny smoke zakończone.
+- [ ] Zrzuty ekranu, własne dane testowe i komentarze do algorytmów dołączone.
+- [ ] Changelog, commit i tag wydania.

@@ -9,8 +9,7 @@ Treat this file as the default contract for every coding task in the repository.
 
 1. The user's explicit task is the highest-priority task instruction.
 2. Course requirements in `docs/requirements/` define what the application must do.
-3. The manual-algorithm rule below may only be relaxed when the user explicitly states that
-   the current course task allows a ready-made OpenCV/library implementation.
+3. The manual-algorithm rule may be relaxed **only for specific tasks allowed in the current PDF** and accepted in `docs/decisions/decision-log.md`: LAB2 task 2–5 currently allow OpenCV; LAB1 processing/histogram and LAB2 task 1 do not.
 4. Architecture rules in `docs/architecture/` define module boundaries.
 5. Repo-scoped Codex skills under `.codex/skills/` provide reusable workflows.
 
@@ -58,7 +57,7 @@ Read `docs/architecture/overview.md` before significant structural changes.
 
 ## Manual course algorithms — critical rule
 
-Algorithms required by the course must be implemented explicitly, step by step.
+Algorithms that the course **requires to be manual** must be implemented explicitly, step by step. For LAB2 task 2–5, OpenCV calls are allowed by the PDF instruction preceding task 2; keep documented inputs/parameters and tests. Do not apply this exception to LAB1 or LAB2 task 1.
 
 For those implementations:
 
@@ -75,8 +74,7 @@ Examples of forbidden shortcuts for a manual histogram task include `cv2.calcHis
 Examples of forbidden shortcuts for a manual equalization task include `cv2.equalizeHist` or
 using a ready-made library equalization operation as the production implementation.
 
-OpenCV/reference implementations may be used in tests as an oracle when useful, provided the
-course implementation itself remains manual and the current lab does not forbid that use.
+OpenCV/reference implementations may be used as a test oracle for manual tasks when suitable; production OpenCV algorithms are allowed only in LAB2 tasks 2–5 at this checkpoint, with documented evidence. Detailed source precedence and open decisions live in CHECKPOINT.md.
 
 The detailed policy is in `docs/requirements/algorithm-policy.md`.
 
@@ -153,3 +151,7 @@ A task is done when:
 - tests cover new algorithmic behavior;
 - checks pass or failures are explicitly reported;
 - documentation is updated when a behavior, dependency or architectural decision changes.
+
+## Mandatory handoff checkpoint
+
+**Before working on any ticket, read `CHECKPOINT.md`, `docs/decisions/decision-log.md`, and `docs/engineering/codex-handoff.md`.** The original lab PDFs are present in `docs/` and outrank planning prose. Current active lab is LAB1; do not begin LAB2 work until LAB1 v0.1.0 is accepted.

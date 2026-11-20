@@ -1,3 +1,5 @@
+> **HISTORYCZNE / SUPERSEDED** — nie stosować tego planu jako aktualnego źródła wymagań. Obowiązuje `docs/requirements/traceability.md`, `docs/engineering/working-agreement.md`, właściwy PDF i `backlog/backlog.csv`.
+
 # Lab 1 — bardzo małe kroki do realizacji na zajęciach
 
 ## Goal

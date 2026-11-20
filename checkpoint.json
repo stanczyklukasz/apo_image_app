@@ -1,0 +1,40 @@
+{
+  "checkpoint_date": "2026-11-20",
+  "checkpoint_type": "planning_only",
+  "implementation_changed": false,
+  "base": "feat_apo1",
+  "target_os": "Windows 11 x64",
+  "active_lab": "LAB1",
+  "next_ticket": "L1-001",
+  "release_sequence": [
+    "v0.1.0-LAB1",
+    "v0.2.0-LAB2",
+    "v0.3.0-LAB3",
+    "v0.4.0-LAB4",
+    "v0.5.0-LAB5",
+    "v1.0.0-LAB6"
+  ],
+  "deadline_lab_1_2": "2026-11-20T23:00:00+01:00",
+  "accepted_decisions": {
+    "lut_histogram_draft": "editable counts with reset and manual plot; source unchanged",
+    "lut_intensity_mapping": "extra 256-entry p->q and new result document",
+    "inverse_threshold": "p <= t => p; p > t => 0",
+    "opencv_lab1": "manual algorithms; I/O allowed",
+    "opencv_lab2_task1": "not allowed",
+    "opencv_lab2_tasks2_to_5": "allowed; document API; source LAB2 PDF between tasks 1 and 2",
+    "zoom": "fit, 100%, fullscreen, +/- keys/buttons, arbitrary percent, Ctrl+wheel only, pan by wheel",
+    "compare": "minimum multi MDI gate, full single/compare/grid linked zoom/pan as EXTRA UX-001",
+    "theme": "dark default, light extra"
+  },
+  "open_decisions": [
+    "DEC-03",
+    "DEC-04",
+    "DEC-05",
+    "DEC-06",
+    "DEC-07",
+    "DEC-08"
+  ],
+  "original_source_priority": "PDF lab > user decisions compatible with PDF > lecture > project docs > student references",
+  "backlog_ticket_count": 76,
+  "source_of_truth": "CHECKPOINT.md"
+}

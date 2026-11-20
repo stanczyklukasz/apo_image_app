@@ -1,3 +1,5 @@
+> **Start prac:** [`CHECKPOINT.md`](../CHECKPOINT.md) oraz [`docs/engineering/codex-handoff.md`](engineering/codex-handoff.md) przed starszymi planami.
+
 # Dokumentacja projektu APO
 
 Ten katalog rozdziela trzy typy informacji:
