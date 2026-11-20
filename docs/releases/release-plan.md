@@ -18,13 +18,20 @@ Wydania są **stabilne i demonstracyjne**: algorytm + UI + testy + dane demonstr
 ## Podetapy w LAB1
 
 - **1A — stabilizacja**: testy baseline, usunięcie nadmiarowych logów, kontrola otwarcia/zapisu/duplikacji.
-- **1B — minimum wymaganego workspace**: fit/1:1/fullscreen i jednoczesne widoczne obrazy. Jeśli bieżące MDI umożliwia to poprawnie, nie blokować wydania pełną migracją na nowy układ.
+- **1B — minimum wymaganego wyświetlania**: fit/1:1/fullscreen i jednoczesne widoczne obrazy. Jeśli bieżące MDI umożliwia to poprawnie, **nie blokować LAB1** pełną migracją do osobnych systemowych okien. Docelowa architektura jest zaakceptowana, ale jeszcze nie działa.
 - **1C — histogram (P0)**: algorytm counts, statystyki, QPainter, tabela z edycją i przewijaniem.
 - **1D — operacje**: OperationService, worker, rozciąganie, equalizacja, negacja, kwantyzacja i 2 progi związane z histogramem.
 - **1E — domknięcie**: obrazy z 3 klas, testy, GUI smoke, opis prezentacji, tag `v0.1.0`.
-- **1F — bonus UX po gate / tylko jeśli nie opóźnia obowiązków**: pełny workspace i compare sync `UX-001`, light mode, dodatkowa mapa LUT `L1-026` (docelowy drugi widok).
+- **1F — docelowa migracja GUI, nie blokuje obowiązków PDF**: `GUI-000` niezmienność „O programie”; `GUI-001` WindowManager; `GUI-002` launcher; `GUI-003` systemowe okna obrazów; `GUI-004` niemodalne narzędzia; `UX-001` układanie i synchronizacja okien. Dodatkowo L1-026 (mapa LUT), ewentualny light mode. Wdrożenia w osobnych ticketach; jeśli konieczne, realizować po LAB2 gate zamiast łamać regułę sekwencji laboratoriów.
 
 Warto utrzymywać działające inkrementy przez małe PR/commity, ale **nie nazywać podetapu wydaniem LAB1, dopóki nie spełnia wszystkiego**.
+
+## Decyzja o terminie migracji UI
+
+- **MUST wg PDF:** jednoczesne obrazy, zapis/duplikacja, 3 wymagane tryby skalowania. Obecne MDI może spełnić ten warunek po domknięciu testów.
+- **TARGET UX-02:** osobne okna systemowe są zaakceptowaną wizją produktu, nie ukrytym dodatkowym warunkiem LAB1.
+- Migrować po stabilizacji minimalnego wydania (preferowane po `v0.2.0`, jeżeli deadline LAB1/2 wymaga skupienia się na funkcjach). Wydanie z nowym GUI tylko po testach Windows i testach `ABOUT-01`.
+- Nie deklarować statusu `IMPLEMENTED` dla `GUI-001..004`, jeśli mamy tylko dokumenty.
 
 ## Workflow gałęzi
 

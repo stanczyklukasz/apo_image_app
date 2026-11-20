@@ -16,6 +16,14 @@ Treat this file as the default contract for every coding task in the repository.
 Do not invent course requirements. If the available requirement documents are incomplete or
 conflicting, point this out before making a choice that would affect grading.
 
+## Frozen user-facing text — non-negotiable
+
+**DO NOT MODIFY THE CONTENT OR TITLE of the "O programie" (About) dialog, including spelling, punctuation, line breaks, and author details.** Source-of-truth and SHA-256 snapshot: `docs/engineering/about-dialog-immutable.md`, original: `app/src/apo/ui/main_window.py::_show_about`. When migrating the About action into the launcher, reuse the exact text and protect it with a regression test (ticket `GUI-000`). Updating the checksum to accommodate an accidental change is forbidden.
+
+## Target GUI design (implemented in source, pending Windows GUI QA)
+
+Read `docs/design/ux-ui-spec.md` and `docs/architecture/adr/0005-launcher-native-windows.md` before UI work. The desired design is **small launcher + independent top-level ImageWindow per document + modeless ToolWindow, coordinated by WindowManager**. Do **not** build a monolithic central tabs/QSplitter/grid/dock workspace as the target. The bootstrap runs a launcher and top-level `ImageWindow` via `WindowManager` with independent tool windows. `QMdiArea` is no longer on the startup path; `document_window.py` is legacy. `GUI-000..004`, `UX-001` are implemented in source but require Windows GUI QA. Before further work read `IMPLEMENTATION_CHECKPOINT_LAB1_NATIVE.md`.
+
 ## Technology baseline
 
 Use:
@@ -151,6 +159,14 @@ A task is done when:
 - tests cover new algorithmic behavior;
 - checks pass or failures are explicitly reported;
 - documentation is updated when a behavior, dependency or architectural decision changes.
+
+## GUI migration safety
+
+- Keep document data in `WorkspaceService`, window handles/context in `WindowManager`, algorithms outside UI.
+- Bind per-window operations to **that ImageWindow's document_id**; multi-image operations select explicit operand IDs.
+- Keep `HistogramToolWindow` modeless with manual `QPainter` bars; do not hide mandatory threshold controls away from the visible histogram.
+- Test closing documents/tools/launcher independently, multi-monitor behavior if available, full screen, and all zoom shortcuts.
+- NEVER change `O programie` title/text (see frozen contract above).
 
 ## Mandatory handoff checkpoint
 

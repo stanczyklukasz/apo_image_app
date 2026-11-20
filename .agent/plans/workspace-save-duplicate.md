@@ -15,7 +15,7 @@ Użytkownik doprecyzował: „context” to aktywne zdjęcie dla poleceń z menu
 
 ## Constraints
 
-- Python 3.14.5, istniejące NumPy i PySide6; bez nowych zależności.
+- Python 3.14, istniejące NumPy i PySide6; bez nowych zależności.
 - UI nie implementuje algorytmów i nie wywołuje czytników/pisarzy bezpośrednio.
 - Kopia dokumentu ma własną pamięć i nie posiada ścieżki oryginału.
 - Zapis nie zmienia pikseli w pamięci. Ścieżka/nazwa aktualizowane dopiero po sukcesie.

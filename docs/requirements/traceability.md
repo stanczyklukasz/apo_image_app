@@ -1,10 +1,10 @@
 # Macierz śledzenia wymagań (requirements traceability)
 
-Stan w projekcie `feat_apo1` na podstawie kodu ze snapshotu 2026-11-20. `PARTIAL` nie oznacza zaliczonego zadania. **Po każdym PR zaktualizować status i dowody.**
+Stan bazowy `feat_apo1` przed implementacją LAB1_NATIVE (kolumna „Stan bazowy” pozostaje historyczna). `PARTIAL` nie oznacza zaliczonego zadania. **Po każdym PR zaktualizować status i dowody.**
 
 | ID | PDF / punkty | Wymóg | Stan bazowy | Ticket(y) | Dowód odbioru |
 |---|---|---|---|---|---|
-| L1-1 | LAB1 z1 3 | I/O, duplikacja, wiele obrazów, fit/fullscreen/1:1 | PARTIAL | L1-004..L1-008;UX-001 (extra) | UI smoke 3 skale + 4 formaty + porównanie |
+| L1-1 | LAB1 z1 3 | I/O, duplikacja, wiele obrazów, fit/fullscreen/1:1 | PARTIAL | L1-004..L1-008 (w tym przejściowe MDI); GUI-000..004/UX-001 — docelowy UX, extra wobec PDF | UI smoke 3 skale + 4 formaty + porównanie |
 | L1-2 | LAB1 z2 1,5 | Ręczne LUT + edycja + przewijanie | PARTIAL | L1-009;L1-013..L1-015 | Edycja roboczej kopii, reset, 1/10/50, 256 poziomów, unit count; mapa p→q poza wymaganiem PDF |
 | L1-3 | LAB1 z3 2,5 | Manual histogram + statystyki | NOT_STARTED | L1-010..L1-012 | Screenshot, wyliczenie przykładowej skali i mean/median/std |
 | L1-4 | LAB1 z4 2 | Rozciąganie/equalizacja manualna | NOT_STARTED | L1-016;L1-017 | golden img i sprawdzenie zakazu cv2 |
@@ -24,9 +24,19 @@ Stan w projekcie `feat_apo1` na podstawie kodu ze snapshotu 2026-11-20. `PARTIAL
 | L5-2 | LAB5 pkt2-3 | prezentacja i opis | NOT_STARTED | L5-004;L5-005 | scenariusz + slajdy/film/dokument |
 | L6-1 | LAB6 pkt1-2 | dokumentacja + źródło + exe + Teams | NOT_STARTED | L6-001..L6-006 | archiwum + instalacja test + potwierdzenie oddania |
 
-## Stan i jego dowód
+## Zależność wymagań od decyzji GUI
 
-- `NOT_STARTED`: brak funkcji w aktualnym kodzie; `PARTIAL`: element istnieje, ale brak pełnego wymogu PDF; `IMPLEMENTED`: kod napisany; `TESTED`: ma testy i test GUI; `ACCEPTED`: całe zadanie sprawdzone i zaliczone wewnętrznie.
-- W tej migawce `count_histogram()` działa w pętlach, ale ma `print(pixels)` w gałęzi RGB. `LutDialog` ma scroll, ale `NoEditTriggers`; w `main_window.py` akcje `tile/cascade` są zakomentowane; `ImageView` jest prostym `QScrollArea`.
-- Test `pytest app/tests/test_histogram.py` wykonany w środowisku analizującym: 19 passed. Brak zainstalowanego PySide6 → nie potwierdzono działania GUI.
-- Zaktualizuj kolumnę „Stan” po odbiorze PR/wydań; test obecności funkcji nie wystarcza.
+**Uwaga:** rodzaj okna Qt nie jest wymogiem laboratoryjnym. Docelowy wybór `UX-02` (launcher + oddzielne natywne okna) ma własne ticket GUI-000..004 i UX-001. LAB1 z1 może zostać odebrane na istniejącym MDI, jeżeli równoczesny widok obrazów i trzy tryby skalowania rzeczywiście działają. Wymóg ręcznego histogramu/edycji LUT nie ulega zmianie. `O programie` jest chronione przez `ABOUT-01`.
+
+## Aktualny stan — LAB1_NATIVE (kod wykonany, GUI niezweryfikowane)
+
+| Zadanie PDF | Kod | Testy bez GUI | GUI Windows | Odbiór |
+|---|---|---|---|---|
+| L1-1 | Launcher + ImageWindow + I/O, zoom, fullscreen, układanie | Testy GUI napisane | **NOT_RUN** | **NIE** |
+| L1-2 | Manualna LUT + QTableView edycja + skoki 1/10/50 | Testy GUI napisane; count przetestowany | **NOT_RUN** | **NIE** |
+| L1-3 | Manualny QPainter + statystyki | Testy statystyk i polityki PASS | **NOT_RUN** | **NIE** |
+| L1-4 | Manualny stretch/equalize | Testy na macierzach PASS | **NOT_RUN** | **NIE** |
+| L1-5 | Manualna negacja/kwantyzacja/progowanie + fixture | Testy na macierzach PASS | **NOT_RUN** | **NIE** |
+
+Nie przedstawiaj napisania kodu jako pełnego zaliczenia zadania. GUI, QA Windows i kompletne `pytest` nadal są wymagane. Zobacz `IMPLEMENTATION_CHECKPOINT_LAB1_NATIVE.md`.
+

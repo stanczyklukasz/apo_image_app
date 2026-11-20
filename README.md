@@ -1,142 +1,77 @@
-# APO — Algorytmy Przetwarzania Obrazów
+# APO Studio — Algorytmy Przetwarzania Obrazów
 
-Repozytorium aplikacji desktopowej rozwijanej na laboratoriach APO.
+**LAB 1: implementacja wstępna wraz z przebudowanym natywnym GUI.** Wymagane jest jeszcze uruchomienie i testy GUI na Windows 11 x64; to **nie jest zatwierdzony release `v0.1.0`**.
 
-## Stack
+## Uruchomienie na Windows 11 x64
 
-- Python 3.14.5 (wersja przypięta w `.python-version`)
-- uv
-- PySide6
-- NumPy
-- OpenCV (I/O; LAB2 zad.2–5 dopuszcza algorytmy biblioteczne, LAB1 i LAB2 zad.1 — manualne)
-- pytest
-- ruff
-- pyright
-
-
-```
-uv python install 3.14
-uv python pin 3.14; uv lock; uv sync;
-uv run apo
-
-```
-
-## Start na Windows
-
-Jeżeli `uv` nie jest jeszcze zainstalowany, zainstaluj go zgodnie z oficjalną instrukcją Astral.
-Następnie w PowerShell z katalogu repo:
+Wymaga [uv](https://docs.astral.sh/uv/) i środowiska Python określonego w `.python-version`.
 
 ```powershell
-.\scripts\bootstrap.ps1
+uv sync --group dev
+uv run apo
 ```
 
-Uruchomienie aplikacji i testów:
+Alternatywnie: `uv run python -m apo`.
+
+Aby sprawdzić projekt przed prezentacją:
 
 ```powershell
-uv run apo
-uv run pytest
+uv run pytest -ra
+uv run ruff check .
+uv run ruff format --check .
+uv run pyright
 ```
 
-`uv run apo` otwiera główne okno PySide6. Wybierz **Plik → Otwórz…** lub **Ctrl+O**,
-a następnie jeden lub kilka plików PNG, BMP, JPG/JPEG lub TIF/TIFF. Każdy obraz otwiera się
-w osobnym podoknie workspace; wcześniejsze zdjęcia pozostają otwarte. Kliknięcie podokna
-wybiera aktywne zdjęcie — polecenia z menu dotyczą tego dokumentu. Obrazy mają oryginalny
-rozmiar, większe można przewijać. Anulowanie lub błąd nie usuwa otwartych zdjęć.
-Program można zamknąć przez **Plik → Zakończ** lub X.
+## Interfejs (nowa implementacja UX-02)
 
-| Polecenie | Skrót / działanie |
-| --- | --- |
-| Plik → Zapisz | Ctrl+S; zapis do ścieżki aktywnego obrazu; dla kopii wybór nowej nazwy |
-| Plik → Zapisz jako… | Ctrl+Shift+S; wybór nazwy i formatu |
-| Obraz → Duplikuj | Ctrl+D; niezależna kopia w nowym podoknie, bez ścieżki oryginału |
-| Obraz → Wyświetl tablicę LUT… | Przewijana tabela histogramu aktywnego zdjęcia, poziomy 0–255 |
-| Plik → Zamknij obraz | Ctrl+W; zamknięcie aktywnego dokumentu |
-| Okno → Obok siebie / Kaskadowo | Historycznie planowane, obecnie **niedostępne** (akcje zakomentowane w kodzie); docelowo single/compare/grid |
+- **Launcher:** małe okno sterowania z listą dokumentów i przyciskami Otwórz, Aktywuj, Zapisz, Duplikuj, LUT, Histogram, Operacje. Po dwukliku na dokument przechodzisz do jego okna.
+- **Każdy obraz:** niezależne systemowe okno Windows, które można przenieść, zminimalizować i położyć obok innych. Własne menu Plik/Obraz/Operacje/Widok oraz pasek zoom.
+- **Widok:** domyślnie Dopasuj do okna, oryginalny rozmiar 100%, dowolny zoom np. 73%, +/−, Ctrl+0 (Fit), Ctrl+1 (100%), Ctrl++/Ctrl+−, Ctrl+kółko (zoom), samo kółko (przewijanie), F11 (pełny ekran), Esc (powrót).
+- **Okna → Obok siebie / siatka / Kaskadowo:** rozmieszcza niezależne okna; checkbox w launcherze umożliwia synchronizację zoom/pan.
+- **Histogram / LUT / Operacje:** osobne niemodalne okna związane z ID wybranego obrazu, mogą pozostać widoczne podczas pracy z obrazami. Zamknięcie narzędzia nie zamyka obrazu.
+- **Rezultat operacji:** zawsze nowe okno obrazu, a źródło pozostaje niezmienione.
 
-Workspace jest stanem otwartych obrazów w bieżącym uruchomieniu, nie plikiem projektu.
-Zapis dotyczy pojedynczego obrazu. Zamknięcie kopii bez zapisu usuwa ją z workspace.
+## Zakres LAB 1
 
-Tablica LUT pokazuje **liczbę pikseli** dla każdego poziomu: jedną kolumnę dla szarości
-lub osobne kolumny R, G i B dla koloru. Liczniki są obliczane od nowa przy otwarciu tabeli,
-ręcznie w pętlach po pikselach, poza GUI. Obraz pozostaje bez zmian. Dla RGBA zliczamy RGB
-wszystkich pikseli, także przezroczystych; alfa jest pomijana. Tabela ma 256 wierszy i jest
-obecnie tylko do odczytu. Edycja została uzgodniona jako modyfikacja **roboczej kopii liczników** z resetem/recalc; drugi widok mapowania jasności jest dodatkową funkcją. W **aktualnym kodzie** edycja nadal NIE jest zaimplementowana — opis decyzji znajduje się w `CHECKPOINT.md`.
+| PDF | Implementacja |
+|---|---|
+| Z1: BMP/TIF/PNG/JPG, otwieranie/zapis/duplikacja/wiele widoków, Fit/Full screen/100% | W kodzie; Windows QA oczekuje |
+| Z2: algorytm ręcznej LUT szarości/RGB, edycja, nawigacja | W kodzie: `QAbstractTableModel`, 256 wierszy, edycja kopii, reset, kroki 1/10/50 |
+| Z3: ręcznie rysowany słupkowy histogram ze statystykami | W kodzie: pętle po 256 słupkach, `QPainter`, N/średnia/mediana/σ/min/max |
+| Z4: rozciąganie i selektywna equalizacja **bez OpenCV** | W kodzie: ręczne mapowanie i CDF według W1 |
+| Z5: negacja, kwantyzacja, progowanie binarne i odwrotne przy widocznym histogramie **bez OpenCV** | W kodzie: progowanie odwrotne `p<=t→p`, `p>t→0` |
 
-Pozycja **O programie** otwiera dialog z informacjami o zajęciach, prowadzącej i autorze,
-zgodnie z [wymaganiami menu](docs/requirements/menu_items.md).
+Dodatkowo: tablica mapowania jasności `p→q`, link zoom/pan, praca algorytmów przez `QThreadPool`, czysty dark mode, generator własnych obrazów demo.
 
-Odczyt realizuje `OpenCvImageReader` przez `cv2.imdecode`. Dokument przechowuje
-własną tablicę NumPy `uint8`: szarości `(H, W)`, RGB `(H, W, 3)` lub RGBA `(H, W, 4)`.
-Przezroczystość PNG jest zachowana. Przy `IMREAD_UNCHANGED` czytnik zwraca orientację
-zapisaną w pikselach, bez obracania według EXIF.
-Obrazy o głębi większej niż 8 bitów na kanał otrzymują komunikat o nieobsługiwanym wariancie.
-Zapis realizuje `QtImageWriter` z PySide6. PNG/BMP/TIFF zachowują piksele szarości/RGB;
-JPEG jest formatem stratnym. Obrazy z kanałem alfa zapisuj jako PNG. Odczyt TIFF z alfa
-jest obecnie odrzucany, ponieważ sprawdzony kodek OpenCV zmieniał wartości kolorów.
-`QSaveFile` zatwierdza plik po poprawnym kodowaniu; nieudany zapis nie zmienia nazwy dokumentu.
+**Polityka bibliotek:** OpenCV służy wyłącznie do dekodowania plików w LAB 1, a wymagane algorytmy są własne. Rysowanie histogramu nie korzysta z `matplotlib`, `cv2.calcHist` ani innych generatorów wykresów. Użyto standardowych komponentów PySide6.
 
-`OpenCvImageReader` w `apo.infrastructure.image_io.opencv_reader` jest zgodny
-z portem `ImageReader`. Na polecenie użytkownika OpenCV może dekodować pliki; przeliczenia
-kursowe nadal muszą być ręczne. Czytnik używa `cv2.imdecode` i jawnych pętli do przekopiowania
-kanałów BGR/BGRA na RGB/RGBA, bez `cv2.cvtColor`. Obsługuje ścieżki ze znakami Unicode,
-zachowuje szarości i alfa, a błędy oraz wyższą głębię bitową zgłasza jako `ImageReadError`.
-Jeśli wszystkie piksele RGB mają równe kanały, ręcznie rozpoznaje szarości i kopiuje wartości
-do tablicy 2D, tak jak obecny czytnik Qt; obrazy z kanałem alfa pozostają RGBA.
-Przy `IMREAD_UNCHANGED` zwraca orientację zapisaną w pikselach, bez obracania według EXIF
-([dokumentacja OpenCV](https://docs.opencv.org/4.13.0/d4/da8/group__imgcodecs.html)).
-Czytnik jest podłączony do `OpenImage` i `WorkspaceService` w `bootstrap.py`.
-`QtImageReader` pozostaje alternatywnym adapterem i jest objęty wspólnymi testami odczytu.
+## Testy i dokumentacja dla ChatGPT / Codex CLI
 
-## Codex
+- [`CHECKPOINT.md`](CHECKPOINT.md) — aktywny checkpoint, decyzje i stan projektu.
+- [`IMPLEMENTATION_CHECKPOINT_LAB1_NATIVE.md`](IMPLEMENTATION_CHECKPOINT_LAB1_NATIVE.md) — wykonane funkcje, dowody testowe i niezamknięty Windows QA.
+- [`AGENTS.md`](AGENTS.md) — zasady działania agentów i ochrona materiałów kursu.
+- [`docs/engineering/codex-handoff.md`](docs/engineering/codex-handoff.md) — prompt do kolejnych zadań Codex.
+- [`docs/LAB1_APOZ2026_2027.pdf`](docs/LAB1_APOZ2026_2027.pdf) — nadrzędna instrukcja prowadzącej.
+- [`docs/engineering/about-dialog-immutable.md`](docs/engineering/about-dialog-immutable.md) — dokładny, niezmienialny tekst „O programie”.
+- [`backlog/backlog.csv`](backlog/backlog.csv) — statusy ticketów LAB1 i kolejnych wydań.
+- [`app/tests/fixtures/images`](app/tests/fixtures/images) — własne obrazy testowe (bimodalny, zawężony zakres, pełen zakres, RGB).
 
-Codex otrzymuje główne reguły z `AGENTS.md`.
+**Sprawdzone tutaj:** 44 czyste testy jednostkowe oraz kompilacja źródeł — PASS. **Nie sprawdzono:** uruchomienie PySide6 ani GUI Windows (brak PySide6 i dostępu do indeksu paczek w środowisku). Żaden release nie jest jeszcze zatwierdzony.
 
-Repo zawiera też skills:
+## Technologia i architektura
 
-- `$implement-course-feature`
-- `$implement-manual-algorithm`
-- `$build-ui-feature`
-- `$review-course-compliance`
-
-Przykładowe prompty:
+Python 3.14.5 według repozytorium, `uv`, PySide6, NumPy, OpenCV wyłącznie I/O dla LAB1, pytest, ruff, pyright.
 
 ```text
-$build-ui-feature Przygotuj init aplikacji. Dodaj główne okno PySide6 z menu File,
-bez implementowania algorytmów. Zachowaj architekturę repo.
+LauncherWindow / ImageWindow / ToolWindows
+                 |
+           WindowManager
+                 |
+       WorkspaceService, OperationService
+          /                    \
+      Domain              Algorithms (manual)
+          \
+       Infrastructure (I/O)
 ```
 
-```text
-$implement-manual-algorithm Zaimplementuj histogram i tablicę LUT z lab-01.
-Zliczaj piksele jawnie w pętlach. Nie używaj cv2.calcHist, np.histogram ani np.bincount.
-Dodaj testy na małych macierzach.
-```
-
-```text
-$review-course-compliance Sprawdź aktualny diff pod kątem wymagań lab-01 i tego,
-czy histogram jest faktycznie policzony ręcznie.
-```
-
-## Architektura
-
-Zobacz `docs/architecture/overview.md`.
-
-W skrócie:
-
-```text
-ui -> application -> domain
-          |
-          +-------> algorithms
-
-infrastructure -> application/domain ports
-```
-
-Algorytmy pozostają niezależne od GUI.
-
-
-## Plan rozwoju LAB 1–6
-
-Zobacz [dokumentację i roadmapę APO Studio](docs/PROJECT_PLAN_README.md), [backlog](backlog/backlog.csv), [macierz wymagań](docs/requirements/traceability.md) i [politykę manualną](docs/engineering/algorithm-policy-strict.md). To jest **plan**, kod aplikacji nie został jeszcze zaktualizowany do pełnych wymagań.
-
-## CHECKPOINT 2026-11-20 (ChatGPT / Codex CLI)
-
-Najpierw przeczytaj [`CHECKPOINT.md`](CHECKPOINT.md) i [`docs/engineering/codex-handoff.md`](docs/engineering/codex-handoff.md). Zatwierdzone decyzje: `docs/decisions/decision-log.md`. Paczka jest planem i istniejącym kodem bazowym, a nie implementacją LAB1/LAB2.
+**„O programie” — oryginalny tytuł i tekst zachowane znak w znak. Nie zmieniać ich.**

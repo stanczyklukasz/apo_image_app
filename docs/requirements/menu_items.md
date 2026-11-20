@@ -1,50 +1,32 @@
-# Docelowe menu APO Studio — propozycja (nie stan bieżącego kodu)
+# Docelowe menu APO Studio — launcher + osobne okna (UX-02)
 
-**Podstawa:** LAB1 wymaga operacji plikowych, wielu obrazów, trzech skal, histogramu z LUT i operacji punktowych; LAB2–4 rozszerzają działania. Konkretne nazwy i skróty są projektową propozycją, nie literalnymi wymaganiami PDF.
+To jest **plan**, nie stan kodu. LAB1–6 narzucają funkcje; nazwy menu/skrótów to wybory projektowe. `O programie` pozostaje słowo w słowo nienaruszalne (ABOUT-01).
 
-## Plik
+## LauncherWindow — menu globalne
 
-- Otwórz… (`Ctrl+O`); Zapisz (`Ctrl+S`); Zapisz jako… (`Ctrl+Shift+S`); Zamknij dokument (`Ctrl+W`); Zakończ.
-- Obsługa plików: BMP, TIF/TIFF, PNG, JPG/JPEG, zgodnie z kontraktem I/O.
+- **Plik:** Otwórz (`Ctrl+O`), Zakończ (z potwierdzeniem zamknięcia wszystkich okien).
+- **Obrazy:** aktywuj wskazane okno, Duplikuj (`Ctrl+D`), Zapisz/Zapisz jako, Zamknij dokument, Zamknij wszystkie (akcje wymagające wyboru działają tylko na zaznaczonym dokumencie).
+- **Okna:** aktywuj/przywróć, `Obok siebie`, `Kaskadowo`, opcjonalnie `Synchronizuj zoom i przesuwanie` dla jawnie wybranej pary/grupy.
+- **Pomoc:** Skróty/Instrukcja, **O programie (tytuł i zawartość dokładnie jak w aktualnej implementacji)**.
 
-## Edycja
+Launcher pokazuje listę dokumentów; nie zawiera centralnego obszaru obrazów ani QSplitter.
 
-- Duplikuj obraz (`Ctrl+D`); ewentualne `Cofnij` tylko jeśli zaimplementowano historię operacji (poza obowiązkowym zakresem).
+## ImageWindow — menu w każdym oknie obrazu
 
-## Widok
+- **Plik:** Zapisz (`Ctrl+S`), Zapisz jako (`Ctrl+Shift+S`), Zamknij to okno (`Ctrl+W`).
+- **Obraz:** Duplikuj, Histogram i statystyki, LUT (prezentacja/edycja), operacje punktowe LAB1.
+- **Operacje/Filtry/Segmentacja/Analiza:** zadania LAB2–4, podzielone na logiczne kategorie; każda akcja otwiera odpowiedni ToolWindow i działa na UUID danego obrazu albo jawnie wybranych operandach.
+- **Widok:** Dopasuj (`Ctrl+0`), Oryginalny 100% (`Ctrl+1`), Pełny ekran (`F11`, `Esc`), Zoom +/− (`Ctrl++`/`Ctrl+-`), Skala procentowa, Ctrl+wheel do zoomu, zwykłe kółko przewija.
+- **Pomoc:** skróty i ewentualnie oryginalny dialog O programie (bez zmiany tekstu).
 
-- Pojedynczy obraz; Porównanie; Siatka; Dopasuj do okna; 100% (naturalna rozdzielczość); Pełny ekran (`F11`, wyjście `Esc`); Powiększ, Pomniejsz, Skala…; Pokaż/ukryj panel histogramu; Pokaż/ukryj listę obrazów.
-- Trzy skale (fit, fullscreen, 1:1) wymagane są przez LAB1. Pozostałe to UX extras, ale zakładamy je w naszym wydaniu LAB1.
+## ToolWindow — widok i parametry
 
-## Obraz / Histogram — LAB1
+- **Histogram/LUT:** osobne niemodalne okna przypisane do konkretnego obrazu. Histogram ręczny (QPainter), widoczne statystyki, nawigacja w tabeli LUT, edycja kopii roboczej, reset; dodatkowa mapa `p→q` jako extra.
+- **Progowanie LAB1:** próg w bezpośrednim kontekście **widocznego ręcznego histogramu**; wynik jako nowe ImageWindow.
+- **LAB2:** operacje arytmetyczne 2–5 operandów, logiczne, wygładzanie, maski Laplasjanu/Sobela/Kirscha, mediana, Canny; walidacja rozmiarów, typów i parametrów.
+- **LAB3:** rozciąganie zakresu, progowanie dwoma progami/Otsu/adaptacyjne/GraphCut, morfologia, szkielet.
+- **LAB4:** cechy obiektów i eksport, Hough lub inpainting (wybór pozostaje otwarty).
 
-- Tablica LUT (widok i edycja), Histogram i statystyki, Rozciąganie histogramu, Equalizacja selektywna, Negacja, Rekwantyzacja, Progowanie binarne, Progowanie odwrotne z zachowaniem szarości.
-- Progowania ustawiają próg przy widocznym histogramie.
+## Prawda o obecnym GUI
 
-## Operacje — LAB2
-
-- Arytmetyka: sumowanie 2–5, dodaj liczbę, pomnóż przez liczbę, różnica/abs różnica, tryby wysycenia.
-- Logiczne: NOT, AND, OR, XOR, konwersja masek.
-- Filtry: wygładzanie (3 maski), wyostrzanie (3 Laplasjany), Sobel, Kirsch (8), mediana (3/5/7/9), Canny.
-- Wspólne pola obsługi brzegów.
-
-## Segmentacja i Morfologia — LAB3
-
-- Rozciąganie p1/p2→q3/q4; 2 progi; Otsu; adaptacyjne; GraphCut.
-- Erozja, dylacja, otwarcie, zamknięcie, szkieletyzacja.
-
-## Analiza — LAB4
-
-- Analiza obiektu binarnego, raport cech, eksport CSV, Hough albo inpainting (wybór LAB4 z2 nadal otwarty).
-
-## Pomoc
-
-- Skróty/Instrukcja; O programie.
-
-## Zasady kontekstu
-
-Akcje operacji obrazu nieaktywne bez aktywnego dokumentu. Operacje wymagające szarości jasno zgłaszają, dlaczego wybrano niedozwolony RGB. W trybie porównania operacje jednoargumentowe działają na **jawnie aktywnym dokumencie**, a nie „pierwszym widocznym”.
-
-## Uwaga o stanie obecnym
-
-W archiwum `feat_apo1` obecnie dostępne są głównie: Otwórz, Zapisz, Zapisz jako, Zamknij, Duplikuj, Wyświetl LUT, O programie. Komendy „Okno → Obok siebie/Kaskadowo” są zakomentowane. Cała reszta to **plan**, a nie zaimplementowane polecenia.
+Obecny kod `feat_apo1` ma jedno `MainWindow` z `QMdiArea`, Otwórz, Zapisz, Zapisz jako, Zamknij, Duplikuj, Wyświetl LUT, O programie. Akcje Obok siebie/Kaskadowo w MDI są zakomentowane. `LauncherWindow`, top-level `ImageWindow` i `WindowManager` to **nowe planowane moduły**, nie istniejące obecnie komponenty.

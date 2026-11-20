@@ -26,7 +26,7 @@ PDF-y są proponowanym formatem czytelnym dla prowadzącej; LAB6 wymaga dokument
 
 1. Wymagania systemowe i uruchomienie.
 2. Pliki BMP/TIF/PNG/JPG, znaczenie kanałów i ograniczenia 8 bit / RGBA.
-3. Toolbar zoom: fit, 1:1, pełny ekran, dowolna skala, ruch i porównanie.
+3. Launcher i lista obrazów; niezależne okno obrazu z toolbar zoom: fit, 1:1, pełny ekran, dowolna skala, ruch i porównanie przez układanie okien.
 4. Katalog operacji z parametrami, typami wejścia, interpretacją wyniku i przykładami.
 5. Hist/LUT: pojęcia liczników, edytowalnej LUT, ręcznego wykresu i statystyk.
 6. Menu, skróty, komunikaty błędów.
@@ -43,7 +43,7 @@ PDF-y są proponowanym formatem czytelnym dla prowadzącej; LAB6 wymaga dokument
 
 ## Demo LAB1
 
-Otwórz obraz dwumodalny i RGB, przełącz fit/1:1/fullscreen; otwórz trzeci obraz i porównaj. Pokaż duplikację i zapis. Otwórz LUT, przewijaj, edytuj i przywróć. Histogram z ręcznie narysowanymi słupkami i statystykami. Rozciąganie, equalizacja, negacja, kwantyzacja i dwa progi ustawione na widocznym histogramie; zapisz wynik.
+Otwórz obraz dwumodalny i RGB, przełącz fit/1:1/fullscreen; otwórz trzeci obraz i porównaj obok siebie. Na docelowym GUI każde okno systemowe można niezależnie ułożyć; w przejściowym MDI pozostają te same wymagania PDF. Pokaż duplikację i zapis. Otwórz LUT, przewijaj, edytuj i przywróć. Histogram z ręcznie narysowanymi słupkami i statystykami. Rozciąganie, equalizacja, negacja, kwantyzacja i dwa progi ustawione na widocznym histogramie; zapisz wynik.
 
 ## Demo LAB2
 

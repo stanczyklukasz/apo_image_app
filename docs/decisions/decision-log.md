@@ -9,7 +9,9 @@
 | DEC-09 | ACCEPTED (OS/termin) | Windows 11 x64; deadline LAB1 i LAB2: 2026-11-20 23:00 Europe/Warsaw. | Decyzja użytkownika |
 | DEC-10 | ACCEPTED | OpenCV: odczyt plików dozwolony; LAB1 algorytmy manualne; LAB2 zad.1 bez OpenCV, zad.2–5 dopuszczają OpenCV zgodnie z instrukcją po zad.1. Zakres LAB3–4 według PDF, bez domniemania globalnej zgody. | LAB1, LAB2 (str.1), decyzja użytkownika |
 | DEC-11 | ACCEPTED | Domyślny dark mode; light mode jako extra, nie blokuje releasu. | Decyzja użytkownika |
-| UX-01 | ACCEPTED | Fit, 100%, fullscreen, przyciski i skróty +/- , dowolna skala %, Ctrl+wheel, samo wheel = scroll, docelowe compare/grid oraz synchronizacja zoom/pan z przełącznikiem jako EXTRA UX-001; minimalny widok wielu obrazów obowiązkowy. | LAB1 zad.1 + rozszerzenia użytkownika |
+| UX-01 | ACCEPTED | Fit, 100%, fullscreen, przyciski i skróty +/- , dowolna skala %, Ctrl+wheel, samo wheel = scroll; wiele widocznych obrazów obowiązkowe. Dla pary okien systemowych synchronizacja zoom/pan jest dodatkiem UX-001. | LAB1 zad.1 + rozszerzenia użytkownika |
+| UX-02 | ACCEPTED (TARGET, nie wdrożone) | Docelowy UI: mały launcher, niezależne top-level ImageWindow per dokument, niemodalne ToolWindow i WindowManager. Porównanie/siatka przez ustawienie okien na pulpicie. Bez jednego dużego QSplitter/QTabWidget/dock workspace. Przejściowo obecne MDI może zapewniać LAB1 minimum. | Jawna decyzja użytkownika, ADR-0005 |
+| ABOUT-01 | ACCEPTED / IMMUTABLE | **NIGDY nie zmieniaj tytułu ani tekstu „O programie”**. Dokładny tekst i jego SHA-256 zdefiniowano w `docs/engineering/about-dialog-immutable.md`; GUI-000 ma dodać test. | Jawna decyzja użytkownika |
 | REL-01 | ACCEPTED | Release osobno dla LAB1, LAB2, LAB3 itd.; nie zaczynać zakresu LAB N+1 przed zamknięciem LAB N. Extra nie blokują gate. | Decyzja użytkownika |
 | SCOPE-01 | ACCEPTED | Brak 16-bit bez wymogu z PDF; Git repo oparte na `feat_apo1`. | Decyzja użytkownika |
 

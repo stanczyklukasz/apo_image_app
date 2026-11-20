@@ -26,7 +26,7 @@ Diagram pokazuje główne zależności, nie wszystkie importy techniczne.
 
 ### `apo.ui`
 
-PySide6: `QMainWindow`, menu, widoki dokumentów, dialogi parametrów, histogram view.
+PySide6: docelowo mały `LauncherWindow` i osobne top-level `ImageWindow` + niemodalne `ToolWindow`, zarządzane przez `WindowManager`; przejściowo obecny `MainWindow/QMdiArea`. Więcej w ADR-0005 i `docs/design/ux-ui-spec.md`.
 
 Odpowiedzialność:
 

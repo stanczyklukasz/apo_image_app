@@ -9,7 +9,7 @@ prezentacja całej tablicy. `docs/requirements/algorithm-policy.md`, zasady ręc
 `docs/requirements/menu_items.md`, polecenia dotyczą aktywnego dokumentu.
 
 ## Constraints
-Python 3.14.5; bez nowych zależności. Bez cv2.calcHist, numpy.histogram/bincount ani redukcji.
+Python 3.14; bez nowych zależności. Bez cv2.calcHist, numpy.histogram/bincount ani redukcji.
 Ten krok obejmuje odczyt tabeli. Semantyka edycji wymaga osobnego ustalenia (B07–B09).
 
 ## Current state

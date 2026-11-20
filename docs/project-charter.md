@@ -7,7 +7,7 @@ Estetyczna, odporna na błędy, dydaktyczna aplikacja desktopowa do pracy na obr
 ## Zakres umówiony
 
 - Baza: `feat_apo1`.
-- Python 3.14.5 (`uv`), PySide6, NumPy jako tablica danych i jawne indeksowanie.
+- Python 3.14 (`uv`), PySide6, NumPy jako tablica danych i jawne indeksowanie.
 - Odczyt plików OpenCV dozwolony; manualne algorytmy LAB1 i LAB2 zad.1; gotowe funkcje OpenCV dozwolone w LAB2 zad.2–5 na podstawie PDF. LAB3/4 rozpatrujemy osobno.
 - Obrazy 8-bitowe szarości i RGB; `RGBA` w wejściu obsłużyć zgodnie z istniejącą implementacją i polityką kanału alfa; nie planować obrazów 16-bitowych bez potrzeby z PDF.
 - 4 laboratoria algorytmiczne, 5. laboratorium: testy/prezentacja/dokumentacja, 6. laboratorium: finalny odbiór i dokumentacja.
@@ -19,6 +19,10 @@ Estetyczna, odporna na błędy, dydaktyczna aplikacja desktopowa do pracy na obr
 - 16-bitowe obrazy, gamma jako rozszerzenie, filtry Prewitta/Robertsa nie wskazane w labie, watershed, analizator tekstury, AI/ML, pełna edycja obrazu jak w Photoshopie, prawdziwy wieloplatformowy deployment.
 - Zmiana motywu light/dark — bonus po wymaganiach; ciemny motyw na starcie.
 - Nienaruszająca wymogów optymalizacja na C++/GPU — opcjonalnie, tylko po testach ręcznych algorytmów.
+
+## Zatwierdzony produkt GUI (UX-02)
+
+Niewielki launcher, osobne okna systemowe dla każdego dokumentu, niezależne niemodalne okna narzędzi, wspólny `WindowManager`, standardowe widgety PySide6 i prosty dark mode. Równoczesne obrazy są wymogiem PDF; konkretny sposób okienkowy jest naszą decyzją. Dotychczasowy `QMdiArea` to tymczasowa implementacja, która może służyć LAB1 gate. Obejrzyj `docs/architecture/adr/0005-launcher-native-windows.md`. **Tytuł i treść „O programie” są niezmienne.**
 
 ## Zasada produktu
 

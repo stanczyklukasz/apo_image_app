@@ -52,7 +52,7 @@ Stan wyjściowy sprawdzony podczas analizy 03.10.2026 (przed A01–A02):
 - `bootstrap.py`, dokument, workspace, histogram i port I/O są pustymi szablonami.
 - Katalogi warstw istnieją. Jedyny test sprawdza obecny komunikat entrypointu.
 - Brak okna, otwierania/zapisu obrazów i algorytmów; żadnego kroku funkcjonalnego nie ukończono.
-- `AGENTS.md` wymaga Pythona 3.12, ale `pyproject.toml` i README wskazują 3.14.5.
+- `AGENTS.md` wymaga Pythona 3.12, ale `pyproject.toml` i README wskazują 3.14.
   Rozstrzygnąć w A01; nie zmieniono konfiguracji podczas samej analizy.
 - PDF-y dodane wcześniej do indeksu Git pozostają bez zmian.
 
@@ -87,7 +87,7 @@ poniższe zależności określają minimum dla zmiany kolejności.
 
 | Status | ID | Mały task | Efekt / sprawdzenie |
 | --- | --- | --- | --- |
-| [x] | A01 | Uzgodnić wersję Pythona i sprawdzić środowisko. | Python 3.14.5 z `.python-version`; konfiguracja i instrukcje spójne, biblioteki importują się, kontrole przechodzą. |
+| [x] | A01 | Uzgodnić wersję Pythona i sprawdzić środowisko. | Python 3.14 z `.python-version`; konfiguracja i instrukcje spójne, biblioteki importują się, kontrole przechodzą. |
 | [x] | A02 | Uruchomić puste główne okno („dashboard”). | `uv run apo` uruchamia puste okno; test w osobnym procesie potwierdza pokazanie i zakończenie po zamknięciu. |
 | [x] | A03 | Dodać menu „Plik” i działające „Zakończ”. | Kliknięcie zamyka program. |
 | [x] | A04 | Dodać „Otwórz” i dialog wyboru obrazu. | Filtry BMP/TIF/PNG/JPG; anulowanie działa; jeszcze bez odczytu. |
@@ -238,7 +238,7 @@ To nie zastępuje ręcznej kontroli pełnego ekranu, wyglądu i pracy z podoknam
 - [x] Sprawdzono aktualny szkielet repozytorium.
 - [x] Zaktualizowano specyfikację według PDF-a.
 - [x] Rozpisano 73 małe kroki z efektami i zależnościami.
-- [x] Rozstrzygnięto wersję Pythona (A01): 3.14.5, zgodnie z decyzją użytkownika.
+- [x] Rozstrzygnięto wersję Pythona (A01): 3.14, zgodnie z decyzją użytkownika.
 - [x] Uruchomiono puste główne okno (A02).
 - [x] Dodano menu, wybór i odczyt zdjęcia oraz jego widok bez cv2 (A03–A05, A07–A13).
 - [x] Dodano workspace, wiele podokien, aktywny kontekst, zapis i duplikowanie (A06, A14–A23).
@@ -271,13 +271,13 @@ ruff format --check i pyright bez błędów; poprawnie odczytano wszystkie 7 zdj
 
 Realizacja A01–A02:
 
-- Użytkownik wybrał Python 3.14.5 zgodnie z `.python-version`, zastępując wcześniejszy wymóg 3.12.
+- Użytkownik wybrał Python 3.14 zgodnie z `.python-version`, zastępując wcześniejszy wymóg 3.12.
   Ujednolicone wymagania projektu, ruff, pyright, README, `AGENTS.md`, wymagania ogólne i ADR-0001.
   Bootstrap odczytuje wersję z `.python-version` i nie zgłasza sukcesu po błędzie narzędzi.
 - `apo.bootstrap` tworzy aplikację Qt i uruchamia pętlę zdarzeń; `apo.ui.main_window` zawiera
   puste okno. Oba entrypointy przekazują kod zakończenia.
 - Istniejący test komunikatu zastąpiono kontrolą uruchomienia i zamknięcia okna w osobnym procesie.
-- Potwierdzono Python 3.14.5 i importy NumPy, OpenCV oraz PySide6. Test okna izoluje Qt
+- Potwierdzono Python 3.14 i importy NumPy, OpenCV oraz PySide6. Test okna izoluje Qt
   w osobnym procesie i używa `offscreen`; kontroluje pokazanie jednego okna, jego zamknięcie
   oraz kod zakończenia 0. Nie wykonywano ręcznej oceny wyglądu na pulpicie.
 
@@ -289,7 +289,7 @@ i liczniki szarości/RGB dla aktywnego obrazu. Algorytm działa ręcznie na piks
 i implementacji. Szczegóły: [plan prezentacji LUT](image-lut.md).
 
 Dostarczono analizę, plan 73 kroków i specyfikację zgodną z PDF-em. Ukończono A01 i A02:
-spójne środowisko Python 3.14.5 oraz puste główne okno PySide6 uruchamiane przez `uv run apo`.
+spójne środowisko Python 3.14 oraz puste główne okno PySide6 uruchamiane przez `uv run apo`.
 Ukończono również A03–A05 i A07–A13: menu, dialog, dokument, odczyt i prezentację zdjęcia bez cv2.
 Ukończono A06 i A14–A23: workspace, wiele obrazów, wybór aktywnego dokumentu, zapis
 oraz duplikację. GUI używa już przygotowanego czytnika OpenCV. Pełny opis aktualnego wycinka:

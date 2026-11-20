@@ -1,11 +1,11 @@
 {
   "checkpoint_date": "2026-11-20",
-  "checkpoint_type": "planning_only",
-  "implementation_changed": false,
-  "base": "feat_apo1",
+  "checkpoint_type": "lab1_native_gui_implemented_windows_qa_pending",
+  "implementation_changed": true,
+  "base": "feat_apo1 (existing checkpoint snapshot)",
   "target_os": "Windows 11 x64",
   "active_lab": "LAB1",
-  "next_ticket": "L1-001",
+  "next_ticket": "L1-025-QA_WINDOWS",
   "release_sequence": [
     "v0.1.0-LAB1",
     "v0.2.0-LAB2",
@@ -16,15 +16,17 @@
   ],
   "deadline_lab_1_2": "2026-11-20T23:00:00+01:00",
   "accepted_decisions": {
+    "gui_target": "small LauncherWindow + native independent ImageWindow per document + modeless ToolWindow + WindowManager; no central QSplitter/tabs/docks",
+    "gui_migration": "GUI-000..004,UX-001 extra; temporary QMdiArea may satisfy PDF LAB1; do not block LAB1 gate",
+    "about_dialog_immutable": "title and text must be identical; title=O programie; SHA256-UTF8=ad9a82b46430cc762761ae6f2f48929494879ce71e7e5e227fbd718d330acb0a",
     "lut_histogram_draft": "editable counts with reset and manual plot; source unchanged",
     "lut_intensity_mapping": "extra 256-entry p->q and new result document",
     "inverse_threshold": "p <= t => p; p > t => 0",
     "opencv_lab1": "manual algorithms; I/O allowed",
     "opencv_lab2_task1": "not allowed",
-    "opencv_lab2_tasks2_to_5": "allowed; document API; source LAB2 PDF between tasks 1 and 2",
-    "zoom": "fit, 100%, fullscreen, +/- keys/buttons, arbitrary percent, Ctrl+wheel only, pan by wheel",
-    "compare": "minimum multi MDI gate, full single/compare/grid linked zoom/pan as EXTRA UX-001",
-    "theme": "dark default, light extra"
+    "opencv_lab2_tasks2_to_5": "allowed when PDF instruction applies",
+    "zoom": "fit,100%,fullscreen,+/- keys/buttons,arbitrary percent,Ctrl+wheel only,wheel scroll",
+    "theme": "dark default; light extra"
   },
   "open_decisions": [
     "DEC-03",
@@ -35,6 +37,10 @@
     "DEC-08"
   ],
   "original_source_priority": "PDF lab > user decisions compatible with PDF > lecture > project docs > student references",
-  "backlog_ticket_count": 76,
-  "source_of_truth": "CHECKPOINT.md"
+  "backlog_ticket_count": 81,
+  "source_of_truth": "CHECKPOINT.md",
+  "implementation_checkpoint": "IMPLEMENTATION_CHECKPOINT_LAB1_NATIVE.md",
+  "non_gui_tests_passed": 44,
+  "gui_test_status": "NOT_RUN: PySide6 unavailable",
+  "lab1_release_approved": false
 }

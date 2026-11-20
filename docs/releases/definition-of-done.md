@@ -15,6 +15,7 @@
 - [ ] Integracja przez `OperationService`, wynik nowy `ImageDocument`, oryginał bez zmian.
 - [ ] GUI umożliwia ustawienie wszystkich wymaganych parametrów.
 - [ ] Komunikaty o błędach i dostępność focus/klawiatura.
+- [ ] Jeśli zadanie zmienia GUI: zachowany bez zmian tytuł i tekst „O programie” (kontrakt `ABOUT-01`), a okna mają jednoznaczne przypięcie do UUID dokumentów.
 - [ ] `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .`, `uv run pyright` przechodzą; wyjątki zapisane.
 - [ ] Dokumentacja: zakres PDF, algorytm, obraz testowy, screenshot jeśli dotyczy.
 - [ ] Review potwierdza brak automatycznych operacji zakazanych przez politykę.
@@ -27,6 +28,15 @@
 - [ ] Prawdziwe obrazy testowe pokrywają wymagane rodzaje i warunki.
 - [ ] Changelog, screenshoty, lista znanych niedociągnięć (brak blockerów), numer i tag.
 - [ ] Dostępne repo/commit odtworzą wydanie przy `uv sync`.
+
+## Docelowa migracja GUI — osobny gate jakości (nie nowy wymóg PDF)
+
+- [ ] `GUI-000` test porównujący tytuł i pełną treść „O programie” do zamrożonego wzorca.
+- [ ] `WindowManager` zarządza referencjami i zamykaniem, bez osieroconych okien/wątków.
+- [ ] Każdy obraz jest osobnym oknem systemowym, narzędzia niemodalne, launcher pozostaje funkcjonalny po zminimalizowaniu.
+- [ ] Różne aktywne okna nie zmieniają operandów operacji; wybór ID jest jawny.
+- [ ] Układanie obok siebie/kaskadowo i synchronizacja (UX-001) działają wyłącznie po świadomym uruchomieniu.
+- [ ] Regresja PDF LAB1–N, smoke Windows 11 x64 oraz zmiana bootstrappingu po testach.
 
 ## LAB1: dodatkowa twarda checklista
 

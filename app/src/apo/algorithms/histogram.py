@@ -38,7 +38,6 @@ def count_histogram(pixels: NDArray[np.uint8]) -> NDArray[np.int64]:
                 counts[intensity, 0] += 1
             else:
                 for channel in range(channel_count):
-                    print(pixels)
                     intensity = int(pixels[y, x, channel])
                     counts[intensity, channel] += 1
 

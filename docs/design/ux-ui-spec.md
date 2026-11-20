@@ -1,91 +1,120 @@
-# Specyfikacja UX/UI — APO Studio (desktop PySide6)
+# Specyfikacja UX/UI — APO Studio (PySide6, niezależne okna systemowe)
 
-Status: docelowy kierunek **zaakceptowany**, nie aktualne GUI. Gate LAB1 wymaga równoczesnych obrazów (L1-007); pełne single/compare/grid i synchronizacja są w EXTRA UX-001, żeby nie opóźnić algorytmów.
+**Status:** `ACCEPTED / TARGET DESIGN`, **nie wdrożone w obecnym GUI**. Decyzja `UX-02` zastępuje wcześniejszą koncepcję dużego okna z `QSplitter`, zakładkami, centralnym układem `single/compare/grid` i dockami. Zobacz `docs/architecture/adr/0005-launcher-native-windows.md`.
 
-## Model pracy
+## Założenia nadrzędne
 
-- **Dokument**: dane obrazu (UUID, tablica pikseli, oryginalna ścieżka lub brak, nazwa, typ/dtype, historia pochodzenia).
-- **Widok**: sposób pokazania dokumentu. Ten sam dokument może mieć wiele widoków bez kopiowania pikseli.
-- **Operacja**: lista operandów i parametrów; uruchomienie tworzy nowy dokument.
-- **Aktywny dokument**: zawsze zaznaczony wizualnie. Gdy działa porównanie, wybór aktywnego obrazu nie może być niejawny.
+- Prosty **wielookienkowy interfejs desktopowy**: mały **LauncherWindow** + niezależne **ImageWindow** + niemodalne **ToolWindow**.
+- Każdy dokument ma własne **systemowe okno obrazu**, które Windows może przesuwać, skalować, minimalizować, maksymalizować i układać na monitorach.
+- Narzędzia (histogram, LUT, parametry filtracji) to osobne **okna systemowe**; nie wymagamy zakładek/docków w jednym dużym oknie. Małe, krótkotrwałe dialogi wyboru/zapisu/komunikatów mogą być modalne.
+- GUI minimalistyczne, na standardowych widgetach Qt; **dark mode domyślny**, light mode ewentualnie później. Czytelność i spójność ważniejsze niż efektowność.
+- **PDF LAB1–6 > ustalenia GUI.** Podział na okna to nasza decyzja projektowa, a nie narzucony przez prowadzącą typ widgetu.
+- **NIE WOLNO zmieniać treści ani tytułu dialogu „O programie”.** Kontrakt i skrót SHA-256: `docs/engineering/about-dialog-immutable.md`.
 
-## Układ docelowy
+## Schemat okien
 
+```text
+[LauncherWindow — małe okno, lista otwartych obrazów]
+    |   Plik / Obrazy / Okna / Pomoc / O programie
+    |   Otwórz / aktywuj / duplikuj / zapisz / zamknij / zakończ
+    |
+    +-- [ImageWindow: oryginal.png] -- [ToolWindow: Histogram oryginal.png]
+    |             |                      [ToolWindow: LUT oryginal.png]
+    |             +--- Widok: Fit / 100% / ± / 73% / Fullscreen
+    |
+    +-- [ImageWindow: wynik_01.png] -- [ToolWindow: Parametry operacji]
+    |
+    +-- [ImageWindow: maska.png]
+          
+WindowManager: rejestr okien i kontekstów, aktywacja, układanie, cleanup
+WorkspaceService: jedyne źródło prawdy o dokumentach/pikselach
 ```
-┌────────────────────────────────────────────────────────────────────────────┐
-│ APO Studio   Plik Edycja Obraz Operacje Filtry Segmentacja Analiza Widok Pomoc│
-├────────────────────────────────────────────────────────────────────────────┤
-│ Otwórz Zapisz Duplikuj | − 100% + Dopasuj 1:1 Pełny ekran | Tryby widoku │
-├──────────────┬───────────────────────────────────────────┬─────────────────┤
-│ OTWARTE      │ Pojedynczy | Porównanie | Siatka           │ PARAMETRY       │
-│ OBRAZY       │                                           │ operacja/tryb   │
-│ miniatury    │ WIDOK OBRAZU / DWA PANELE / SIATKA        │ źródła + opcje  │
-│ nazwy, typ   │ pan, zoom, przewijanie                    │ [Podgląd]       │
-│ wymiary      │                                           │ [Zastosuj]      │
-├──────────────┴───────────────────────────────────────────┴─────────────────┤
-│ HISTOGRAM (ręcznie rysowany) | R/G/B | statystyki | tabelaryczny LUT │
-├────────────────────────────────────────────────────────────────────────────┤
-│ Pasek statusu: obraz, rozmiar, kanały, zoom, pozycja piksela, zadanie   │
-└────────────────────────────────────────────────────────────────────────────┘
-```
 
-## Tryby dokumentów
+**Przypomnienie:** to osobne **top-level windows**, a nie `QMdiSubWindow` wewnątrz jednego okna.
 
-1. **Pojedynczy:** zakładki lub lista dokumentów; otwarcie domyślnie w `Fit to viewport` (obraz wykorzystuje dostępną szerokość/wysokość **z zachowaniem proporcji i bez kadrowania**). Przełączenie dokumentu nie niszczy jego stanu zoom/pan.
-2. **Porównanie:** dwa panele w `QSplitter`, wybieralne obrazy, domyślnie oryginał/wynik; **widoczny przełącznik synchronizacji Zoom/Pan**. Dla różnych rozmiarów synchronizacja centrum po względnych współrzędnych, a zoom jako spójny poziom wizualny; bez zmiany pikseli.
-3. **Siatka:** 2–5 operandów + wynik (LAB1, LAB2), siatka elastyczna. Podpisy nad każdym panelem, osobne zamknięcie widoku bez zamykania dokumentu.
-4. **Pełny ekran:** osobny pełnoekranowy widok aktywnego obrazu albo przełączenie centralnego view, `Esc` wraca; jest to dosłowny tryb wymagany LAB1, nie tylko zmaksymalizowanie okna głównego.
+## Launcher (mały panel sterowania)
 
-## Zoom i dopasowanie
+- Otwieranie wielu obrazów (także Ctrl+O); lista otwartych dokumentów: nazwa, rodzaj/kanały, rozmiar, opcjonalna mała miniatura.
+- Przycisk **Aktywuj okno obrazu** — przywraca z minimalizacji i przenosi na pierwszy plan; akcje **Duplikuj**, **Zapisz**, **Zamknij**, **Zamknij wszystkie** z czytelnymi potwierdzeniami tam, gdzie to potrzebne.
+- Menu **Okna**: `Aktywuj`, `Obok siebie`, `Kaskadowo`, `Zamknij wszystkie`; rozmieszczanie w granicach `availableGeometry()` właściwego monitora, bez zasłaniania paska zadań. Nie uruchamiać automatycznego przestawiania bez żądania użytkownika.
+- W launcherze można uruchomić operację globalną, ale trzeba **jawnie wskazać obraz/operandy**. Brak niejawnego „ostatniego załadowanego” obrazu.
+- Kliknięcie **X** przy otwartych dokumentach powoduje zapytanie o zamknięcie całej aplikacji; anulowanie pozostawia wszystkie okna. Zamknięcie przez `Zakończ` działa analogicznie. Szczegóły obsługi niezapisanych zmian dopasować do istniejącego modelu dokumentu.
+- Po minimalizacji launchera okna obrazów i narzędzi nadal działają.
 
-Skróty propozycja: `Ctrl++` (powiększ), `Ctrl+-` (pomniejsz), `Ctrl+0` (fit), `Ctrl+1` (100%), `F11` (pełny ekran), `Esc` (powrót). `Ctrl` to modyfikator Qt (oba fizyczne klawisze Ctrl); użytkownik mówił o lewym Ctrl, ale aplikacja nie będzie używać niestandardowego kodu platformowego bez osobnej decyzji. Użycie samego kółka **nigdy nie zmienia powiększenia**.
+## Okno obrazu (ImageWindow)
 
+- **Jeden obraz na osobne systemowe okno** (domyślnie jedno okno na jeden `document_id`, bez kopiowania pikseli). Obraz wynikowy operacji pojawia się jako nowe okno i pozostawia źródło nietknięte.
+- Każde okno ma **standardową belkę Windows**, własne menu `Plik`, `Obraz`, `Operacje`, `Widok` i w razie potrzeby `Pomoc`, pasek narzędzi oraz niewielki status bar z rozmiarem, typem, zoom i pozycją kursora.
+- Akcje okna są związane z **jego** `document_id` (również po zmianie focusu), nie z arbitralnym aktywnym oknem aplikacji.
+- `ImageCanvas` na `QGraphicsView`: centrowanie, pan, skalowanie **widoku**, bez modyfikacji źródłowego `numpy.ndarray`.
+- Po otwarciu obraz domyślnie w trybie **Fit to window** (cały obraz, bez przycięcia, z zachowaniem proporcji); rozmiar okna sensownie ograniczony do ekranu, nie wymuszamy maksimilizacji.
+- Zamknięcie okna obrazu powoduje kontrolowany cleanup powiązanych narzędzi. Samo zamknięcie histogramu/LUT nie zamyka obrazu. Operacje niezakończone wymagają bezpiecznej polityki anulowania/oczekiwania.
 
-| Funkcja | UI | Zachowanie / test |
+### Widoki i zoom
+
+| Akcja | Oczekiwane zachowanie | Status |
 |---|---|---|
-| Dopasuj | przycisk + menu `Widok → Dopasuj do okna` | skala `min(viewport_w / image_w, viewport_h / image_h)`, zachowaj proporcje; bez resamplingu danych |
-| Naturalny 1:1 | `Widok → Oryginalny rozmiar (100%)` | 1 piksel obrazu = 1 logiczny piksel widoku, sprawdzić DPR/HiDPI |
-| Pełny ekran | `Widok → Pełny ekran`, F11 | obraz na ekranie, `Esc` powrót |
-| Powiększ / Pomniejsz | +/- w toolbarze **i skróty Ctrl++ / Ctrl+-**; **Ctrl+koło myszy** | zoom wokół kursora, limit np. 10%–1600% — techniczna propozycja |
-| Dowolna skala | edytowalne `QComboBox` lub `QDoubleSpinBox` z `%` | wartość jawna np. 73%, normalizowana, zapis stanu widoku |
-| Pan | przeciągnięcie obrazu i przewijanie zwykłym kółkiem | Bez Ctrl kółko tylko przewija; nie powoduje zoomu |
-| Automatyczny fit przy otwarciu | domyślnie | obraz dobrze widoczny; tryb 100% nadal jednym kliknięciem |
+| Dopasuj do okna (`Ctrl+0`) | `min(available_w/image_w, available_h/image_h)` z zachowaniem proporcji, bez crop | LAB1 MUST |
+| Oryginalna skala 100% (`Ctrl+1`) | Jeden piksel obrazu do logicznego piksela widoku; test HiDPI | LAB1 MUST |
+| Pełny ekran (`F11`, powrót `Esc`) | **Wybrane okno obrazu** zajmuje cały ekran; można wrócić do jego poprzedniej geometrii | LAB1 MUST |
+| Przyciski `+`/`−` i `Ctrl++`/`Ctrl+-` | Zoom nie nadpisuje obrazu; skróty widoczne w menu | extra zaakceptowane |
+| Pole skali, np. 73% | Edytowalne `QDoubleSpinBox` / `QComboBox`, walidacja | extra zaakceptowane |
+| `Ctrl` + kółko | Zoom wokół kursora; standardowy `Qt.ControlModifier` dla obu fizycznych Ctrl | extra zaakceptowane |
+| Samo kółko | Przewijanie, **nie zoom** | extra zaakceptowane |
+| Pan | Standardowe scrollbary i/lub przeciąganie | extra zaakceptowane |
 
-**Uwaga:** „na całą szerokość” w sensie dosłownego `width-fit` może obciąć wysoki obraz w pionie. Proponowane domyślne zachowanie to `contain/fit`, a dodatkowa akcja `Wypełnij szerokość` może być extra. LAB1 wymaga dopasowania do okna i pełnego ekranu, nie bezwzględnego wypełnienia szerokości.
+Przykładowy zakres skal 10–1600% podlega sprawdzeniu ergonomii; nie stanowi wymogu PDF. „Dopasuj” oznacza **zmieść cały obraz**, nie bezwarunkowo rozciągnij na całą szerokość.
 
-Technika: `QGraphicsView` + `QGraphicsScene` + `QGraphicsPixmapItem` lub solidnie zaimplementowany własny widget transformacyjny. Stan renderingu nie jest stanem źródłowych pikseli. Nie zapisuj obrazów do plików po każdym zmianie powiększenia.
+## Porównanie i układ okien — bez centralnego splittera
 
-## Histogram i LUT
+- **Równoczesne widoczne obrazy** są obowiązkowe dla LAB1; realizujemy to przez osobne okna, a w fazie przejściowej może służyć obecne MDI, o ile spełnia PDF.
+- **Porównanie** = wybór dwóch okien źródło/wynik i `Okna → Obok siebie`; **siatka** = układ 3–6 niezależnych okien, nie `QSplitter` ani `QTabWidget`.
+- Opcjonalne **synchronizowanie Zoom/Pan** łączy jawnie wskazaną grupę 2+ okien. Przełącznik w launcherze/pasku porównania; domyślnie wyłączone. Dla różnych rozmiarów obrazu używamy względnych współrzędnych centrum; nie synchronizujemy źródłowych pikseli.
+- Wiele operandów (LAB2 2–5): wybór przez `OperationWindow` z listy dokumentów, z wymiarami i typem; można jednocześnie oglądać wszystkie operandowe okna i wynik.
+- Nie należy wprowadzać systemowego snap/tiling jako obowiązkowego warunku: ręczne przestawianie okien zawsze działa, układanie i link zoom to udogodnienia.
 
-- Panel **dokowalny** (`QDockWidget`) albo widoczny panel pod workspace, z możliwością powiększenia. Nie ukrywać jedynego histogramu za wieloma kliknięciami podczas progowania LAB1.
-- Histogram aktualnego dokumentu: kanał `Szarości` albo `R/G/B`, nazwany wyraźnie. Opcjonalnie nałożenie wielu kanałów wyłącznie jeśli każdy jest rysowany ręcznie.
-- Wykres przez `QPainter`: samodzielna normalizacja słupków. Oś 0–255, max(count), tekstowe statystyki.
-- Gdy użytkownik wybiera próg, suwak i pionowy wskaźnik progu pojawiają się **na tym samym histogramie**, z bieżącą wartością i podglądem wynikowym. Próg jest liczbą, nie przybliżeniem pozycji myszy.
-- Widok LUT: `QTableView` z `QAbstractTableModel`, 256 poziomów, po kolumnie na kanał; przewijanie, skok do poziomu, skok o 1/10/50 (nawiązanie do W1), kopiowanie. Edycja oznaczona jako odrębny tryb i odrębne dane robocze, nie fałszuje niejawnie histogramu źródłowego.
+## Okna narzędzi i histogramu
 
-## Parametry operacji
+- Histogram i statystyki w **osobnym niemodalnym oknie**, widocznym jednocześnie z obrazem. `QPainter` maluje 256 słupków ręcznie po własnym przeskalowaniu wysokości. Zakaz automatycznych generatorów wykresów.
+- Narzędzie histogramu zachowuje **jawne powiązanie z `document_id`**, nie zamienia danych po kliknięciu innego obrazu; użytkownik może mieć dwa histogramy dwóch obrazów naraz. Dla wygody można dać przełącznik obrazu, lecz jego wartość ma być widoczna.
+- Edytowalna tabela histogramu (`QAbstractTableModel` + `QTableView`) ze skokami 1/10/50 i walidacją liczników; oddzielna LUT mapowania poziomów (`p→q`) jako extra. Robocze liczniki nie zmieniają oryginalnego obrazu.
+- W LAB1 z5 histogram **musi pozostać widoczny przy ustawianiu progu**. Preferowana forma: jedno niemodalne `ThresholdToolWindow` zawiera ręczny histogram, linię progu, pole numeryczne i podgląd/akcję wyniku; alternatywnie dwa równocześnie widoczne, powiązane okna.
+- Parametry operacji w małych **niezależnych ToolWindow** z jednoznacznym kontekstem obrazu, `QSpinBox`, `QComboBox`, `QCheckBox`, czytelnymi przyciskami `Zastosuj`/`Zamknij`. Nie tworzyć osobnego okna dla każdej pojedynczej wartości.
+- Dłuższe operacje w `QThread`/workerze, GUI pozostaje responsywne; obliczenie tworzy nowy dokument dopiero po sukcesie.
 
-- Panel po prawej z nazwą algorytmu, krótkim opisem z terminologią laboratoriów, aktualnymi operandami, polami walidowanymi (`QSpinBox`, `QComboBox` itd.).
-- Żaden panel nie uruchamia obliczeń przed wprowadzeniem kompletu parametrów.
-- `Podgląd` może być opóźniony/debounce, ale pełna operacja na dużym obrazie odbywa się w tle. `Zastosuj` tworzy nowy dokument i przełącza na porównanie.
-- Przy LAB2 operacjach 2–5 obrazów pokazać sloty operandów (numer, miniatura, rozmiar), przycisk dodaj/usuń i **walidację** przed wykonaniem.
-- W komunikacie błędu pokaż, która para źródeł ma różne wymiary/typ i co poprawić.
+## Model systemu i cykl życia
 
-## Dark mode
+- `WindowManager` w warstwie UI utrzymuje **silne referencje** do top-level window, pilnuje mapowania `document_id -> ImageWindow/ToolWindow`, posiada API: `open`, `activate`, `close`, `arrange`, `link/unlink`.
+- `WorkspaceService` posiada **dokumenty i ich stan**, `WindowManager` wyłącznie **instancje widoków/pozycje okien**, a `OperationService` wykonuje operacje; nie dublować kolekcji pikseli w trzech miejscach.
+- `QApplication` ma jedno źródło kontroli zamykania i nie powinno samoczynnie wygaszać aplikacji przy zamknięciu ostatniego obrazu, jeśli launcher nadal istnieje.
+- Stan zaznaczenia w launcherze, focus okna obrazu i docelowy `document_id` narzędzia są rozdzielone. Przy każdej akcji użytkownik wie, na jakim obrazie działa.
+- Nie pozwalać na osierocone `QThread`, wiszące `QWidget`, podwójny zapis wyniku ani crash po zamknięciu rodzica okna.
 
-- Domyślny ciemny `QPalette` + ograniczone QSS; kontrast minimum praktycznie WCAG AA dla tekstów, kolor nie jedyny nośnik znaczenia.
-- R, G, B muszą pozostać odróżnialne od siatki i tła (legenda, nazwy, kontrast).
-- UI skaluje się przy 125/150/200% systemowego DPI, ma focus i tooltipy, jest obsługiwalny klawiaturą.
-- Light mode jest **extra** i nie może opóźniać LAB1–4.
+## Wygląd i jakość
 
-## Anti-patterns
+- Standardowe Qt widgets (`QMainWindow`, `QWidget`, `QToolBar`, `QListView`, `QDialog`, `QScrollBar`, `QStatusBar`) z czytelnym dark `QPalette` i ograniczonym QSS.
+- Jednolite marginesy, focus ring, tooltipy, kontrast tekstu, obsługa skrótów, skalowanie 125/150/200% Windows.
+- Pamiętać, że natywna belka tytułu jest częścią Windows; jej kolor zależy częściowo od motywu systemowego.
+- **Nie narzucać** własnych, ozdobnych frameless windows, WebView, frameworków CSS, menedżerów layoutu ani nowej zależności UI bez potrzeby.
+- Light mode i zaawansowane zapisywanie rozkładu okien: dodatki, nie kryteria PDF.
 
-- Pływające okno dla każdej operacji bez zarządzania kontekstem.
-- Obraz o wysokiej rozdzielczości pokazany na 1:1 w mikroskopijnym oknie bez jasnej akcji `Dopasuj`.
-- Zmiana zoom przez `PIL.resize()` i nadpisywanie/eksport obrazu (zoom to transformacja widoku).
-- Praca na „ostatnio wczytanym” obrazie bez identyfikatora dokumentu.
-- Rysowanie słupków przez `matplotlib.bar`.
+## Migracja z aktualnego MDI
 
-## Manualny UX smoke (LAB1 gate)
+1. **Najpierw zgodność LAB1:** obecne MDI może tymczasowo realizować wymagane wielookienkowość/porównanie; stabilizować I/O, canvas i ręczny histogram.
+2. Osobny, mały ticket: `GUI-001` dodaje `WindowManager` i testy cyklu życia bez usuwania obecnej ścieżki.
+3. `GUI-002`: `LauncherWindow`, lista dokumentów i podstawowe akcje. `GUI-003`: prawdziwe top-level `ImageWindow` i podłączenie istniejącego `ImageCanvas`.
+4. `GUI-004`: niemodalne histogram/LUT/operation tools. `UX-001`: układanie i synchronizowanie systemowych okien.
+5. Odłączyć `QMdiArea` **dopiero po sprawdzonych testach regresji**; nie usuwać historycznych planów i nie rozbudowywać dwóch równoległych UI bez końca.
+6. **Przed jakąkolwiek migracją** `GUI-000` zabezpiecza nietykalny tekst `O programie`; sam ten dokument zawiera jego dokładny kontrakt.
 
-Otwórz 3 zdjęcia (grayscale, RGB, TIFF), wybierz dwa źródła, duplikuj jedno, zamknij inne, sprawdź aktywny dokument i zapis. Po otwarciu obraz mieści się w widoku; zoom 100%, 50%, 200%; pełny ekran + Esc. Zaznacz próg i równolegle widoczny histogram; utwórz wynik, porównaj go z oryginałem. Żadna akcja nie zmienia oryginału.
+## Smoke testy GUI
+
+1. Otwórz trzy różne obrazy; każde okno systemowe może mieć niezależną geometrię i aktywację z launchera.
+2. Zminimalizuj launcher, operuj w ImageWindow, przywróć launcher; otwarte dokumenty nadal dostępne.
+3. Zamknij jeden obraz, pozostałe działają; histogram związany z tym obrazem zamknięty/bezpiecznie odłączony. Zamknij narzędzie — obraz trwa.
+4. W ImageWindow: Fit, 100%, fullscreen/Esc, 73%, `Ctrl+wheel`; zwykłe wheel scroll. Test na dwóch monitorach jeżeli dostępne.
+5. Otwórz źródło, operand i wynik obok siebie; `WindowManager.arrange` nie wychodzi poza ekran. Link zoom/pan włącza i wyłącza synchronizację bez pętli sygnałów.
+6. Ustawiaj próg przy **widocznym ręcznym histogramie**; wynik w osobnym oknie. Żaden obraz źródłowy się nie zmienia.
+7. Uruchom `O programie` z launchera — tytuł i treść **byte-for-byte w UTF-8** identyczne z kontraktem, brak zmiany informacji o autorze/uczelni/prowadzącej.
+
+**Release gate:** funkcje wymagane przez PDF blokują LAB1. Migracja pełnego systemu okien (`GUI-001..004`, `UX-001`) jest **docelową decyzją architektoniczną**, ale nie jest obowiązkowym warunkiem LAB1 v0.1.0, jeżeli aktualne MDI spełnia wszystkie wymagania kursu. `GUI-000` chroni treść About i jest twardym kryterium bezpieczeństwa zmian UI.

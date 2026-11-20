@@ -24,6 +24,17 @@
 - RGBA obsługiwane przez obecny reader, histogram pomija alfa; użytkownik ma o tym informację; eksport do formatu nieobsługującego alfa daje komunikat.
 - Duplikat nie współdzieli tablicy pikseli; zamknięcie widoku nie zamyka dokumentu obecnego w drugim widoku, chyba że użytkownik wyraźnie zamknie dokument.
 
+## GUI: launcher i osobne top-level okna (ticket GUI-000..004)
+
+- Test kontraktu `ABOUT-01`: przechwycenie `QMessageBox.about`, porównanie tytułu i **dokładnego tekstu**, SHA-256 (`docs/engineering/about-dialog-immutable.md`). Test po każdej migracji; nie „poprawiać” treści.
+- `WindowManager`: zero/jeden/wiele obrazów, otwieranie, aktywacja, niezależne minimalizowanie/maksymalizowanie, wyrejestrowanie i brak wycieków referencji.
+- `ImageWindow`: menu i narzędzia działają na jego własnym UUID nawet wtedy, gdy aktywne było inne okno; systemowe paski tytułu i niezależna geometria.
+- `ToolWindow`: modeless; histogram i obraz widoczne równocześnie; zamknięcie narzędzia nie zamyka dokumentu; zamknięcie dokumentu bezpiecznie usuwa/odłącza narzędzie.
+- `LauncherWindow`: lista odzwierciedla `WorkspaceService`, można przywrócić zminimalizowany obraz; minimalizacja launchera nie zamyka obrazów; zamknięcie launchera z dokumentami wymaga potwierdzenia.
+- Zoom: 100%, Fit, fullscreen/Esc, 73%, Ctrl+wheel i zwykłe wheel. Wysokie DPI i (jeżeli dostępne) dwa monitory.
+- `UX-001`: obok siebie/kaskadowo nie przesuwają okien pod pasek zadań; synchronizacja nie ma rekurencyjnego sprzężenia i da się ją odłączyć.
+- Zanim nowe okna będą gotowe, istniejący MDI ma osobny smoke dla obowiązkowego LAB1: widoczne jednocześnie źródło i wynik, trzy tryby skali, brak utraty dokumentów.
+
 ## Testy manualnego histogramu
 
 - Wszystkie wartości 0..255, przypadek 1×1, stały 128, RGB z różnymi kanałami, hist 0 i 255.

@@ -1,200 +1,188 @@
-"""Main window with file selection and document presentation."""
+"""Niewielki launcher APO. Dokumenty otwierają się w osobnych oknach systemowych."""
 
-from pathlib import Path
+from __future__ import annotations
+
 from uuid import UUID
 
-from PySide6.QtGui import QAction, QKeySequence
-from PySide6.QtWidgets import QFileDialog, QMainWindow, QMdiArea, QMdiSubWindow, QMessageBox
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
+from PySide6.QtWidgets import (
+    QApplication, QCheckBox, QHBoxLayout, QLabel, QListWidget, QListWidgetItem,
+    QMainWindow, QMessageBox, QPushButton, QVBoxLayout, QWidget,
+)
 
-from apo.application.ports.image_io import ImageReadError, ImageWriteError
 from apo.application.workspace_service import WorkspaceService
-from apo.domain.image_document import ImageDocument
-from apo.ui.document_window import DocumentWindow
-from apo.ui.image_view import ImageView
-from apo.ui.lut_dialog import LutDialog
+from apo.ui.window_manager import WindowManager
 
 
 class MainWindow(QMainWindow):
+    """Launcher zarządzający WindowManager bez osadzania QMdiArea."""
+
     def __init__(self, service: WorkspaceService) -> None:
         super().__init__()
         self._service = service
-        self._windows: dict[UUID, DocumentWindow] = {}
-        self.setWindowTitle("APO")
-        self.resize(1000, 700)
+        self.manager = WindowManager(service, self)
+        self.setWindowTitle("APO — centrum sterowania")
+        self.resize(485, 510)
+        self.setMinimumSize(390, 370)
+        self._build_ui()
+        self._build_menus()
+        self.manager.changed.connect(self._refresh)
+        self._refresh()
 
-        self._mdi = QMdiArea(self)
-        self._mdi.subWindowActivated.connect(self._active_changed)
-        self.setCentralWidget(self._mdi)
-        self._create_menus()
-        self._update_state()
+    def _build_ui(self) -> None:
+        center = QWidget(self)
+        layout = QVBoxLayout(center)
+        layout.addWidget(QLabel("APO  •  Algorytmy Przetwarzania Obrazów"))
+        hint = QLabel("Każdy obraz ma własne okno. Wybierz dokument, a następnie narzędzie.")
+        hint.setWordWrap(True)
+        layout.addWidget(hint)
+        row = QHBoxLayout()
+        self.open_button = QPushButton("Otwórz obrazy…")
+        self.open_button.clicked.connect(self.manager.open_dialog)
+        row.addWidget(self.open_button)
+        self.activate_button = QPushButton("Aktywuj okno")
+        self.activate_button.clicked.connect(self._activate_selected)
+        row.addWidget(self.activate_button)
+        layout.addLayout(row)
+        layout.addWidget(QLabel("Otwarte dokumenty:"))
+        self.documents = QListWidget(self)
+        self.documents.setAlternatingRowColors(True)
+        self.documents.currentItemChanged.connect(self._selection_changed)
+        self.documents.itemDoubleClicked.connect(lambda _item: self._activate_selected())
+        layout.addWidget(self.documents)
+        row = QHBoxLayout()
+        self.duplicate_button = QPushButton("Duplikuj")
+        self.duplicate_button.clicked.connect(self._duplicate_selected)
+        row.addWidget(self.duplicate_button)
+        self.save_button = QPushButton("Zapisz")
+        self.save_button.clicked.connect(self._save_selected)
+        row.addWidget(self.save_button)
+        self.close_button = QPushButton("Zamknij obraz")
+        self.close_button.clicked.connect(self._close_selected)
+        row.addWidget(self.close_button)
+        layout.addLayout(row)
+        row = QHBoxLayout()
+        self.hist_button = QPushButton("Histogram i progowanie")
+        self.hist_button.clicked.connect(self._show_histogram)
+        row.addWidget(self.hist_button)
+        self.lut_button = QPushButton("Tablica LUT")
+        self.lut_button.clicked.connect(self._show_lut)
+        row.addWidget(self.lut_button)
+        layout.addLayout(row)
+        self.operations_button = QPushButton("Operacje punktowe LAB 1…")
+        self.operations_button.clicked.connect(self._show_operations)
+        layout.addWidget(self.operations_button)
+        self.link_zoom = QCheckBox("Synchronizuj powiększenie i przesuwanie otwartych obrazów")
+        self.link_zoom.setToolTip("Synchronizacja widoków; nie zmienia pikseli obrazów")
+        self.link_zoom.toggled.connect(self.manager.set_link_enabled)
+        layout.addWidget(self.link_zoom)
+        self.help_label = QLabel("Zoom: Ctrl + kółko  •  Ctrl+0 dopasuj  •  Ctrl+1 100%  •  F11 pełny ekran")
+        self.help_label.setWordWrap(True)
+        layout.addWidget(self.help_label)
+        self.setCentralWidget(center)
+        self.statusBar().showMessage("Gotowy")
 
-    def _create_menus(self) -> None:
+    def _action(self, menu, title: str, shortcut: str | None, callback):
+        action = QAction(title, self)
+        if shortcut:
+            action.setShortcut(QKeySequence(shortcut))
+        action.triggered.connect(callback)
+        menu.addAction(action)
+        return action
+
+    def _build_menus(self) -> None:
         file_menu = self.menuBar().addMenu("Plik")
-        open_action = QAction("Otwórz…", self)
-        open_action.setShortcut(QKeySequence.StandardKey.Open)
-        open_action.triggered.connect(self._choose_images)
-        file_menu.addAction(open_action)
-
-        self._save_action = QAction("Zapisz", self)
-        self._save_action.setShortcut(QKeySequence.StandardKey.Save)
-        self._save_action.triggered.connect(self._save_active)
-        file_menu.addAction(self._save_action)
-        self._save_as_action = QAction("Zapisz jako…", self)
-        self._save_as_action.setShortcut(QKeySequence.StandardKey.SaveAs)
-        self._save_as_action.triggered.connect(self._save_active_as)
-        file_menu.addAction(self._save_as_action)
-        self._close_action = QAction("Zamknij obraz", self)
-        self._close_action.setShortcut(QKeySequence.StandardKey.Close)
-        self._close_action.triggered.connect(self._close_active)
-        file_menu.addAction(self._close_action)
-        file_menu.addSeparator()
-        exit_action = QAction("Zakończ", self)
-        exit_action.triggered.connect(self.close)
-        file_menu.addAction(exit_action)
-
+        self._action(file_menu, "Otwórz…", "Ctrl+O", self.manager.open_dialog)
+        self._action(file_menu, "Zapisz", "Ctrl+S", self._save_selected)
+        self._action(file_menu, "Zapisz jako…", "Ctrl+Shift+S", self._save_as_selected)
+        self._action(file_menu, "Zakończ", None, self.close)
         image_menu = self.menuBar().addMenu("Obraz")
-        self._duplicate_action = QAction("Duplikuj", self)
-        self._duplicate_action.setShortcut(QKeySequence("Ctrl+D"))
-        self._duplicate_action.triggered.connect(self._duplicate_active)
-        image_menu.addAction(self._duplicate_action)
-
-        self._lut_action = QAction("Wyświetl tablicę LUT…", self)
-        self._lut_action.setShortcut(QKeySequence("Ctrl+L"))
-        self._lut_action.triggered.connect(self._show_lut)
-        image_menu.addAction(self._lut_action)
-
-        # window_menu = self.menuBar().addMenu("Okno")
-        # self._tile_action = QAction("Obok siebie", self)
-        # self._tile_action.triggered.connect(self._mdi.tileSubWindows)
-        # window_menu.addAction(self._tile_action)
-        # self._cascade_action = QAction("Kaskadowo", self)
-        # self._cascade_action.triggered.connect(self._mdi.cascadeSubWindows)
-        # window_menu.addAction(self._cascade_action)
-
+        self._action(image_menu, "Duplikuj", "Ctrl+D", self._duplicate_selected)
+        self._action(image_menu, "Histogram i progowanie…", "Ctrl+H", self._show_histogram)
+        self._action(image_menu, "Tablica LUT…", "Ctrl+L", self._show_lut)
+        self._action(image_menu, "Operacje punktowe…", None, self._show_operations)
+        windows_menu = self.menuBar().addMenu("Okna")
+        self._action(windows_menu, "Aktywuj wybrany", None, self._activate_selected)
+        self._action(windows_menu, "Obok siebie / siatka", None, lambda: self.manager.arrange("tile"))
+        self._action(windows_menu, "Kaskadowo", None, lambda: self.manager.arrange("cascade"))
+        self._action(windows_menu, "Zamknij wszystkie obrazy", None, self.manager.close_all)
         about_action = QAction("O programie", self)
         about_action.triggered.connect(self._show_about)
         self.menuBar().addAction(about_action)
 
-    @property
-    def document(self) -> ImageDocument | None:
-        return self._service.workspace.active_document
+    def selected_id(self) -> UUID | None:
+        item = self.documents.currentItem()
+        if item is None:
+            return None
+        doc_id = item.data(Qt.ItemDataRole.UserRole)
+        return doc_id if doc_id in self.manager.images else None
 
-    def _update_state(self) -> None:
-        document = self.document
-        for action in (
-            self._save_action,
-            self._save_as_action,
-            self._duplicate_action,
-            self._close_action,
-            self._lut_action,
+    def _selection_changed(self, item: QListWidgetItem | None, old: QListWidgetItem | None) -> None:
+        del old
+        if item is not None:
+            doc_id = item.data(Qt.ItemDataRole.UserRole)
+            if doc_id in self.manager.images:
+                self._service.select(doc_id)
+        self._set_enabled()
+
+    def _set_enabled(self) -> None:
+        enabled = self.selected_id() is not None
+        for button in (
+            self.activate_button, self.duplicate_button, self.save_button, self.close_button,
+            self.hist_button, self.lut_button, self.operations_button,
         ):
-            action.setEnabled(document is not None)
-        # self._tile_action.setEnabled(has_documents)
-        # self._cascade_action.setEnabled(has_documents)
-        self.setWindowTitle(f"APO — {document.name}" if document is not None else "APO")
+            button.setEnabled(enabled)
+
+    def _refresh(self) -> None:
+        active = self._service.workspace.active_document
+        selected_id = active.document_id if active is not None else None
+        self.documents.blockSignals(True)
+        try:
+            self.documents.clear()
+            for doc in self._service.workspace.documents:
+                channel = "Szarości" if doc.pixels.ndim == 2 else "RGB" if doc.pixels.shape[2] == 3 else "RGBA"
+                item = QListWidgetItem(f"{doc.name}  •  {doc.width}×{doc.height}  •  {channel}")
+                item.setData(Qt.ItemDataRole.UserRole, doc.document_id)
+                self.documents.addItem(item)
+                if doc.document_id == selected_id:
+                    self.documents.setCurrentItem(item)
+        finally:
+            self.documents.blockSignals(False)
+        self._set_enabled()
+        count = len(self.manager.images)
         self.statusBar().showMessage(
-            f"{document.width} × {document.height} px" if document is not None else ""
+            f"Otwarte obrazy: {count}  •  " + ("Trwa obliczanie…" if self.manager.busy else "Gotowy")
         )
 
-    def _active_changed(self, window: QMdiSubWindow | None) -> None:
-        document_id = (
-            window.document_id
-            if isinstance(window, DocumentWindow) and window.document_id in self._windows
-            else None
-        )
-        self._service.select(document_id)
-        self._update_state()
+    def _selected_call(self, function) -> None:
+        doc_id = self.selected_id()
+        if doc_id is not None:
+            function(doc_id)
 
-    def _add_document(self, document: ImageDocument) -> None:
-        view = ImageView()
-        view.set_image(document.pixels)
-        window = DocumentWindow(document.document_id, view)
-        window.setWindowTitle(document.name)
-        window.closed.connect(self._document_closed)
-        self._windows[document.document_id] = window
-        self._mdi.addSubWindow(window)
-        window.show()
-        self._mdi.setActiveSubWindow(window)
-        self._update_state()
+    def _activate_selected(self) -> None:
+        self._selected_call(self.manager.activate)
 
-    def _document_closed(self, document_id: UUID) -> None:
-        if document_id not in self._windows:
-            return
-        del self._windows[document_id]
-        self._service.close(document_id)
-        document = self.document
-        if document is not None:
-            self._mdi.setActiveSubWindow(self._windows[document.document_id])
-        self._update_state()
+    def _duplicate_selected(self) -> None:
+        self._selected_call(self.manager.duplicate)
 
-    def _close_active(self) -> None:
-        document = self.document
-        if document is not None:
-            self._windows[document.document_id].close()
+    def _save_selected(self) -> None:
+        self._selected_call(self.manager.save)
 
-    def _duplicate_active(self) -> None:
-        document = self.document
-        if document is not None:
-            self._add_document(self._service.duplicate(document.document_id))
+    def _save_as_selected(self) -> None:
+        self._selected_call(self.manager.save_as)
+
+    def _close_selected(self) -> None:
+        self._selected_call(self.manager.close_image)
+
+    def _show_histogram(self) -> None:
+        self._selected_call(self.manager.show_histogram)
 
     def _show_lut(self) -> None:
-        document = self.document
-        if document is None:
-            return
-        try:
-            counts = self._service.histogram(document.document_id)
-        except ValueError as error:
-            QMessageBox.warning(self, "Nie można wyświetlić tablicy LUT", str(error))
-            return
-        dialog = LutDialog(document, counts, self)
-        dialog.exec()
-        dialog.deleteLater()
+        self._selected_call(self.manager.show_lut)
 
-    def _write_document(self, document: ImageDocument, path: Path | None = None) -> None:
-        try:
-            self._service.save(document.document_id, path)
-        except ImageWriteError as error:
-            QMessageBox.warning(self, "Nie można zapisać obrazu", str(error))
-            return
-        self._windows[document.document_id].setWindowTitle(document.name)
-        self._update_state()
-        self.statusBar().showMessage(f"Zapisano: {document.name}")
-
-    def _save_active(self) -> None:
-        document = self.document
-        if document is None:
-            return
-        if document.path is None:
-            self._save_active_as()
-        else:
-            self._write_document(document)
-
-    def _save_active_as(self) -> None:
-        document = self.document
-        if document is None:
-            return
-        filters = {
-            "PNG (*.png)": ".png",
-            "BMP (*.bmp)": ".bmp",
-            "JPEG (*.jpg *.jpeg)": ".jpg",
-            "TIFF (*.tif *.tiff)": ".tif",
-        }
-        default_name = str(document.path) if document.path is not None else f"{document.name}.png"
-        current_suffix = Path(default_name).suffix.lower()
-        preferred_suffix = {".jpeg": ".jpg", ".tiff": ".tif"}.get(current_suffix, current_suffix)
-        preferred_filter = next(
-            (name for name, suffix in filters.items() if preferred_suffix == suffix),
-            "PNG (*.png)",
-        )
-        filename, selected_filter = QFileDialog.getSaveFileName(
-            self, "Zapisz obraz jako", default_name, ";;".join(filters), preferred_filter
-        )
-        if not filename:
-            return
-        path = Path(filename)
-        if not path.suffix:
-            path = path.with_suffix(filters.get(selected_filter, ".png"))
-        self._write_document(document, path)
+    def _show_operations(self) -> None:
+        self._selected_call(self.manager.show_operations)
 
     def _show_about(self) -> None:
         QMessageBox.about(
@@ -206,17 +194,24 @@ class MainWindow(QMainWindow):
             "Autorem kodu aplikacji jest: Łukasz Stańczyk (nr. indeksu: 17821)",
         )
 
-    def _choose_images(self) -> None:
-        filenames, _ = QFileDialog.getOpenFileNames(
-            self,
-            "Otwórz obraz",
-            "",
-            "Obrazy (*.png *.bmp *.jpg *.jpeg *.tif *.tiff);;Wszystkie pliki (*)",
-        )
-        for filename in filenames:
-            try:
-                document = self._service.open(Path(filename))
-            except ImageReadError as error:
-                QMessageBox.warning(self, "Nie można otworzyć obrazu", str(error))
-                continue
-            self._add_document(document)
+    def closeEvent(self, event: QCloseEvent) -> None:
+        if self.manager.busy:
+            QMessageBox.information(self, "Trwają obliczenia", "Zaczekaj na zakończenie operacji przed zamknięciem aplikacji.")
+            event.ignore()
+            return
+        if self.manager.images:
+            result = QMessageBox.question(
+                self, "Zakończyć APO?", "Zamknąć wszystkie otwarte okna i zakończyć aplikację?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if result != QMessageBox.StandardButton.Yes:
+                event.ignore()
+                return
+        self.manager.close_all()
+        super().closeEvent(event)
+        if event.isAccepted():
+            QApplication.instance().quit()
+
+
+LauncherWindow = MainWindow

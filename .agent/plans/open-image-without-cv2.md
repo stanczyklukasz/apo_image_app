@@ -16,7 +16,7 @@ Anulowanie i błędy nie usuwają poprzedniego obrazu. To jeden wycinek pracy z 
 
 ## Constraints
 
-- Python 3.14.5, istniejące NumPy i PySide6, bez nowych zależności i bez importowania cv2.
+- Python 3.14, istniejące NumPy i PySide6, bez nowych zależności i bez importowania cv2.
 - Odczyt przez `QImageReader` jest integracją plikową, nie algorytmem przetwarzania obrazu.
 - Dane dokumentu: własna tablica `uint8` w szarości `(H, W)`, RGB `(H, W, 3)` lub RGBA `(H, W, 4)`.
 - Alfa zachowana; wysokie głębie bitowe odrzucone komunikatem zamiast niejawnej utraty precyzji.

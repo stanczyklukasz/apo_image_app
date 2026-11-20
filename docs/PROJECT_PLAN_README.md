@@ -1,8 +1,8 @@
-> **Nowy checkpoint:** najpierw [CHECKPOINT.md](../CHECKPOINT.md) i [Codex handoff](engineering/codex-handoff.md). Decyzje OpenCV/LUT/progowania zostały doprecyzowane.
+> **Checkpoint UX-02:** najpierw [CHECKPOINT.md](../CHECKPOINT.md), [Codex handoff](engineering/codex-handoff.md), [ADR-0005](architecture/adr/0005-launcher-native-windows.md) i [kontrakt „O programie”](engineering/about-dialog-immutable.md). Docelowo launcher + niezależne systemowe okna; obecny kod nadal MDI.
 
 # APO Studio — pakiet dokumentacji i planu wdrożenia
 
-Wersja planu: 2026-11-20, **draft do uzgodnienia**. To dokumentacja i backlog, **nie nowa implementacja**.
+Wersja planu: 2026-11-20, **decyzje UX-02/ABOUT-01 zaakceptowane; implementacja GUI jeszcze nie**. To dokumentacja i backlog, **nie nowa implementacja**.
 
 ## Jak wdrożyć do repozytorium `feat_apo1`
 

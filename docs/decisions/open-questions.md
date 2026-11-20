@@ -16,6 +16,12 @@
 | DEC-10 | ZAMKNIĘTY | Czy wolno formalnie używać gotowego `cv2.Canny`/`cv2.grabCut` tam, gdzie wykład pokazuje OpenCV? | LAB2 z2–5 OpenCV dozwolone na podstawie PDF; LAB1 i LAB2 z1 manualne. LAB3–4 weryfikować zadanie po zadaniu. | brak |
 | DEC-11 | ZAMKNIĘTY | Czy ma być opcja Light Mode, czy dark-only do LAB6? | Dark-only do zamknięcia LAB4/5, temat light jako backlog bonusowy. | brak |
 
+## Rozstrzygnięte decyzje o GUI (nie są pytaniami otwartymi)
+
+- `UX-02`: launcher + natywne, niezależne okna obrazów + niemodalne okna narzędzi + `WindowManager`. Dotychczasowy `QMdiArea` tylko jako przejściowy sposób spełnienia wymagań PDF.
+- `ABOUT-01`: dialog „O programie” nienaruszalny (tytuł i zawartość), kontrakt w `docs/engineering/about-dialog-immutable.md`.
+- `UX-001` nie oznacza już QSplitter ani zakładek; oznacza układanie i synchronizowanie **systemowych okien**.
+
 ## Decyzje już przyjęte w rozmowie
 
 - `feat_apo1` jako baza; POC daje komponent histogramu/model i ideę canvas, nie pełną architekturę.

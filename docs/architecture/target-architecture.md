@@ -1,95 +1,87 @@
-# Docelowa architektura APO Studio
+# Docelowa architektura APO Studio — top-level windows
 
-Wariant: pragmatyczna architektura warstwowa, ewolucja `feat_apo1` zamiast przepisywania całości.
+Status: **ACCEPTED design, NOT IMPLEMENTED**. Kontynuujemy `feat_apo1`; projekt nie jest budowany od zera. Decyzja techniczna `docs/architecture/adr/0005-launcher-native-windows.md` zastępuje wcześniejszy plan wspólnego workspace `single/compare/grid` na `QSplitter`/dockach.
 
-```
+```text
 apo.ui
-  main_window.py                QMainWindow, menu, dock widgets, status
-  workspace_view.py             tryb single/compare/grid
-  document_browser.py           otwarte obrazy
-  image_canvas.py               zoom/pan/fit/fullscreen (QGraphicsView)
-  histogram/plot_widget.py      samodzielne rysowanie słupków przez QPainter
-  histogram/table_model.py      edytowalny QAbstractTableModel
-  panels/operation_panel.py     formularze parametrów / walidacja
-  dialogs/...                  niewielkie dialogi, nie algorytmy
-  workers/operation_worker.py   kolejka, sygnały postępu/błędów
+  launcher_window.py             niewielki top-level QMainWindow, globalne menu/lista obrazów
+  image_window.py                osobny top-level QMainWindow per ImageDocument
+  image_canvas.py                QGraphicsView: Fit/1:1/zoom/pan/fullscreen
+  window_manager.py              życie okien, kontekst ID, aktywacja, rozłożenie, sync
+  document_list_model.py         lista dokumentów launchera, nie kopiuje pikseli
+  tools/histogram_window.py      modeless QWidget/QDialog, statystyki, ręczny QPainter
+  tools/lut_window.py            QAbstractTableModel + QTableView, edycja draft
+  tools/operation_window.py      walidowane parametry i jawny wybór operandów
+  histogram/plot_widget.py       ręczne 256 słupków, własna normalizacja wysokości
+  workers/operation_worker.py    bezpieczne uruchomienie w tle, sygnały, cancel
 
 apo.application
-  workspace_service.py         open/save/duplicate/select/close, rejestr dokumentów
-  operation_service.py         walidacja use case, zapis wyniku jako nowy dokument
-  histogram_service.py         snapshot histogramu, statystyk i roboczego LUT
-  operation_registry.py        katalog dozwolonych akcji / input schema
-  ports/image_io.py            interfejs odczytu/zapisu
+  workspace_service.py           jedyne źródło prawdy o dokumentach i ich UUID
+  operation_service.py           operacje + wynik jako nowy dokument
+  histogram_service.py           liczniki/statystyki/cached draft
+  operation_registry.py          katalog operacji i parametry
+  ports/image_io.py              porty I/O
 
 apo.domain
-  image_document.py            dane i tożsamość obrazu
-  workspace.py                 dokumenty i aktywne ID
-  image_spec.py                shape, dtype, format, modality
-  operation_result.py          wynik + metadane + wyjaśnienie
-  histogram_model.py           liczniki histogramu vs LUT przekodowań
+  image_document.py, workspace.py, image_spec.py, operation_result.py
+  histogram_model.py             SourceHistogramCounts / EditableHistogramDraft / IntensityTransformLUT
 
 apo.algorithms
-  histogram.py, statistics.py
-  point.py, histogram_transforms.py
-  arithmetic.py, logic.py
-  neighborhood.py, convolution.py, median.py, edges.py
+  histogram.py, statistics.py, point.py, histogram_transforms.py
+  arithmetic.py, logic.py, neighborhood.py, convolution.py, median.py, edges.py
   segmentation.py, graphcut.py, morphology.py, skeleton.py
-  components.py, features.py, hough.py
+  components.py, features.py, hough.py  # LAB4 wybór nadal otwarty
 
 apo.infrastructure
-  image_io/opencv_reader.py    tylko dekodowanie
-  image_io/qt_writer.py        zapis
-  export/csv_exporter.py       wyniki LAB4 do UTF-8 CSV z separatorem
+  image_io/opencv_reader.py      odczyt plików, nie ukryte algorytmy LAB1
+  image_io/qt_writer.py          zapis obrazów
+  export/csv_exporter.py         cechy LAB4
 
 app/tests
-  unit/algorithms/...         macierze ręcznie sprawdzalne
-  integration/...             operacje i workspace
-  ui/...                      pytest-qt, testy akcji
-  golden/...                  obrazy i wyniki wzorcowe (kontrolowane)
+  unit/..., integration/..., ui/..., golden/...
 ```
 
-## Kontrakty
+**Nazwy plików są propozycją kontraktów, nie raportem istnienia modułów.** `MainWindow`/`QMdiArea` w obecnym kodzie pozostają jako przejściowy adapter do czasu ukończenia migracji.
 
-- `ImageDocument`: `UUID`, `np.ndarray uint8` (`H,W` albo `H,W,3/4`), `path`, `display_name`, opcjonalnie `source_ids`, `operation` i `params`.
-- Wersje RGB/RGBA są reprezentowane kanonicznie w RGB, nie BGR; większość LAB1–4 przetwarza obrazy **monochromatyczne**. Błąd wejścia kolorowego ma być czytelny albo jawnie uruchamiana osobna operacja konwersji z jasną informacją, że nie jest algorytmem zaliczeniowym.
-- `OperationSpec`: ID operacji, nazwa, minimum/maksimum operandów, akceptowane typy, parametry, walidator.
-- `OperationService.run(operation_id, source_ids, params)` sprawdza kontrakt, kopiuje/utrwala snapshot wejść, kieruje obliczenie do `algorithms`, tworzy nowy dokument po sukcesie.
-- `HistogramResult`: counts [256,C], kanały, N, statystyki; oryginalne dane z obliczenia są niemutowalne. Roboczy edytowalny `HistogramDraft` ma osobną tożsamość i flagę `modified`.
-- Wszystkie błędy użytkownika są wynikiem walidacji, nie tracebackiem w GUI.
+## Granice i kontrakty
 
-## Wątkowanie i cykl życia
+- `ImageDocument` ma niepowtarzalny UUID, `numpy.ndarray` (obsługiwane `uint8`), nazwę/ścieżkę, metadane. Oryginał pozostaje niezmieniony, wyniki to osobne dokumenty.
+- `WorkspaceService` przechowuje dokumenty oraz ich aktywne ID. `WindowManager` zarządza **wyłącznie oknami** i ich przypięciem do ID. `WindowManager` nie jest magazynem tablic NumPy.
+- `ImageWindow(document_id)` ma lokalny, jawny kontekst; w jego menu wybór operacji nie może odczytywać przypadkowego aktywnego dokumentu z innego okna.
+- `ToolWindow(document_id, operation_id?)` może być niemodalne i niezależne od launchera. Trzyma `document_id`, nie silną kopię tablicy obrazu. Wybór wielu operandów jest jawny i walidowany.
+- `OperationService.run(operation_id, source_ids, params)` waliduje typy, wymiary, ilość źródeł i parametry, wywołuje dozwolony algorytm, tworzy wynik tylko po sukcesie.
+- Domena i algorytmy **nie importują** `PySide6` ani `WindowManager`.
+- `QThread`/worker bierze snapshot/tablicę chronioną przed zmianą, emituje postęp i rezultat. `QPixmap`/GUI działa tylko w głównym wątku. Wątki służą responsywności, nie gwarantują przyspieszenia.
+- Histogram produkcyjny: ręczna pętla po pikselach, własne normowanie słupków, `QPainter`. `HistogramDraft` odrębny od `SourceHistogramCounts`; dodatkowa LUT `p→q` nie udaje licznika.
+- OpenCV: zasady per zadanie według `docs/engineering/algorithm-policy-strict.md`; PDF ma najwyższy priorytet.
 
-- `QThread`/worker-object: `started`, `progress`, `result`, `failed`, `finished`. GUI pozostaje wyłącznie w wątku głównym.
-- Worker otrzymuje snapshot danych (albo chroniony niemutowalny odczyt), a nie bezpośredni `QPixmap` / `QWidget`.
-- Komunikaty postępu aktualizować ograniczoną częstotliwością; wyłączać konfliktujące akcje dla danego dokumentu podczas operacji.
-- `Cancel` to sygnał do bezpiecznego zatrzymania na granicy pętli; przerwane obliczenie **nie tworzy niekompletnego dokumentu**.
-- `QThread` poprawia responsywność, nie jest obietnicą równoległego przyspieszenia CPU; Python GIL, koszty kopiowania i wielkość obrazu są ryzykiem do pomiaru.
+## Okna natywne i ich cykl życia
 
-## Wydajność
+- `LauncherWindow` jest punktem wejścia i utrzymuje dostęp do dokumentów nawet gdy wszystkie `ImageWindow` zostały zamknięte.
+- `ImageWindow` to **top-level QMainWindow**, nie `QMdiSubWindow` ani dziecko renderowane wewnątrz launchera. `WindowManager` trzyma silne referencje do otwartych instancji.
+- `ToolWindow` to top-level modeless okno. Zamykanie narzędzia nie usuwa dokumentu. Zamykanie dokumentu zamyka/odłącza jego narzędzia i bezpiecznie kończy powiązane zadania.
+- Zakończenie launchera z otwartymi dokumentami wymaga kontroli użytkownika. `QApplication.quitOnLastWindowClosed`, zdarzenia `closeEvent`, signal/slot i referencje powinny zapewnić, że przypadkowa utrata ostatniego widoku nie kończy pracy bez decyzji.
+- Zarządzanie ułożeniem: systemowa geometria ekranów przez Qt (`QGuiApplication.screens`, `availableGeometry`), układ obok siebie/kaskadowo; synchronizacja zoom/pan w `WindowManager` lub lekkim `ViewLinkController`, z ochroną przed wzajemnym wyzwalaniem sygnałów.
+- Sekcja `O programie`: **tekst i tytuł dialogu niezmienne**; historyczne źródło `app/src/apo/ui/main_window.py::_show_about`, kanoniczny checksum w `docs/engineering/about-dialog-immutable.md`. Przeniesienie dostępu do launchera nie oznacza przepisania treści.
 
-- Pętle jawne są dydaktyczne, ale mogą być wolne: użyj profili i metryk czasu, nie omijaj algorytmu „magicznym” `cv2`.
-- Dla wrażliwych globalnych operacji testuj małe i umiarkowane obrazy; ROI i ograniczona rozdzielczość w kosztownym GraphCut mogą być opcją, lecz nie mogą maskować wymaganej funkcjonalności.
-- Cache histogramu per `document_id` i wersja pikseli; nie przeliczaj po samym zoom/pan.
-- Oddziel rozdzielczość danych od rozdzielczości wyświetlania.
+## Migracja bez wielkiego refaktoru
 
-## Migracja interfejsu (bez big bang)
+1. `GUI-000`: utrwalić kontrakt „O programie” i test regresji (bez zmiany treści).
+2. LAB1 może zostać ukończony na istniejącym MDI, jeśli wszystkie wymogi PDF są naprawdę spełnione. Nie zmieniamy celów zaliczeniowych z powodu redesignu.
+3. `GUI-001`: `WindowManager` i jego testy na pustej liście, wielu dokumentach, zamykaniu i aktywacji.
+4. `GUI-002`: niewielki launcher; `GUI-003`: top-level `ImageWindow` + gotowy `ImageCanvas`; zachować stare serwisy i porty I/O.
+5. `GUI-004`: niemodalne narzędzia; później `UX-001`: obok siebie/kaskadowo i synchronizacja widoków.
+6. Przełączyć bootstrapping na nowy GUI **dopiero po udanym smoke** na Windows; wtedy usunąć ścieżkę starego MDI w osobnym PR. Nie mieszać migracji z algorytmami LAB2/3/4.
 
-1. Dodać `ImageCanvas` i testy skali, zachować istniejący `QMdiArea` do czasu gotowości nowego workspace.
-2. Dodać `WorkspaceView` za abstrakcją widoku dokumentów; istniejący `WorkspaceService` zostaje.
-3. Zaimplementować pasek dokumentów i `single`, następnie `compare`, `grid`, a dopiero po testach usunąć lub odłączyć MDI.
-4. Podłączyć histogram dokowany i edytowalny model.
-5. Rozbudowywać operacje według LAB bez przenoszenia logiki do widgetów.
+## Rozróżnienie od poprzedniej wersji planu
 
-## Decyzje techniczne do zapisu jako ADR
+| Poprzedni cel | Aktualny cel |
+|---|---|
+| Jedno duże QMainWindow | Małe LauncherWindow + wiele top-level QMainWindow |
+| `QSplitter` z 2 obrazami | Dwa systemowe ImageWindow obok siebie |
+| Siatka `QGridLayout` | Rozmieszczenie osobnych okien przez WindowManager |
+| Histogram jako `QDockWidget` | Osobny niemodalny HistogramToolWindow |
+| Centralny panel parametrów | Niezależny OperationToolWindow |
+| Zakładki do pracy z obrazami | Lista otwartych obrazów w launcherze |
 
-- ADR-0005: `QGraphicsView` jako canvas + 3 tryby workspace.
-- ADR-0006: histogram własnoręcznie rysowany, źródło danych manualne.
-- ADR-0007: `HistogramCounts` oddzielony od `IntensityMapLUT`.
-- ADR-0008: worker-object i bezpieczne zakończenie.
-- ADR-0009: format i definicje wektora cech/obwodu.
-- ADR-0010: GraphCut/GrabCut — wybrana metoda i plan obliczeniowy.
-- ADR-0011: wybór narzędzia pakującego po teście zgodności Pythona/PySide6.
-
-## Zasada ograniczenia zmian
-
-Nie refaktorować całego repo bez potrzeby. Każde zadanie: jeden algorytm + testy + podstawowa integracja + dokumentacja. W PR nie łączyć zmian UI, arytmetyki i przebudowy I/O bez związku z zadaniem.
+Więcej: `docs/design/ux-ui-spec.md`, ADR-0005 i `docs/engineering/working-agreement.md`.

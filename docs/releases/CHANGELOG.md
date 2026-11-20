@@ -1,5 +1,21 @@
 # Changelog — APO Studio
 
+## [Unreleased] — LAB1_NATIVE (implementacja bez QA Windows)
+
+- Zmieniono bootstrap MDI na launcher i systemowe okna obrazów, WindowManager, niemodalne narzędzia.
+- Dodano manualny histogram `QPainter`, statystyki, edytowalną tabelę LUT, ręczne operacje LAB1, obrazy testowe i worker.
+- Dodano zoom/fit/fullscreen i układanie oraz synchronizację niezależnych okien.
+- 44 testy nie-GUI PASS; `compileall` PASS; PySide6/GUI Windows NOT_RUN.
+- „O programie” zachowane; **v0.1.0 NIEZATWIERDZONE**.
+
+## [Unreleased] — checkpoint UX-02, 2026-11-20 (TYLKO DOKUMENTACJA)
+
+- Przyjęto docelowy interfejs: mały launcher + samodzielne okna systemowe obrazów i narzędzi + WindowManager (ADR-0005).
+- Zastąpiono wcześniejszy plan jednego dużego QSplitter/dock workspace; obecny MDI pozostaje przejściowy.
+- Wprowadzono bezwzględną ochronę tytułu i tekstu „O programie” (ABOUT-01; `docs/engineering/about-dialog-immutable.md`).
+- Podzielono migrację na małe GUI-000..004 i UX-001; nie blokują PDF release LAB1.
+- **Bez zmian w produkcyjnym Pythonie, bez stwierdzenia wykonania funkcji.**
+
 ## [Unreleased] — dokumentacja planu 2026-11-20
 
 - Ustalono nadrzędność PDF LAB1–6 i rygor ręcznych algorytmów.

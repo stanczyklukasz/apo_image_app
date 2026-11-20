@@ -10,6 +10,14 @@ Ten plik uzupełnia, ale nie zastępuje istniejącego `AGENTS.md` w repo.
 4. Przeczytaj `CHECKPOINT.md` oraz `docs/decisions/decision-log.md`; otwarte `DEC-xx` weryfikuj przed pracą nad zależnym ticketem.
 5. Zaplanuj zmiany małymi krokami, zachowaj warstwy.
 
+## Zatwierdzona wizja GUI (UX-02) i zabezpieczenie „O programie”
+
+- Zamiast jednego dużego okna docelowo: `LauncherWindow` + niezależne top-level `ImageWindow` + niemodalne `ToolWindow`, `WindowManager`. Nie implementować QSplitter/dock/grid jako finalnego workspace.
+- Obecne `QMdiArea` dopuszczalne **przejściowo**, bez obniżania wymagań PDF.
+- W oknach używaj `document_id`, a nie globalnego „last loaded” do operacji.
+- NIGDY nie modyfikować `O programie`; weryfikacja `ABOUT-01` przed i po migracji (`docs/engineering/about-dialog-immutable.md`).
+- Nie robić dużego refaktoru GUI wraz z implementacją nowych algorytmów; pracować `GUI-000..004`, `UX-001` po stabilizacji podstaw.
+
 ## Format zadania do Codex
 
 ```
