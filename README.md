@@ -41,11 +41,18 @@ Program można zamknąć przez **Plik → Zakończ** lub X.
 | Plik → Zapisz | Ctrl+S; zapis do ścieżki aktywnego obrazu; dla kopii wybór nowej nazwy |
 | Plik → Zapisz jako… | Ctrl+Shift+S; wybór nazwy i formatu |
 | Obraz → Duplikuj | Ctrl+D; niezależna kopia w nowym podoknie, bez ścieżki oryginału |
+| Obraz → Wyświetl tablicę LUT… | Przewijana tabela histogramu aktywnego zdjęcia, poziomy 0–255 |
 | Plik → Zamknij obraz | Ctrl+W; zamknięcie aktywnego dokumentu |
 | Okno → Obok siebie / Kaskadowo | Rozmieszczenie podokien |
 
 Workspace jest stanem otwartych obrazów w bieżącym uruchomieniu, nie plikiem projektu.
 Zapis dotyczy pojedynczego obrazu. Zamknięcie kopii bez zapisu usuwa ją z workspace.
+
+Tablica LUT pokazuje **liczbę pikseli** dla każdego poziomu: jedną kolumnę dla szarości
+lub osobne kolumny R, G i B dla koloru. Liczniki są obliczane od nowa przy otwarciu tabeli,
+ręcznie w pętlach po pikselach, poza GUI. Obraz pozostaje bez zmian. Dla RGBA zliczamy RGB
+wszystkich pikseli, także przezroczystych; alfa jest pomijana. Tabela ma 256 wierszy i jest
+obecnie tylko do odczytu. Edycja to osobny krok wymagający ustalenia jej znaczenia na zajęciach.
 
 Pozycja **O programie** otwiera dialog z informacjami o zajęciach, prowadzącej i autorze,
 zgodnie z [wymaganiami menu](docs/requirements/menu_items.md).

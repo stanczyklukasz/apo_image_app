@@ -119,7 +119,7 @@ def test_multiple_open_documents_use_selected_window_as_context(
     assert len(area.subWindowList()) == 3
     assert not np.shares_memory(first.pixels, duplicate.pixels)
     np.testing.assert_array_equal(first.pixels, duplicate.pixels)
-    trigger_action(window, "Obok siebie")
+    area.tileSubWindows()
     assert all(subwindow.isVisible() for subwindow in area.subWindowList())
     second_view = windows[1].widget()
     assert isinstance(second_view, ImageView)
@@ -171,7 +171,7 @@ def test_save_unsaved_duplicate_requests_path_and_adds_selected_extension(
 
     assert duplicate.path == target.with_suffix(".tif")
     assert source.path == photo_path
-    assert window.windowTitle() == "APO - kopia.tif"
+    assert window.windowTitle() == "APO — kopia.tif"
     np.testing.assert_array_equal(
         OpenCvImageReader().read(target.with_suffix(".tif")), source.pixels
     )

@@ -1,5 +1,3 @@
-"""Create the Qt application and run its main window."""
-
 import sys
 
 from PySide6.QtWidgets import QApplication

@@ -11,6 +11,7 @@ from apo.application.workspace_service import WorkspaceService
 from apo.domain.image_document import ImageDocument
 from apo.ui.document_window import DocumentWindow
 from apo.ui.image_view import ImageView
+from apo.ui.lut_dialog import LutDialog
 
 
 class MainWindow(QMainWindow):
@@ -57,6 +58,11 @@ class MainWindow(QMainWindow):
         self._duplicate_action.triggered.connect(self._duplicate_active)
         image_menu.addAction(self._duplicate_action)
 
+        self._lut_action = QAction("Wyświetl tablicę LUT…", self)
+        self._lut_action.setShortcut(QKeySequence("Ctrl+L"))
+        self._lut_action.triggered.connect(self._show_lut)
+        image_menu.addAction(self._lut_action)
+
         # window_menu = self.menuBar().addMenu("Okno")
         # self._tile_action = QAction("Obok siebie", self)
         # self._tile_action.triggered.connect(self._mdi.tileSubWindows)
@@ -80,9 +86,9 @@ class MainWindow(QMainWindow):
             self._save_as_action,
             self._duplicate_action,
             self._close_action,
+            self._lut_action,
         ):
             action.setEnabled(document is not None)
-        has_documents = bool(self._service.workspace.documents)
         # self._tile_action.setEnabled(has_documents)
         # self._cascade_action.setEnabled(has_documents)
         self.setWindowTitle(f"APO — {document.name}" if document is not None else "APO")
@@ -130,6 +136,19 @@ class MainWindow(QMainWindow):
         document = self.document
         if document is not None:
             self._add_document(self._service.duplicate(document.document_id))
+
+    def _show_lut(self) -> None:
+        document = self.document
+        if document is None:
+            return
+        try:
+            counts = self._service.histogram(document.document_id)
+        except ValueError as error:
+            QMessageBox.warning(self, "Nie można wyświetlić tablicy LUT", str(error))
+            return
+        dialog = LutDialog(document, counts, self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def _write_document(self, document: ImageDocument, path: Path | None = None) -> None:
         try:

@@ -49,6 +49,12 @@ z tablicą przekodowania jasności stosowaną w zadaniach 4–5. PDF nie definiu
 zmieniać tylko dane analizy, tablicę przekodowania, czy również obraz. Ten efekt wymaga ustalenia
 przed implementacją zatwierdzania edycji; samo przeliczenie liczników nie odtwarza obrazu.
 
+Zrealizowano prezentację: Obraz → Wyświetl tablicę LUT… dla aktywnego dokumentu.
+Ręczne pętle zliczają piksele do 256 liczników szarości lub trzech kolumn R/G/B, w typie
+int64 chroniącym przed przepełnieniem uint8. Dialog prezentuje całą tablicę z przewijaniem,
+nazwą obrazu i liczbą pikseli, bez zmiany źródła. RGBA: zliczane są wartości RGB wszystkich
+pikseli, alfa pomijana (jawne założenie techniczne). Edycja pozostaje krokiem B07–B09.
+
 ## Zadanie 3 — wykres histogramu i statystyki (2,5 pkt)
 
 - Wykres słupkowy na podstawie tablicy histogramu.

@@ -121,12 +121,12 @@ Wymaga otwierania obrazów i aktywnego dokumentu (A09, A15).
 
 | Status | ID | Mały task | Efekt / sprawdzenie |
 | --- | --- | --- | --- |
-| [ ] | B01 | Policzyć ręcznie histogram szarości. | 256 liczników w pętlach; `[[0, 0], [128, 255]]` daje 2, 1, 1 dla tych poziomów. |
-| [ ] | B02 | Rozszerzyć liczenie na trzy kanały koloru. | Osobne liczniki R/G/B; suma każdego kanału równa liczbie pikseli; mały test koloru. |
-| [ ] | B03 | Dodać „Pokaż LUT” dla aktywnego obrazu. | Otwiera się okno tabeli przypisane do dokumentu. |
-| [ ] | B04 | Wypełnić tabelę poziomami i licznikami szarości. | Pary „poziom–liczba pikseli” zgodne z B01. |
-| [ ] | B05 | Pokazać dane R/G/B dla koloru. | Kolumny lub wybór kanału pokazują wartości z B02. |
-| [ ] | B06 | Dodać przewijanie całej LUT. | W małym oknie dostępne poziomy 0 i 255 z poprawnymi etykietami. |
+| [x] | B01 | Policzyć ręcznie histogram szarości. | 256 liczników w pętlach; `[[0, 0], [128, 255]]` daje 2, 1, 1 dla tych poziomów. |
+| [x] | B02 | Rozszerzyć liczenie na trzy kanały koloru. | Osobne liczniki R/G/B; suma każdego kanału równa liczbie pikseli; mały test koloru. |
+| [x] | B03 | Dodać „Pokaż LUT” dla aktywnego obrazu. | Otwiera się okno tabeli przypisane do dokumentu. |
+| [x] | B04 | Wypełnić tabelę poziomami i licznikami szarości. | Pary „poziom–liczba pikseli” zgodne z B01. |
+| [x] | B05 | Pokazać dane R/G/B dla koloru. | Kolumny lub wybór kanału pokazują wartości z B02. |
+| [x] | B06 | Dodać przewijanie całej LUT. | W małym oknie dostępne poziomy 0 i 255 z poprawnymi etykietami. |
 | [ ] | B07 | Ustalić znaczenie edycji LUT z prowadzącym. | Zapisany przykład „zmiana komórki → efekt”; rozróżnione liczniki i przekodowanie. |
 | [ ] | B08 | Dodać edycję komórki i walidację. | Wartość poprawna przyjęta, błędna odrzucona; zakres i semantyka według B07. |
 | [ ] | B09 | Podłączyć zatwierdzenie edycji. | Uzgodniona zmiana danych/widoku lub nowy obraz jest widoczna; źródło chronione. |
@@ -240,6 +240,7 @@ To nie zastępuje ręcznej kontroli pełnego ekranu, wyglądu i pracy z podoknam
 - [x] Uruchomiono puste główne okno (A02).
 - [x] Dodano menu, wybór i odczyt zdjęcia oraz jego widok bez cv2 (A03–A05, A07–A13).
 - [x] Dodano workspace, wiele podokien, aktywny kontekst, zapis i duplikowanie (A06, A14–A23).
+- [x] Dodano ręczne zliczanie oraz przewijaną prezentację LUT aktywnego obrazu (B01–B06).
 - [ ] Zrealizowano zadanie 1 (A02–A26).
 - [ ] Zrealizowano zadanie 2 (B01–B09).
 - [ ] Zrealizowano zadanie 3 (C01–C10).
@@ -279,6 +280,11 @@ Realizacja A01–A02:
   oraz kod zakończenia 0. Nie wykonywano ręcznej oceny wyglądu na pulpicie.
 
 ## Result
+
+Ukończono B01–B06: akcja Obraz → Wyświetl tablicę LUT… prezentuje 256 poziomów
+i liczniki szarości/RGB dla aktywnego obrazu. Algorytm działa ręcznie na pikselach, bez zmiany
+źródła. Weryfikacja: 90 testów, ruff i pyright bez błędów. Edycja B07–B09 pozostaje do ustalenia
+i implementacji. Szczegóły: [plan prezentacji LUT](image-lut.md).
 
 Dostarczono analizę, plan 73 kroków i specyfikację zgodną z PDF-em. Ukończono A01 i A02:
 spójne środowisko Python 3.14.5 oraz puste główne okno PySide6 uruchamiane przez `uv run apo`.

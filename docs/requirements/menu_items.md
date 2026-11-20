@@ -11,6 +11,10 @@ W menu są następujące pozycje:
 
 2. Obraz:
    1. Duplikuj (Ctrl+D) — kopia aktywnego obrazu z niezależną tablicą pikseli i bez ścieżki źródła.
+   2. Wyświetl tablicę LUT… — tabela liczników histogramu aktywnego obrazu (poziomy 0–255).
+      Szarości: liczba pikseli; kolor: osobne kolumny R/G/B. Przewijanie daje dostęp do całej
+      tabeli. Okno zawiera nazwę obrazu i liczbę pikseli; obecnie dane są tylko do odczytu.
+      Dla RGBA zliczane są wszystkie piksele RGB, również przezroczyste, bez kanału alfa.
 
 3. Okno:
    1. Obok siebie — rozmieszcza otwarte podokna obok siebie.
@@ -19,7 +23,7 @@ W menu są następujące pozycje:
 4. O programie — otwiera okno modalne/dialogowe #Dialog-001.
 
 Kliknięcie podokna wybiera aktywny obraz (kontekst poleceń z menu). Bez aktywnego obrazu
-zapis, duplikacja i zamknięcie obrazu są nieaktywne. Zamykanie jednego obrazu pozostawia inne.
+zapis, duplikacja, wyświetlanie LUT i zamknięcie obrazu są nieaktywne. Zamykanie jednego obrazu pozostawia inne.
 Obsługiwany zapis szarości/RGB: PNG, BMP, JPG/JPEG, TIF/TIFF; RGBA: PNG.
 Anulowanie lub błąd zapisu nie zmienia ścieżki ani nazwy dokumentu.
 

@@ -1,6 +1,10 @@
 from pathlib import Path
 from uuid import UUID
 
+import numpy as np
+from numpy.typing import NDArray
+
+from apo.algorithms.histogram import count_histogram
 from apo.application.open_image import OpenImage
 from apo.application.ports.image_io import ImageWriteError, ImageWriter
 from apo.domain.image_document import ImageDocument
@@ -29,6 +33,14 @@ class WorkspaceService:
         document = ImageDocument(pixels=source.pixels.copy(), title=f"{source.name} - kopia")
         self.workspace.add(document)
         return document
+
+    def histogram(self, document_id: UUID) -> NDArray[np.int64]:
+        """
+            :param document_id:
+            :return: the count of pixels in each histogram.
+        """
+        document = self.workspace.get(document_id)
+        return count_histogram(document.pixels)
 
     def save(self, document_id: UUID, path: Path | None = None) -> None:
         document = self.workspace.get(document_id)

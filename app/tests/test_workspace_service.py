@@ -120,3 +120,23 @@ def test_save_targets_requested_document_even_when_another_is_active() -> None:
     np.testing.assert_array_equal(writer.saved[Path("first.png")], first.pixels)
     assert Path("second.png") not in writer.saved
     assert service.workspace.active_document is second
+
+
+def test_histogram_targets_requested_document_and_recounts_current_pixels(
+    service: WorkspaceService,
+) -> None:
+    first = service.open(Path("first.png"))
+    second = service.open(Path("second.png"))
+    first.pixels[0, 0] = 128
+    expected = np.zeros((256, 1), dtype=np.int64)
+    expected[128, 0] = 2
+    expected[255, 0] = 1
+
+    np.testing.assert_array_equal(service.histogram(first.document_id), expected)
+    assert service.workspace.active_document is second
+    first.pixels[0, 0] = 255
+    expected[128, 0] = 1
+    expected[255, 0] = 2
+    np.testing.assert_array_equal(service.histogram(first.document_id), expected)
+    with pytest.raises(KeyError):
+        service.histogram(uuid4())
