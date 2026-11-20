@@ -22,7 +22,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self._service = service
         self.manager = WindowManager(service, self)
-        self.setWindowTitle("APO — centrum sterowania")
+        self.setWindowTitle("APO - centrum sterowania")
         self.resize(410, 330)
         self.setMinimumSize(350, 260)
         self._build_ui()

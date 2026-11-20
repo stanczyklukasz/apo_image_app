@@ -22,7 +22,15 @@ conflicting, point this out before making a choice that would affect grading.
 
 ## Target GUI design (implemented in source, pending Windows GUI QA)
 
-Read `docs/design/ux-ui-spec.md` and `docs/architecture/adr/0005-launcher-native-windows.md` before UI work. The desired design is **small launcher + independent top-level ImageWindow per document + modeless ToolWindow, coordinated by WindowManager**. Do **not** build a monolithic central tabs/QSplitter/grid/dock workspace as the target. The bootstrap runs a launcher and top-level `ImageWindow` via `WindowManager` with independent tool windows. `QMdiArea` is no longer on the startup path; `document_window.py` is legacy. `GUI-000..004`, `UX-001` are implemented in source but require Windows GUI QA. Before further work read `IMPLEMENTATION_CHECKPOINT_LAB1_NATIVE.md`.
+Read `docs/design/ux-ui-spec.md` and `docs/architecture/adr/0005-launcher-native-windows.md` before UI work. The desired design is **small launcher + independent top-level ImageWindow per document + modeless ToolWindow, coordinated by WindowManager**. Do **not** build a monolithic central tabs/QSplitter/grid/dock workspace as the target. The bootstrap runs a launcher and top-level `ImageWindow` via `WindowManager` with independent tool windows. `QMdiArea` is no longer on the startup path; `document_window.py` is legacy. `GUI-000..004`, `UX-001` are implemented in source but require Windows GUI QA. Before further work read `CHECKPOINT.md` and `docs/LAB2_IMPLEMENTATION_STATUS.md`.
+
+## Tekst i układ interfejsu (przyjęta konwencja)
+
+- We wszystkich nowych i zmienianych napisach interfejsu aplikacji stosuj zwykły znak `-` zamiast długich pauz (U+2014 / U+2013) i typograficznego minusa (U+2212).
+- Nie przywracaj osobnego menu `Progowanie` do okna obrazu: progowanie jest przy histogramie w menu `Analiza`.
+- Nie przywracaj informacyjnego panelu komentarzy w oknie LAB 2, szczególnie notatek o implementacji, OpenCV i numerach zadań.
+- Nie usuwaj ważnych pól parametrów, wyświetlania macierzy filtra ani walidacji.
+- Tytuł i treść `O programie` pozostają pod ochroną bez wyjątku.
 
 ## Technology baseline
 
@@ -133,6 +141,10 @@ uv run pyright
 
 If a check cannot run, state why instead of pretending it passed.
 
+## Current LAB2 checkpoint
+
+The user explicitly authorized moving to LAB2 despite pending formal LAB1 Windows QA. LAB2 code is implemented provisionally; complete Windows QA before claiming v0.2.0. Read `docs/engineering/lab2-gui-smoke.md`. Do not change About text or LAB1 threshold/LUT behavior.
+
 ## Planning
 
 For a small, local change, implement directly.
@@ -178,3 +190,7 @@ A task is done when:
 - Dla RGB są 3 osobne okna histogramów; dla RGBA są 4 (R/G/B/A). Każde okno rysuje ręcznie przez HistogramPlot/QPainter.
 - `HistogramWindow` dla szarości z progowaniem, `LutDialog` i dokładna treść `O programie` mają pozostać niezmienione.
 - Przed wydaniem LAB1 uruchomić pełny smoke i pytest na Windows 11.
+
+## LAB 2 - stały układ okna (UX)
+
+Dialog LAB 2 (`ui/lab2_window.py`) jest podzielony na nieruchomy nagłówek, przewijany środek oraz nieruchomą stopkę. Kolejność: operacja, obraz A, wymagane dodatkowe obrazy, parametry, przyciski `Wykonaj - nowy obraz` i `Zamknij`. Nie umieszczaj przycisku odświeżania listy obrazów przy operacjach jednoargumentowych. Długie nazwy źródła nie mogą zwiększać wysokości nagłówka. Zachowuj ten układ przy dalszych zmianach LAB 2.

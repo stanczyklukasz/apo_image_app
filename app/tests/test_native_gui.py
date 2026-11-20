@@ -95,7 +95,11 @@ def test_launcher_is_minimal_and_tools_are_in_image_menu(qtbot: QtBot, tmp_path:
     menu_titles = [action.text() for action in image.menuBar().actions()]
     assert "Analiza" in menu_titles
     assert "Przekształcenia" in menu_titles
-    assert "Progowanie" in menu_titles
+    assert "Progowanie" not in menu_titles
+    analysis_menu = next(action.menu() for action in image.menuBar().actions() if action.text() == "Analiza")
+    assert analysis_menu is not None
+    histogram_action = next(action for action in analysis_menu.actions() if "Histogram" in action.text())
+    assert histogram_action.text() == "Histogram i progowanie…"
     main.manager.show_operations(document.document_id, "requantize")
     assert main.manager.tools[(document.document_id, "operations")].operation.currentData() == "requantize"
     main.manager.close_all()

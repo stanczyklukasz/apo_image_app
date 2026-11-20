@@ -1,6 +1,6 @@
 # APO Studio — Algorytmy Przetwarzania Obrazów
 
-**LAB 1: implementacja wstępna wraz z przebudowanym natywnym GUI.** Wymagane jest jeszcze uruchomienie i testy GUI na Windows 11 x64; to **nie jest zatwierdzony release `v0.1.0`**.
+**LAB 1:** użytkownik uznał za funkcjonalnie ukończone (formalny odbiór Windows nadal otwarty). **LAB 2:** algorytmy i narzędzie GUI dodane; trwa walidacja na Windows 11 x64. Nie jest to jeszcze zatwierdzony release `v0.2.0`. Szczegóły: `docs/LAB2_IMPLEMENTATION_STATUS.md`.
 
 ## Uruchomienie na Windows 11 x64
 
@@ -25,11 +25,15 @@ uv run pyright
 ## Interfejs (nowa implementacja UX-02)
 
 - **Launcher:** wyłącznie przycisk **Otwórz obrazy**, lista obrazów i podstawowe menu `Plik / Okna / O programie`. Dwuklik na liście aktywuje okno obrazu. Operacje i zapis są dostępne bezpośrednio w oknach obrazów; synchronizacja zoom/pan jest w `Okna`. Brak opisów instruktażowych w launcherze.
-- **Każdy obraz:** niezależne systemowe okno Windows, które można przenieść, zminimalizować i położyć obok innych. Menu `Plik / Obraz / Analiza / Przekształcenia / [Progowanie dla szarości] / Widok`; nazwy operacji są użytkowe, np. `Negacja`, `Redukcja poziomów szarości`, `Rozciąganie histogramu`, `Wyrównywanie histogramu`.
+- **Każdy obraz:** niezależne systemowe okno Windows, które można przenieść, zminimalizować i położyć obok innych. Menu `Plik / Obraz / Analiza / Przekształcenia / Widok`; nazwy operacji są użytkowe, np. `Negacja`, `Redukcja poziomów szarości`, `Rozciąganie histogramu`, `Wyrównywanie histogramu`.
 - **Widok:** domyślnie Dopasuj do okna, oryginalny rozmiar 100%, dowolny zoom np. 73%, +/−, Ctrl+0 (Fit), Ctrl+1 (100%), Ctrl++/Ctrl+−, Ctrl+kółko (zoom), samo kółko (przewijanie), F11 (pełny ekran), Esc (powrót).
 - **Okna → Obok siebie / siatka / Kaskadowo:** rozmieszcza niezależne okna; **Okna → Synchronizuj powiększenie i przesuwanie** przełącza link zoom/pan.
 - **Histogram:** obrazy szare zachowują istniejący histogram **z progowaniem**. Dla RGB otwierają się 3 osobne okna histogramów (R/G/B); dla RGBA **4** (R/G/B/A), z osobnymi statystykami i ręcznymi słupkami `QPainter`. Ponowne uruchomienie aktywuje okna już otwarte. **LUT** i progowanie pozostają bez zmian. Narzędzia nie zamykają obrazu.
 - **Rezultat operacji:** zawsze nowe okno obrazu, a źródło pozostaje niezmienione.
+
+## Zakres LAB 2 (najnowsze)
+
+Z menu okna obrazu wybierz **LAB 2 - operacje na obrazach / Arytmetyka, logika, filtry i krawędzie…**. W narzędziu wybierz funkcję, opcjonalne obrazy B–E i parametry. Każdy wynik otwiera się w nowym oknie. Instrukcja wszystkich opcji: [`docs/LAB2_JAK_KORZYSTAC.md`](docs/LAB2_JAK_KORZYSTAC.md). Implementacja, polityka OpenCV i testy: [`docs/LAB2_IMPLEMENTATION_STATUS.md`](docs/LAB2_IMPLEMENTATION_STATUS.md). Checklista: [`docs/engineering/lab2-gui-smoke.md`](docs/engineering/lab2-gui-smoke.md).
 
 ## Zakres LAB 1
 
@@ -76,3 +80,12 @@ LauncherWindow / ImageWindow / ToolWindows
 ```
 
 **„O programie” — oryginalny tytuł i tekst zachowane znak w znak. Nie zmieniać ich.**
+
+### Układ narzędzia LAB 2
+
+Okno LAB 2 ma stały nagłówek (wybór operacji i obraz A), przewijaną część środkową (operandy i parametry) oraz stałą stopkę z przyciskami wykonania i zamknięcia. Lista dodatkowych obrazów i jej odświeżanie są widoczne tylko przy operacjach wieloobrazowych.
+
+
+### Odbiór LAB 1-2 i widoczność parametrów
+
+Jeśli operacja LAB 2 nie wymaga ustawień, okno ukrywa całą sekcję `Parametry` (bez pustej ramki i tekstu). Warunki formalnego zamknięcia obu laboratoriów: [`docs/engineering/LAB1_LAB2_RELEASE_GATE.md`](docs/engineering/LAB1_LAB2_RELEASE_GATE.md).

@@ -1,3 +1,10 @@
+## [Unreleased] - LAB2: ukrycie pustej sekcji parametrów
+
+- Ukryto całą ramkę `Parametry` dla operacji bez dodatkowych ustawień, usunięto informację `Brak dodatkowych parametrów`.
+- Zachowano stały nagłówek, część przewijaną i stopkę narzędzia oraz wybór dodatkowych obrazów.
+- Uzupełniono testy GUI (do uruchomienia z PySide6 na Windows) i checklistę formalnego odbioru LAB 1-2.
+- Testy bez GUI: 66 PASS; algorytmy i `O programie` bez zmian; `v0.2.0` nadal bez formalnego zatwierdzenia.
+
 # Changelog — APO Studio
 
 ## [Unreleased] — LAB1_NATIVE / UX-03 (niezatwierdzone GUI Windows)
@@ -47,3 +54,14 @@
 
 ## [v1.0.0] — PLANOWANE (LAB6)
 - Wydanie końcowe, build wykonywalny, przekazanie.
+
+
+## LAB2 preview — 2026-11-20 (NOT RELEASED)
+
+- Manualne operacje punktowe arytmetyczne dla 2–5 obrazów, różnica i abs różnica.
+- NOT/AND/OR/XOR, konwersja masek 0/1↔0/255.
+- Maska uśredniająca/ważona/Gauss, Laplasjan x3, Sobel x/y, Kirsch x8 i gradient Sobela.
+- Trzy polityki brzegów dla filtracji i mediany; mediana 3/5/7/9 i Canny.
+- Niemodalne narzędzie LAB2 ze wskazywaniem innych obrazów i podglądem maski, nowy wynik jako niezależny dokument.
+- Dodatkowe testy oraz własne obrazy demonstracyjne.
+- Pełne GUI QA/ruff/pyright na Windows pozostaje otwarte. Nie utworzono tagu `v0.2.0`.

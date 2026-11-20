@@ -7,8 +7,12 @@ from pathlib import Path
 SOURCE = Path(__file__).resolve().parents[1] / "src" / "apo"
 
 
-def test_no_opencv_in_production_lab1_algorithms() -> None:
-    for file in (SOURCE / "algorithms").glob("*.py"):
+def test_no_opencv_in_manual_lab1_or_lab2_task1_algorithms() -> None:
+    # Po dodaniu LAB2 nie wolno globalnie zakazywać OpenCV w katalogu algorithms:
+    # PDF LAB2 pozwala użyć tej biblioteki w zadaniach 2–5.
+    protected = ("histogram.py", "histogram_stats.py", "point.py", "arithmetic.py")
+    for name in protected:
+        file = SOURCE / "algorithms" / name
         tree = ast.parse(file.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):

@@ -22,12 +22,12 @@ class HistogramWindow(QDialog):
         super().__init__(None)
         self.document_id: UUID = document.document_id
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
-        self.setWindowTitle(f"Histogram i progowanie — {document.name}")
+        self.setWindowTitle(f"Histogram i progowanie - {document.name}")
         self.resize(620, 440)
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel(f"Dokument: {document.name}  |  {document.width} × {document.height} px"))
         layout.addWidget(QLabel("Histogram słupkowy: ręczne liczenie, normowanie i rysowanie QPainter."))
-        channels = ["Szarości"] if counts.shape[1] == 1 else ["R — czerwony", "G — zielony", "B — niebieski"]
+        channels = ["Szarości"] if counts.shape[1] == 1 else ["R - czerwony", "G - zielony", "B - niebieski"]
         row = QHBoxLayout()
         row.addWidget(QLabel("Kanał:"))
         self.channel = QComboBox()

@@ -1,5 +1,13 @@
 # Plan etapów i wydania per laboratorium
 
+## Zmiana zaakceptowana przez użytkownika (LAB1 → LAB2)
+
+Użytkownik uznał LAB1 za funkcjonalnie zakończony i wyraźnie polecił przejść do LAB2.
+W praktyce stan LAB1 pozostał **formalnie zależny od Windows GUI QA**. Rozpoczęcie LAB2
+jest **świadomym wyjątkiem** od twardej reguły bram release, a nie automatycznym
+zalogowaniem tagu v0.1.0. LAB2 ma kod i testy algorytmów, ale wymaga swojego Windows QA
+przed v0.2.0. Aktualne dane: `CHECKPOINT.md` i `docs/LAB2_IMPLEMENTATION_STATUS.md`.
+
 ## Twarda reguła kolejności
 
 Nie zaczynać funkcji LAB(N+1), dopóki LAB(N) nie spełnia wszystkich swoich wymogów. Wyjątkiem jest niewielkie zadanie infrastrukturalne nieimplementujące kolejnego laboratorium (np. naprawa CI), jeśli nie psuje bramy.

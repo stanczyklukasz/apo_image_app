@@ -127,7 +127,7 @@ class LutDialog(QDialog):
 
     def __init__(self, document: ImageDocument, counts: NDArray[np.int64], parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.setWindowTitle(f"Tablica LUT — {document.name}")
+        self.setWindowTitle(f"Tablica LUT - {document.name}")
         self.resize(700, 680)
         self._model = HistogramTableModel(counts, self)
         layout = QVBoxLayout(self)
@@ -135,9 +135,9 @@ class LutDialog(QDialog):
         layout.addWidget(tabs)
         hist_tab = QWidget(tabs)
         hist_layout = QVBoxLayout(hist_tab)
-        tabs.addTab(hist_tab, "Histogram — LUT liczników")
+        tabs.addTab(hist_tab, "Histogram - LUT liczników")
         hist_layout.addWidget(QLabel(f"Obraz: {document.name}  •  {document.width * document.height} pikseli", self))
-        self.description = QLabel("Edytujesz kopię roboczą liczników — oryginalny obraz pozostaje bez zmian.", self)
+        self.description = QLabel("Edytujesz kopię roboczą liczników - oryginalny obraz pozostaje bez zmian.", self)
         self.description.setWordWrap(True)
         hist_layout.addWidget(self.description)
         if document.pixels.ndim == 3 and document.pixels.shape[2] == 4:
@@ -217,9 +217,9 @@ class LutDialog(QDialog):
         channel = max(0, self.channel.currentIndex())
         self.plot.set_counts(self._model.current_channel(channel))
         self.description.setText(
-            "ZMIENIONA KOPIA ROBOCZA — wykres odzwierciedla edycję, obraz nie jest zmieniony."
+            "ZMIENIONA KOPIA ROBOCZA - wykres odzwierciedla edycję, obraz nie jest zmieniony."
             if self._model.modified
-            else "Oryginalne liczniki skopiowane do edycji — obraz źródłowy nie jest zmieniany."
+            else "Oryginalne liczniki skopiowane do edycji - obraz źródłowy nie jest zmieniany."
         )
 
     def _apply_mapping(self) -> None:

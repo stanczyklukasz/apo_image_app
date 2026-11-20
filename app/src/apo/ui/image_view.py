@@ -66,7 +66,7 @@ class ImageView(QGraphicsView):
 
     def set_scale(self, percent: int | float) -> None:
         if not 1 <= percent <= 1600:
-            raise ValueError("Powiększenie musi być w zakresie 1–1600%.")
+            raise ValueError("Powiększenie musi być w zakresie 1-1600%.")
         if self._item is None:
             return
         self._mode = "custom"

@@ -15,7 +15,12 @@ def to_qimage(pixels: NDArray[np.uint8]) -> QImage:
     else:
         raise ValueError("Expected grayscale, RGB or RGBA pixels.")
 
-    buffer = np.ascontiguousarray(pixels)
+    # Typowa maska 0/1 powinna być czytelna na ekranie: wizualizujemy 1 jako biały,
+    # ale w ImageDocument zachowujemy wartości 0 i 1 dla dalszych operacji bitowych.
+    preview = pixels
+    if pixels.ndim == 2 and np.any(pixels == 1) and np.all((pixels == 0) | (pixels == 1)):
+        preview = pixels * 255
+    buffer = np.ascontiguousarray(preview)
     height, width = buffer.shape[:2]
     image = QImage(buffer.data, width, height, buffer.strides[0], image_format)
     return image.copy()

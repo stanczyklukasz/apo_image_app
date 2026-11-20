@@ -11,13 +11,13 @@ from numpy.typing import NDArray
 def count_histogram(
     pixels: NDArray[np.uint8], *, include_alpha: bool = False
 ) -> NDArray[np.int64]:
-    """Policz liczności poziomów 0–255 ręcznie, bez algorytmów OpenCV/NumPy hist.
+    """Policz liczności poziomów 0-255 ręcznie, bez algorytmów OpenCV/NumPy hist.
 
     Wynik ma postać ``counts[poziom, kanał]``. Dla RGBA ``include_alpha=False``
     utrzymuje trzy kolumny wykorzystywane w niezmienionym oknie LUT.
     """
     if pixels.dtype != np.uint8:
-        raise ValueError("Tablica LUT obsługuje obrazy uint8 (poziomy 0–255).")
+        raise ValueError("Tablica LUT obsługuje obrazy uint8 (poziomy 0-255).")
 
     if pixels.ndim != 2 and not (pixels.ndim == 3 and pixels.shape[2] in (3, 4)):
         raise ValueError("Oczekiwano obrazu w szarości, RGB lub RGBA.")

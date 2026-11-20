@@ -1,4 +1,4 @@
-"""Desktop application bootstrap — launcher and independent native windows."""
+"""Desktop application bootstrap - launcher and independent native windows."""
 
 import sys
 

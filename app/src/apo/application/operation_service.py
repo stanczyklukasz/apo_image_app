@@ -36,6 +36,6 @@ class OperationService:
             raise ValueError("Wynik musi być tablicą uint8 o wymiarach obrazu wejściowego.")
         if not pixels.size:
             raise ValueError("Nie można dodać pustego obrazu wynikowego.")
-        new_doc = ImageDocument(pixels=pixels.copy(), title=f"{source.name} — {label}")
+        new_doc = ImageDocument(pixels=pixels.copy(), title=f"{source.name} - {label}")
         self._workspace.add(new_doc)
         return new_doc

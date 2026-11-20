@@ -1,4 +1,4 @@
-"""Rejestr natywnych okien obrazów i narzędzi — bez QMdiArea.
+"""Rejestr natywnych okien obrazów i narzędzi - bez QMdiArea.
 
 Dokumenty należą do WorkspaceService; WindowManager utrzymuje wyłącznie widoki,
 ich geometrię i oczekujące zadania. Akcje mają jawny document_id.
@@ -21,6 +21,9 @@ from apo.algorithms.point import (
     apply_mapping, equalize_selective, negate, requantize, stretch_linear,
     threshold_binary, threshold_inverse_gray,
 )
+from apo.algorithms.arithmetic import add_constant, add_images, difference, multiply_constant
+from apo.algorithms.filters import canny, convolution, median_filter, sobel_gradient
+from apo.algorithms.logic import bitwise_not, bitwise_pair, mask_to_8bit, mask_to_binary
 from apo.application.operation_service import OperationService
 from apo.application.ports.image_io import ImageReadError, ImageWriteError
 from apo.application.workspace_service import WorkspaceService
@@ -28,6 +31,7 @@ from apo.domain.image_document import ImageDocument
 from apo.ui.channel_histogram_window import ChannelHistogramWindow
 from apo.ui.histogram_window import HistogramWindow
 from apo.ui.image_window import ImageWindow
+from apo.ui.lab2_window import Lab2Window
 from apo.ui.lut_dialog import LutDialog
 from apo.ui.operation_worker import ImageOperationJob
 from apo.ui.operations_window import OperationsWindow
@@ -79,6 +83,7 @@ class WindowManager(QObject):
             "lut": lambda *_, key=doc_id: self.show_lut(key),
             "histogram": lambda *_, key=doc_id: self.show_histogram(key),
             "operations": lambda *_, key=doc_id: self.show_operations(key),
+            "lab2": lambda *_, key=doc_id: self.show_lab2(key),
             "negate": lambda *_, key=doc_id: self.show_operations(key, "negate"),
             "requantize": lambda *_, key=doc_id: self.show_operations(key, "requantize"),
             "stretch": lambda *_, key=doc_id: self.show_operations(key, "stretch"),
@@ -307,6 +312,88 @@ class WindowManager(QObject):
             hi = None if params["auto"] else int(params["source_max"])
             dest_lo, dest_hi = int(params["target_min"]), int(params["target_max"])
             self.run_algorithm(document_id, "rozciąganie liniowe", lambda pix: stretch_linear(pix, lo, hi, dest_lo, dest_hi))
+
+    def show_lab2(self, document_id: UUID) -> None:
+        """LAB 2: narzędzie dla konkretnego obrazu A, z jawną listą operandów."""
+        if document_id not in self.images:
+            return
+
+        def build() -> QWidget:
+            source = self.service.workspace.get(document_id)
+            tool = Lab2Window(source, self.service.workspace.documents)
+            tool.requested.connect(self._on_lab2_request)
+            tool.refresh_requested.connect(
+                lambda: tool.refresh_documents(self.service.workspace.documents)
+            )
+            return tool
+
+        tool = self._show_tool(document_id, "lab2", build)
+        if isinstance(tool, Lab2Window):
+            tool.refresh_documents(self.service.workspace.documents)
+
+    def _on_lab2_request(self, source_id: UUID, key: str, params: object) -> None:
+        """Wiąże wybrane obrazy z czystymi funkcjami LAB2; obliczenia wykonuje worker."""
+        if not isinstance(params, dict) or source_id not in self.images:
+            return
+        try:
+            base = self.service.workspace.get(source_id).pixels
+            if base.ndim != 2 or base.dtype != np.uint8:
+                raise ValueError("LAB 2 obsługuje obrazy jednokanałowe uint8.")
+
+            def other_image(doc_id: UUID) -> NDArray[np.uint8]:
+                doc = self.service.workspace.get(doc_id)
+                image = doc.pixels
+                if image.dtype != np.uint8 or image.ndim != 2 or image.shape != base.shape:
+                    raise ValueError(
+                        f"Niezgodny obraz '{doc.name}': wymagany obraz szary uint8 "
+                        f"o rozmiarze {base.shape[1]}×{base.shape[0]}."
+                    )
+                return image.copy()
+
+            label = next((text for text, identifier in Lab2Window.OPERATIONS if identifier == key), key)
+            sat = bool(params["saturation"])
+            constant = int(params["constant"])
+            if key == "add_images":
+                ids = params["others"]
+                if not isinstance(ids, list) or not 1 <= len(ids) <= 4 or len(set(ids)) != len(ids):
+                    raise ValueError("Wybierz 1-4 różne dodatkowe obrazy.")
+                others = [other_image(doc_id) for doc_id in ids]
+                operation = lambda pix: add_images([pix, *others], saturation=sat)
+            elif key == "add_const":
+                operation = lambda pix: add_constant(pix, constant, saturation=sat)
+            elif key == "mul_const":
+                operation = lambda pix: multiply_constant(pix, constant, saturation=sat)
+            elif key in ("diff", "abs_diff", "and", "or", "xor"):
+                peer = other_image(params["other"])
+                if key in ("diff", "abs_diff"):
+                    operation = lambda pix: difference(pix, peer, absolute=key == "abs_diff")
+                else:
+                    operation = lambda pix: bitwise_pair(pix, peer, key)
+            elif key == "not":
+                operation = bitwise_not
+            elif key == "mask_8":
+                operation = mask_to_8bit
+            elif key == "mask_bin":
+                operation = mask_to_binary
+            elif key in ("filter", "sobel_gradient", "median"):
+                border, border_value = str(params["border"]), int(params["border_value"])
+                if key == "filter":
+                    kernel = str(params["kernel"])
+                    operation = lambda pix: convolution(pix, kernel, border=border, value=border_value)
+                elif key == "sobel_gradient":
+                    operation = lambda pix: sobel_gradient(pix, border=border, value=border_value)
+                else:
+                    size = int(params["median_size"])
+                    operation = lambda pix: median_filter(pix, size, border=border, value=border_value)
+            elif key == "canny":
+                low, high = int(params["low"]), int(params["high"])
+                operation = lambda pix: canny(pix, low, high)
+            else:
+                raise ValueError(f"Nieznana operacja LAB 2: {key}")
+
+            self.run_algorithm(source_id, label, operation)
+        except (ValueError, KeyError, TypeError) as error:
+            QMessageBox.warning(self.owner, "Operacja LAB 2", str(error))
 
     def _on_threshold(self, document_id: UUID, key: str, threshold: int) -> None:
         if key == "binary":
