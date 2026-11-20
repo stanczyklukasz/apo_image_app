@@ -1,4 +1,4 @@
-"""Rejestr natywnych okien obrazów i narzędzi — bez QMdiArea.
+"""Rejestr natywnych okien obrazów i narzędzi - bez QMdiArea.
 
 Dokumenty należą do WorkspaceService; WindowManager utrzymuje wyłącznie widoki,
 ich geometrię i oczekujące zadania. Akcje mają jawny document_id.
@@ -356,7 +356,7 @@ class WindowManager(QObject):
             if key == "add_images":
                 ids = params["others"]
                 if not isinstance(ids, list) or not 1 <= len(ids) <= 4 or len(set(ids)) != len(ids):
-                    raise ValueError("Wybierz 1–4 różne dodatkowe obrazy.")
+                    raise ValueError("Wybierz 1-4 różne dodatkowe obrazy.")
                 others = [other_image(doc_id) for doc_id in ids]
                 operation = lambda pix: add_images([pix, *others], saturation=sat)
             elif key == "add_const":

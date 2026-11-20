@@ -24,6 +24,14 @@ conflicting, point this out before making a choice that would affect grading.
 
 Read `docs/design/ux-ui-spec.md` and `docs/architecture/adr/0005-launcher-native-windows.md` before UI work. The desired design is **small launcher + independent top-level ImageWindow per document + modeless ToolWindow, coordinated by WindowManager**. Do **not** build a monolithic central tabs/QSplitter/grid/dock workspace as the target. The bootstrap runs a launcher and top-level `ImageWindow` via `WindowManager` with independent tool windows. `QMdiArea` is no longer on the startup path; `document_window.py` is legacy. `GUI-000..004`, `UX-001` are implemented in source but require Windows GUI QA. Before further work read `CHECKPOINT.md` and `docs/LAB2_IMPLEMENTATION_STATUS.md`.
 
+## Tekst i układ interfejsu (przyjęta konwencja)
+
+- We wszystkich nowych i zmienianych napisach interfejsu aplikacji stosuj zwykły znak `-` zamiast długich pauz (U+2014 / U+2013) i typograficznego minusa (U+2212).
+- Nie przywracaj osobnego menu `Progowanie` do okna obrazu: progowanie jest przy histogramie w menu `Analiza`.
+- Nie przywracaj informacyjnego panelu komentarzy w oknie LAB 2, szczególnie notatek o implementacji, OpenCV i numerach zadań.
+- Nie usuwaj ważnych pól parametrów, wyświetlania macierzy filtra ani walidacji.
+- Tytuł i treść `O programie` pozostają pod ochroną bez wyjątku.
+
 ## Technology baseline
 
 Use:

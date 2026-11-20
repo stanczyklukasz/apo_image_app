@@ -24,7 +24,11 @@ def test_lab2_dialog_exposes_all_five_tasks(qtbot):
     dlg.operation.setCurrentIndex(dlg.operation.findData("filter"))
     assert dlg.kernel_box.isVisible() is True
     assert dlg.border_box.isVisible() is True
-    assert "Maska / kernel" in dlg.kernel_preview.text()
+    assert "Maska 3×3" in dlg.kernel_preview.text()
+    assert not hasattr(dlg, "help")
+    assert dlg.saturation.text() == "Wysycenie (0-255)"
+    assert "OpenCV" not in dlg.windowTitle()
+    assert "cv2." not in " ".join(dlg.operation.itemText(i) for i in range(dlg.operation.count()))
 
 
 def test_lab2_dialog_refreshes_new_operands(qtbot):

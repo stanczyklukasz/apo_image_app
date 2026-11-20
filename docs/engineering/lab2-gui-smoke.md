@@ -13,6 +13,13 @@ uv run ruff format --check .
 uv run pyright
 ```
 
+## Kontrola uproszczonego interfejsu
+
+- [ ] W oknie obrazu nie ma samodzielnego menu `Progowanie`. W `Analiza / Histogram i progowanie` nadal działa ustawianie progu i tworzenie wyniku.
+- [ ] W dialogu LAB 2 nie ma zbędnego panelu opisującego implementację lub to, czy OpenCV jest dopuszczone. Widoczne pozostają wyłącznie wymagane pola i podgląd maski.
+- [ ] Nazwy w interfejsie używają krótkiego łącznika `-`, a nie długich pauz.
+- [ ] Tekst `O programie` jest identyczny z zamrożonym wzorcem.
+
 ## Operacje i oczekiwane wyniki
 
 - [ ] Otwórz `lab2_arytmetyka_A.png` i `lab2_arytmetyka_B.png`, zobacz dwa niezależne okna i menu **LAB 2 — operacje na obrazach → Arytmetyka, logika, filtry i krawędzie…**.

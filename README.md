@@ -25,7 +25,7 @@ uv run pyright
 ## Interfejs (nowa implementacja UX-02)
 
 - **Launcher:** wyłącznie przycisk **Otwórz obrazy**, lista obrazów i podstawowe menu `Plik / Okna / O programie`. Dwuklik na liście aktywuje okno obrazu. Operacje i zapis są dostępne bezpośrednio w oknach obrazów; synchronizacja zoom/pan jest w `Okna`. Brak opisów instruktażowych w launcherze.
-- **Każdy obraz:** niezależne systemowe okno Windows, które można przenieść, zminimalizować i położyć obok innych. Menu `Plik / Obraz / Analiza / Przekształcenia / [Progowanie dla szarości] / Widok`; nazwy operacji są użytkowe, np. `Negacja`, `Redukcja poziomów szarości`, `Rozciąganie histogramu`, `Wyrównywanie histogramu`.
+- **Każdy obraz:** niezależne systemowe okno Windows, które można przenieść, zminimalizować i położyć obok innych. Menu `Plik / Obraz / Analiza / Przekształcenia / Widok`; nazwy operacji są użytkowe, np. `Negacja`, `Redukcja poziomów szarości`, `Rozciąganie histogramu`, `Wyrównywanie histogramu`.
 - **Widok:** domyślnie Dopasuj do okna, oryginalny rozmiar 100%, dowolny zoom np. 73%, +/−, Ctrl+0 (Fit), Ctrl+1 (100%), Ctrl++/Ctrl+−, Ctrl+kółko (zoom), samo kółko (przewijanie), F11 (pełny ekran), Esc (powrót).
 - **Okna → Obok siebie / siatka / Kaskadowo:** rozmieszcza niezależne okna; **Okna → Synchronizuj powiększenie i przesuwanie** przełącza link zoom/pan.
 - **Histogram:** obrazy szare zachowują istniejący histogram **z progowaniem**. Dla RGB otwierają się 3 osobne okna histogramów (R/G/B); dla RGBA **4** (R/G/B/A), z osobnymi statystykami i ręcznymi słupkami `QPainter`. Ponowne uruchomienie aktywuje okna już otwarte. **LUT** i progowanie pozostają bez zmian. Narzędzia nie zamykają obrazu.
@@ -33,7 +33,7 @@ uv run pyright
 
 ## Zakres LAB 2 (najnowsze)
 
-Z menu okna obrazu wybierz **LAB 2 — operacje na obrazach → Arytmetyka, logika, filtry i krawędzie…**. W narzędziu wybierz funkcję, opcjonalne obrazy B–E i parametry. Każdy wynik otwiera się w nowym oknie. Implementacja, polityka OpenCV i testy: [`docs/LAB2_IMPLEMENTATION_STATUS.md`](docs/LAB2_IMPLEMENTATION_STATUS.md). Checklista: [`docs/engineering/lab2-gui-smoke.md`](docs/engineering/lab2-gui-smoke.md).
+Z menu okna obrazu wybierz **LAB 2 - operacje na obrazach / Arytmetyka, logika, filtry i krawędzie…**. W narzędziu wybierz funkcję, opcjonalne obrazy B–E i parametry. Każdy wynik otwiera się w nowym oknie. Instrukcja wszystkich opcji: [`docs/LAB2_JAK_KORZYSTAC.md`](docs/LAB2_JAK_KORZYSTAC.md). Implementacja, polityka OpenCV i testy: [`docs/LAB2_IMPLEMENTATION_STATUS.md`](docs/LAB2_IMPLEMENTATION_STATUS.md). Checklista: [`docs/engineering/lab2-gui-smoke.md`](docs/engineering/lab2-gui-smoke.md).
 
 ## Zakres LAB 1
 

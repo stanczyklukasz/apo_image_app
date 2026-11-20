@@ -44,7 +44,7 @@ WorkspaceService: jedyne źródło prawdy o dokumentach/pikselach
 ## Okno obrazu (ImageWindow)
 
 - **Jeden obraz na osobne systemowe okno** (domyślnie jedno okno na jeden `document_id`, bez kopiowania pikseli). Obraz wynikowy operacji pojawia się jako nowe okno i pozostawia źródło nietknięte.
-- Każde okno ma **standardową belkę Windows**, menu `Plik`, `Obraz`, `Analiza`, `Przekształcenia`, `Widok` oraz dla szarości `Progowanie`; pasek zoom i status. W menu **Przekształcenia** pozycje `Negacja`, `Redukcja poziomów szarości`, `Rozciąganie histogramu`, `Wyrównywanie histogramu` otwierają istniejące narzędzie z wybraną operacją.
+- Każde okno ma **standardową belkę Windows**, menu `Plik`, `Obraz`, `Analiza`, `Przekształcenia`, `Widok`; pasek zoom i status. W menu **Przekształcenia** pozycje `Negacja`, `Redukcja poziomów szarości`, `Rozciąganie histogramu`, `Wyrównywanie histogramu` otwierają istniejące narzędzie z wybraną operacją.
 - Akcje okna są związane z **jego** `document_id` (również po zmianie focusu), nie z arbitralnym aktywnym oknem aplikacji.
 - `ImageCanvas` na `QGraphicsView`: centrowanie, pan, skalowanie **widoku**, bez modyfikacji źródłowego `numpy.ndarray`.
 - Po otwarciu obraz domyślnie w trybie **Fit to window** (cały obraz, bez przycięcia, z zachowaniem proporcji); rozmiar okna sensownie ograniczony do ekranu, nie wymuszamy maksimilizacji.
@@ -129,3 +129,7 @@ Okno LAB2 grupuje 15 akcji w jednym selektorze zadania: arytmetyka, logika, konw
 W konwolucji i medianie użytkownik zawsze widzi 3 strategie brzegów; wybrana macierz maski jest pokazana jako liczby. Dla masek 0/1 obraz widoczny jest w czerni/bieli (wartość 1 rysowana jako 255), natomiast oryginalne dane i wartości piksela pozostają 0/1.
 
 **Status:** GUI zapisane w kodzie, czeka na testy Windows 11 (`docs/engineering/lab2-gui-smoke.md`).
+
+## UI korekta 2026-11-20
+
+W oknie obrazu **nie ma osobnego menu Progowanie**. Pozostaje otwarcie narzędzia `Histogram i progowanie` przez `Analiza`, bez zmiany jego działania. Dialog LAB 2 nie zawiera wyjaśnień technicznych o implementacji; zamiast tego prezentuje wybór operacji, odpowiednie parametry i macierz wybranej maski. Nazwy są krótkie i stosują znak `-` zamiast długich pauz. Dokumentacja funkcji: `docs/LAB2_JAK_KORZYSTAC.md`.

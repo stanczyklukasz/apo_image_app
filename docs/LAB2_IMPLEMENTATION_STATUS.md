@@ -41,3 +41,7 @@
 1. Uruchom testy Windows i checklistę `docs/engineering/lab2-gui-smoke.md`.
 2. Popraw wykryte usterki GUI i niejasności wyników (w szczególności politykę zwykłej różnicy oraz zasady bez wysycenia, jeśli prowadząca oczekuje innej reprezentacji).
 3. Wykonaj regresję LAB 1 oraz lint/typowanie. Dopiero potem zaakceptuj `v0.2.0` i przejdź do LAB 3.
+
+## UI - uproszczenie z 2026-11-20
+
+Usunięto samodzielne menu `Progowanie` (pozostaje przy histogramie) i opisowy panel z dialogu LAB 2. Maski, parametry, listy operandów oraz zewnętrzne okna wyników są nadal dostępne. Wyczytanie zasad działania przeniesiono do `docs/LAB2_JAK_KORZYSTAC.md`. Zmiana nie dotyka matematyki algorytmów, LUT, ani treści dialogu `O programie`. Odbiór GUI nadal wymaga testu na Windows.

@@ -18,7 +18,7 @@ def _validate(pixels: NDArray[np.uint8]) -> None:
 def _apply_lut(pixels: NDArray[np.uint8], mapping: list[int]) -> NDArray[np.uint8]:
     _validate(pixels)
     if len(mapping) != 256 or any(not (0 <= v <= 255) for v in mapping):
-        raise ValueError("Tablica przekodowania musi zawierać 256 wartości 0–255.")
+        raise ValueError("Tablica przekodowania musi zawierać 256 wartości 0-255.")
     output = np.empty_like(pixels)
     height, width = pixels.shape
     for y in range(height):
@@ -39,7 +39,7 @@ def negate(pixels: NDArray[np.uint8]) -> NDArray[np.uint8]:
 def requantize(pixels: NDArray[np.uint8], levels: int) -> NDArray[np.uint8]:
     """Kwantyzacja do 2..256 równych przedziałów, wyjście w całym zakresie uint8."""
     if not isinstance(levels, int) or not 2 <= levels <= 256:
-        raise ValueError("Liczba poziomów kwantyzacji musi należeć do przedziału 2–256.")
+        raise ValueError("Liczba poziomów kwantyzacji musi należeć do przedziału 2-256.")
     # indeks przedziału przez jawne dzielenie; 255 trafia do ostatniego.
     table = []
     for level in range(256):
@@ -61,7 +61,7 @@ def threshold_inverse_gray(pixels: NDArray[np.uint8], threshold: int) -> NDArray
 
 def _check_threshold(value: int) -> None:
     if not isinstance(value, int) or not 0 <= value <= 255:
-        raise ValueError("Próg musi być liczbą całkowitą w zakresie 0–255.")
+        raise ValueError("Próg musi być liczbą całkowitą w zakresie 0-255.")
 
 
 def stretch_linear(
@@ -82,7 +82,7 @@ def stretch_linear(
     p_min = occupied[0] if source_min is None else source_min
     p_max = occupied[-1] if source_max is None else source_max
     if not all(isinstance(v, int) and 0 <= v <= 255 for v in (p_min, p_max, target_min, target_max)):
-        raise ValueError("Granice muszą należeć do zakresu 0–255.")
+        raise ValueError("Granice muszą należeć do zakresu 0-255.")
     if p_min > p_max or target_min >= target_max:
         raise ValueError("Dolne granice zakresów muszą być mniejsze od górnych.")
     if p_min == p_max:

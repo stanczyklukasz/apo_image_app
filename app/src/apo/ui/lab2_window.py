@@ -35,41 +35,41 @@ class Lab2Window(QDialog):
     requested = Signal(object, str, object)  # source document UUID, operator key, params
 
     OPERATIONS = (
-        ("Arytmetyka — dodaj 2–5 obrazów", "add_images"),
-        ("Arytmetyka — dodaj liczbę całkowitą", "add_const"),
-        ("Arytmetyka — pomnóż przez liczbę całkowitą", "mul_const"),
-        ("Arytmetyka — różnica A − B", "diff"),
-        ("Arytmetyka — różnica bezwzględna |A − B|", "abs_diff"),
-        ("Logika — NOT", "not"),
-        ("Logika — AND", "and"),
-        ("Logika — OR", "or"),
-        ("Logika — XOR", "xor"),
+        ("Arytmetyka - dodaj 2-5 obrazów", "add_images"),
+        ("Arytmetyka - dodaj liczbę całkowitą", "add_const"),
+        ("Arytmetyka - pomnóż przez liczbę całkowitą", "mul_const"),
+        ("Arytmetyka - różnica A - B", "diff"),
+        ("Arytmetyka - różnica bezwzględna |A - B|", "abs_diff"),
+        ("Logika - NOT", "not"),
+        ("Logika - AND", "and"),
+        ("Logika - OR", "or"),
+        ("Logika - XOR", "xor"),
         ("Maska binarna 0/1 → maska 8-bit 0/255", "mask_8"),
         ("Maska 8-bit 0/255 → maska binarna 0/1", "mask_bin"),
-        ("Konwolucja — wybierz maskę", "filter"),
-        ("Sobel — moduł gradientu Gx/Gy", "sobel_gradient"),
-        ("Mediana — wybierz rozmiar", "median"),
-        ("Canny — detekcja krawędzi", "canny"),
+        ("Konwolucja - wybierz maskę", "filter"),
+        ("Sobel - moduł gradientu Gx/Gy", "sobel_gradient"),
+        ("Mediana - wybierz rozmiar", "median"),
+        ("Canny - detekcja krawędzi", "canny"),
     )
 
     KERNEL_LABELS = {
-        "mean": "Wygładzanie — uśredniający 3×3",
-        "weighted": "Wygładzanie — uśredniający z wagą 2 w środku",
-        "gaussian": "Wygładzanie — Gauss 3×3",
-        "laplace4": "Laplasjan — 4-sąsiedztwo",
-        "laplace8": "Laplasjan — 8-sąsiedztwo",
-        "laplace_sharp": "Wyostrzanie — Laplasjan z dodanym obrazem (5 w środku)",
-        "sobel_x": "Sobel — maska Gx",
-        "sobel_y": "Sobel — maska Gy",
-        **{key: "Kirsch — kierunek " + key.split("_")[1].upper() for key in KERNELS if key.startswith("kirsch_")},
+        "mean": "Wygładzanie - uśredniający 3×3",
+        "weighted": "Wygładzanie - uśredniający z wagą 2 w środku",
+        "gaussian": "Wygładzanie - Gauss 3×3",
+        "laplace4": "Laplasjan - 4-sąsiedztwo",
+        "laplace8": "Laplasjan - 8-sąsiedztwo",
+        "laplace_sharp": "Wyostrzanie - Laplasjan z dodanym obrazem (5 w środku)",
+        "sobel_x": "Sobel - maska Gx",
+        "sobel_y": "Sobel - maska Gy",
+        **{key: "Kirsch - kierunek " + key.split("_")[1].upper() for key in KERNELS if key.startswith("kirsch_")},
     }
 
     def __init__(self, source: ImageDocument, documents: Sequence[ImageDocument]) -> None:
         super().__init__(None)
         self.document_id: UUID = source.document_id
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
-        self.setWindowTitle(f"LAB 2 — operacje na obrazach — {source.name}")
-        self.resize(590, 620)
+        self.setWindowTitle(f"LAB 2 - operacje na obrazach - {source.name}")
+        self.resize(570, 530)
         self.setMinimumWidth(480)
         self._build(source, documents)
         self._refresh()
@@ -77,8 +77,7 @@ class Lab2Window(QDialog):
     def _build(self, source: ImageDocument, documents: Sequence[ImageDocument]) -> None:
         layout = QVBoxLayout(self)
         self.source_text = QLabel(
-            f"Obraz A: {source.name} ({source.width} × {source.height}, uint8). "
-            "Wyniki tworzą osobne okna."
+            f"Obraz A: {source.name} ({source.width} × {source.height})"
         )
         self.source_text.setWordWrap(True)
         layout.addWidget(self.source_text)
@@ -90,7 +89,7 @@ class Lab2Window(QDialog):
         self.multi_box = QWidget()
         multi_layout = QVBoxLayout(self.multi_box)
         multi_layout.setContentsMargins(0, 0, 0, 0)
-        multi_layout.addWidget(QLabel("Dodawanie: A + wybierz od 1 do 4 innych obrazów (łącznie 2–5):"))
+        multi_layout.addWidget(QLabel("Dodawanie: A + wybierz od 1 do 4 innych obrazów (łącznie 2-5):"))
         self.others = QListWidget()
         self.others.setSelectionMode(QListWidget.SelectionMode.MultiSelection)
         self.others.setMaximumHeight(122)
@@ -118,12 +117,8 @@ class Lab2Window(QDialog):
         scalar_layout.addRow("Liczba całkowita:", self.constant)
         layout.addWidget(self.scalar_box)
 
-        self.saturation = QCheckBox("Wysycenie: obetnij wynik do zakresu 0–255")
+        self.saturation = QCheckBox("Wysycenie (0-255)")
         self.saturation.setChecked(True)
-        self.saturation.setToolTip(
-            "Bez wysycenia: wartości wejściowe zostają zawężone przed wykonaniem działania, "
-            "zgodnie z LAB 2, zadanie 1."
-        )
         layout.addWidget(self.saturation)
 
         self.kernel_box = QWidget()
@@ -143,9 +138,9 @@ class Lab2Window(QDialog):
         border_layout = QFormLayout(self.border_box)
         border_layout.setContentsMargins(0, 0, 0, 0)
         self.border = QComboBox()
-        self.border.addItem("Ramka WEJŚCIA: stała n (BORDER_CONSTANT)", "constant_input")
-        self.border.addItem("Brzeg WYNIKU: stała n", "constant_output")
-        self.border.addItem("Odbicie ramki (BORDER_REFLECT)", "reflect")
+        self.border.addItem("Stała wartość na brzegu wejścia", "constant_input")
+        self.border.addItem("Stała wartość na brzegu wyniku", "constant_output")
+        self.border.addItem("Odbicie lustrzane", "reflect")
         self.border.setCurrentIndex(2)
         self.border_value = QSpinBox()
         self.border_value.setRange(0, 255)
@@ -175,9 +170,6 @@ class Lab2Window(QDialog):
         canny_layout.addRow("Próg wysoki:", self.canny_high)
         layout.addWidget(self.canny_box)
 
-        self.help = QLabel()
-        self.help.setWordWrap(True)
-        layout.addWidget(self.help)
         actions = QHBoxLayout()
         self.apply = QPushButton("Wykonaj → nowy obraz")
         self.apply.clicked.connect(self._emit)
@@ -202,7 +194,7 @@ class Lab2Window(QDialog):
         for doc in documents:
             if doc.document_id == self.document_id:
                 continue
-            caption = f"{doc.name} — {doc.width} × {doc.height}"
+            caption = f"{doc.name} - {doc.width} × {doc.height}"
             if doc.pixels.ndim != 2:
                 caption += " (RGB/RGBA: niezgodny)"
             item = QListWidgetItem(caption)
@@ -224,7 +216,7 @@ class Lab2Window(QDialog):
         rendered = []
         for row in matrix:
             rendered.append("  ".join(f"{v:6.3g}" for v in row))
-        self.kernel_preview.setText("Maska / kernel 3×3:\n" + "\n".join(rendered))
+        self.kernel_preview.setText("Maska 3×3:\n" + "\n".join(rendered))
 
     def _refresh(self, *args: object) -> None:
         del args
@@ -238,21 +230,6 @@ class Lab2Window(QDialog):
         self.median_box.setVisible(key == "median")
         self.canny_box.setVisible(key == "canny")
         self._refresh_border_value()
-        if key in ("add_images", "add_const", "mul_const"):
-            self.help.setText(
-                "LAB 2 z1: działania liczone własnym algorytmem, bez OpenCV. "
-                "Tryb bez wysycenia uprzednio zawęża wartości operandów."
-            )
-        elif key in ("diff", "abs_diff"):
-            self.help.setText("LAB 2 z1: ujemna różnica A−B jest obcinana do zera; |A−B| bierze moduł.")
-        elif key in ("filter", "sobel_gradient", "median"):
-            self.help.setText("LAB 2 z3/z4: OpenCV dozwolone przez PDF. Zawsze wybierz strategię brzegową.")
-        elif key == "canny":
-            self.help.setText("LAB 2 z5: Canny z parametrami progów; procedura cv2.Canny dopuszczona.")
-        elif key.startswith("mask_"):
-            self.help.setText("Konwersja maski: wyłącznie 0/1 ↔ 0/255. Wartości spoza domeny są błędem.")
-        else:
-            self.help.setText("LAB 2 z2: operacje na odpowiadających sobie bitach pikseli.")
 
     def _emit(self) -> None:
         key = str(self.operation.currentData())
@@ -269,7 +246,7 @@ class Lab2Window(QDialog):
         if key == "add_images":
             identifiers = [item.data(Qt.ItemDataRole.UserRole) for item in self.others.selectedItems()]
             if not 1 <= len(identifiers) <= 4:
-                QMessageBox.warning(self, "Wybór operandów", "Wybierz 1–4 dodatkowe obrazy (łącznie 2–5).")
+                QMessageBox.warning(self, "Wybór operandów", "Wybierz 1-4 dodatkowe obrazy (łącznie 2-5).")
                 return
             params["others"] = identifiers
         if key in ("diff", "abs_diff", "and", "or", "xor"):

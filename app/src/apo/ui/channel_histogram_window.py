@@ -39,11 +39,11 @@ class ChannelHistogramWindow(QDialog):
         self.channel_index = channel_index
         self.channel_name, long_name, color = CHANNELS[channel_index]
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
-        self.setWindowTitle(f"Histogram {self.channel_name} ({long_name}) — {document.name}")
+        self.setWindowTitle(f"Histogram {self.channel_name} ({long_name}) - {document.name}")
         self.resize(465, 355)
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel(f"{document.name}  |  {document.width} × {document.height} px"))
-        layout.addWidget(QLabel(f"Kanał: {self.channel_name} — {long_name}"))
+        layout.addWidget(QLabel(f"Kanał: {self.channel_name} - {long_name}"))
         self.plot = HistogramPlot(self)
         self.plot.setMinimumHeight(210)
         self.plot.set_counts(counts, color)

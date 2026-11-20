@@ -11,6 +11,15 @@
 5. Wykonaj **pełny test GUI na Windows 11 x64**, w tym 2–5 operandów, filtracje z maskami, medianę, Canny, regresję LAB 1, `ruff`, `pyright`.
 6. Dopiero po braku blockerów, zatwierdzonym smoke i decyzji użytkownika rozważ tag `v0.2.0`.
 
+## Korekta UI LAB 2 (2026-11-20)
+
+- **Zatwierdzona zmiana interfejsu, bez zmian algorytmów:** samodzielne menu `Progowanie` usunięto z okien obrazów; narzędzie pozostaje dostępne przez `Analiza / Histogram i progowanie`.
+- Dialog LAB 2 nie wyświetla już informacyjnego panelu `help` z uwagami o CV2, zadaniach i implementacji. Zachowano wyłącznie pola potrzebne do uruchomienia operacji oraz macierz maski.
+- Checkbox nazwano `Wysycenie (0-255)`, a trzy polityki brzegowe opisano krótkimi nazwami użytkowymi.
+- Tekst interfejsu w plikach Python używa zwykłego łącznika `-` zamiast znaków długiej pauzy; treść i tytuł `O programie` pozostają niezmienione.
+- **Instrukcja funkcji i parametrów:** `docs/LAB2_JAK_KORZYSTAC.md`.
+- Wymagany nadal test GUI na Windows 11; zmiana UI nie stanowi akceptacji releasu.
+
 ## Obowiązkowe reguły
 
 - **„O programie” — NIE ZMIENIAĆ ani jednego znaku tytułu/tekstu.** Wzorzec: `docs/engineering/about-dialog-immutable.md`, test: `app/tests/test_about_contract.py`.

@@ -19,7 +19,7 @@ class OperationsWindow(QDialog):
         self.document_id: UUID = document.document_id
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
         self.resize(440, 330)
-        self.setWindowTitle(f"Przekształcenia obrazu — {document.name}")
+        self.setWindowTitle(f"Przekształcenia obrazu - {document.name}")
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel(f"Obraz źródłowy: {document.name} ({document.width} × {document.height})"))
         self.operation = QComboBox()
