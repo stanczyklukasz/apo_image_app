@@ -60,3 +60,21 @@
 - `docs/engineering/codex-handoff.md` — prompt dla Codex.
 - `docs/engineering/lab2-gui-smoke.md` — checklista Windows.
 - `docs/requirements/lab-02.md` — kanoniczna matryca zadań i gate.
+
+## Układ okna LAB 2 - poprawka UX (2026-11-20)
+
+- `ui/lab2_window.py`: stała kolejność **Operacja -> Obraz A -> Dodatkowe obrazy (jeśli potrzebne) -> Parametry -> Stopka**.
+- Pole z nazwą obrazu źródłowego jest jednowierszowe, ma stałą wysokość i skraca długą nazwę wizualnie. Pełna nazwa jest dostępna jako podpowiedź po najechaniu.
+- Odświeżanie listy pojawia się tylko dla operacji, które wymagają kolejnego obrazu: `add_images`, `diff`, `abs_diff`, `and`, `or`, `xor`.
+- Przycisk `Wykonaj - nowy obraz` i przycisk `Zamknij` są zawsze w nieruchomej stopce. Parametry mieszczą się w przewijanym środku, a sekcje mają stabilne minimalne wysokości.
+- Interfejs zachowuje wszystkie 15 operacji, maski, pola parametrów, zasady walidacji oraz tworzenie nowego wyniku. W algorytmach i oknie `O programie` nie ma zmian.
+- Testy bez GUI: 57 PASS. Testy GUI sprawdzające położenie sekcji i widoczność odświeżania dopisano w `app/tests/test_lab2_ui.py`, ale wymagają PySide6 i kontroli na Windows 11.
+
+
+## Checkpoint UI: ukrywanie pustych parametrów
+
+- `app/src/apo/ui/lab2_window.py` ukrywa całą sekcję `Parametry`, jeśli wybrana operacja nie ma ustawień, zamiast pokazywać `Brak dodatkowych parametrów`.
+- Wybór innych obrazów pozostaje widoczny dla operacji wymagających operandów, niezależnie od parametrów.
+- Testy algorytmiczne i kontrolne bez PySide6: **66 PASS**. Kompilacja źródeł: PASS. Testy GUI Windows pozostają do wykonania.
+- Główna lista warunków odbioru obu laboratoriów: `docs/engineering/LAB1_LAB2_RELEASE_GATE.md`. LAB1 funkcjonalnie ukończony, LAB2 w fazie końcowej weryfikacji, brak formalnego tagu.
+- Nie zmieniono algorytmów ani tekstu/tytułu `O programie`.

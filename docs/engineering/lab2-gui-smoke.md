@@ -41,3 +41,21 @@ uv run pyright
 ## Raport
 
 Do protokołu odbioru dopisz: data, Windows 11 build, Python/uv, testy PASS/FAIL, lista usterek i ewentualny tag Git. Zrzuty ekranu dla każdego zadania LAB2 i przykłady wejście/wynik powinny znaleźć się w dokumentacji oddawanej prowadzącej.
+
+## Odbiór nowego układu dialogu LAB 2
+
+- [ ] Uruchom `Arytmetyka - dodaj 2-5 obrazów`. Na górze widać wybór operacji, niżej jednowierszowy `Obraz A`, potem listę dodatkowych obrazów, na końcu parametry.
+- [ ] Wybierz `NOT`, `Dodaj liczbę całkowitą`, `Konwolucja`, `Mediana` i `Canny`. Rozmiar okna dialogu nie zmienia się samoczynnie, `Obraz A` pozostaje w tym samym miejscu i nie zmienia wysokości.
+- [ ] Przycisk `Odśwież listę obrazów` jest widoczny tylko dla `Dodaj 2-5 obrazów`, `Różnica`, `Różnica bezwzględna`, `AND`, `OR`, `XOR`.
+- [ ] `Wykonaj - nowy obraz` i `Zamknij` pozostają w dolnej stopce niezależnie od operacji. Po zmniejszeniu wysokości okna można przewijać środkową zawartość, ale nie stopkę.
+- [ ] Przy długiej nazwie obrazu A pasek nagłówka nie rośnie. Pełną nazwę można odczytać w podpowiedzi.
+- [ ] Parametry filtra i podgląd macierzy 3×3 są nadal widoczne. Wykonanie operacji tworzy nowy obraz, a ustawienia pozostają poprawne.
+- [ ] Zastosuj `Odśwież listę obrazów` po otwarciu kolejnego pliku; odświeżanie nie usuwa wybranych wcześniej dokumentów, jeśli nadal są otwarte.
+- [ ] `O programie` jest identyczne z oryginałem. Progowanie i LUT działają jak w LAB 1.
+
+## Weryfikacja pustej sekcji parametrów (poprawka UX)
+
+- [ ] Dla `NOT`, `Różnica A-B`, `Różnica bezwzględna`, `AND`, `OR`, `XOR` oraz dwóch konwersji masek **nie jest widoczna ramka `Parametry` ani napis `Brak dodatkowych parametrów`**.
+- [ ] Dla `Różnica`, `AND`, `OR`, `XOR` widać sekcję `Dodatkowe obrazy`, ale nie sekcję `Parametry`.
+- [ ] Dla `Dodaj 2-5 obrazów`, `Dodaj liczbę`, `Pomnóż przez liczbę`, `Konwolucja`, `Sobel - moduł gradientu`, `Mediana`, `Canny` pojawia się sekcja `Parametry` z właściwymi polami.
+- [ ] Przełączenie pomiędzy operacjami z parametrami i bez nich nie zmienia samoczynnie rozmiaru okna, położenia nazwy obrazu A ani stałej stopki z przyciskami.

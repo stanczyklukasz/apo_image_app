@@ -45,3 +45,18 @@
 ## UI - uproszczenie z 2026-11-20
 
 Usunięto samodzielne menu `Progowanie` (pozostaje przy histogramie) i opisowy panel z dialogu LAB 2. Maski, parametry, listy operandów oraz zewnętrzne okna wyników są nadal dostępne. Wyczytanie zasad działania przeniesiono do `docs/LAB2_JAK_KORZYSTAC.md`. Zmiana nie dotyka matematyki algorytmów, LUT, ani treści dialogu `O programie`. Odbiór GUI nadal wymaga testu na Windows.
+
+## Poprawka UX formularza LAB 2
+
+W `app/src/apo/ui/lab2_window.py` przygotowano stały nagłówek (operacja i obraz A), przewijaną część środkową (dodatkowe obrazy i parametry) oraz stałą stopkę (wykonanie i zamknięcie). Elementy dodatkowych operandów, wraz z odświeżaniem, pojawiają się tylko dla wymagających ich działań. Stałe minimalne wysokości sekcji oraz elidowanie nazwy obrazu zapobiegają gwałtownym zmianom układu. Nie zmieniano silnika algorytmów ani interfejsów `WindowManager`.
+
+Nowe testy GUI znajdują się w `app/tests/test_lab2_ui.py` i muszą przejść na Windows 11. Status LAB 2 nadal: implementacja, do odbioru, nie finalny release.
+
+
+## Poprawka UX: brak pustych parametrów (najnowsza)
+
+- `ui/lab2_window.py`: gdy operacja nie wymaga dodatkowych ustawień, cała grupa `Parametry` jest ukrywana; usunięto tekst `Brak dodatkowych parametrów`.
+- Dotyczy `diff`, `abs_diff`, `not`, `and`, `or`, `xor`, `mask_8`, `mask_bin`.
+- Dla działań potrzebujących ustawień grupa pozostaje widoczna. Lista dodatkowych obrazów pozostaje niezależna od widoczności parametrów.
+- Nowy test GUI w `app/tests/test_lab2_ui.py` czeka na wykonanie na Windows 11 (PySide6).
+- Algorytmy, histogramy, LUT, progowanie i `O programie` nie zostały zmodyfikowane.

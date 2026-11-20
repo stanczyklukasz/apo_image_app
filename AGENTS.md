@@ -190,3 +190,7 @@ A task is done when:
 - Dla RGB są 3 osobne okna histogramów; dla RGBA są 4 (R/G/B/A). Każde okno rysuje ręcznie przez HistogramPlot/QPainter.
 - `HistogramWindow` dla szarości z progowaniem, `LutDialog` i dokładna treść `O programie` mają pozostać niezmienione.
 - Przed wydaniem LAB1 uruchomić pełny smoke i pytest na Windows 11.
+
+## LAB 2 - stały układ okna (UX)
+
+Dialog LAB 2 (`ui/lab2_window.py`) jest podzielony na nieruchomy nagłówek, przewijany środek oraz nieruchomą stopkę. Kolejność: operacja, obraz A, wymagane dodatkowe obrazy, parametry, przyciski `Wykonaj - nowy obraz` i `Zamknij`. Nie umieszczaj przycisku odświeżania listy obrazów przy operacjach jednoargumentowych. Długie nazwy źródła nie mogą zwiększać wysokości nagłówka. Zachowuj ten układ przy dalszych zmianach LAB 2.

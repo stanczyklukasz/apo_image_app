@@ -1,3 +1,10 @@
+## [Unreleased] - LAB2: ukrycie pustej sekcji parametrów
+
+- Ukryto całą ramkę `Parametry` dla operacji bez dodatkowych ustawień, usunięto informację `Brak dodatkowych parametrów`.
+- Zachowano stały nagłówek, część przewijaną i stopkę narzędzia oraz wybór dodatkowych obrazów.
+- Uzupełniono testy GUI (do uruchomienia z PySide6 na Windows) i checklistę formalnego odbioru LAB 1-2.
+- Testy bez GUI: 66 PASS; algorytmy i `O programie` bez zmian; `v0.2.0` nadal bez formalnego zatwierdzenia.
+
 # Changelog — APO Studio
 
 ## [Unreleased] — LAB1_NATIVE / UX-03 (niezatwierdzone GUI Windows)

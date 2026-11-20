@@ -80,3 +80,12 @@ LauncherWindow / ImageWindow / ToolWindows
 ```
 
 **„O programie” — oryginalny tytuł i tekst zachowane znak w znak. Nie zmieniać ich.**
+
+### Układ narzędzia LAB 2
+
+Okno LAB 2 ma stały nagłówek (wybór operacji i obraz A), przewijaną część środkową (operandy i parametry) oraz stałą stopkę z przyciskami wykonania i zamknięcia. Lista dodatkowych obrazów i jej odświeżanie są widoczne tylko przy operacjach wieloobrazowych.
+
+
+### Odbiór LAB 1-2 i widoczność parametrów
+
+Jeśli operacja LAB 2 nie wymaga ustawień, okno ukrywa całą sekcję `Parametry` (bez pustej ramki i tekstu). Warunki formalnego zamknięcia obu laboratoriów: [`docs/engineering/LAB1_LAB2_RELEASE_GATE.md`](docs/engineering/LAB1_LAB2_RELEASE_GATE.md).
