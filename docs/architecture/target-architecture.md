@@ -1,6 +1,6 @@
 # Docelowa architektura APO Studio — top-level windows
 
-Status: **ACCEPTED design, NOT IMPLEMENTED**. Kontynuujemy `feat_apo1`; projekt nie jest budowany od zera. Decyzja techniczna `docs/architecture/adr/0005-launcher-native-windows.md` zastępuje wcześniejszy plan wspólnego workspace `single/compare/grid` na `QSplitter`/dockach.
+Status: **ACCEPTED design, część LAB1_NATIVE zaimplementowana; GUI Windows nadal wymaga testów**. Kontynuujemy `feat_apo1`; projekt nie jest budowany od zera. Decyzja techniczna `docs/architecture/adr/0005-launcher-native-windows.md` zastępuje wcześniejszy plan wspólnego workspace `single/compare/grid` na `QSplitter`/dockach.
 
 ```text
 apo.ui

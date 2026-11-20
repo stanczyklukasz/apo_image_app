@@ -85,3 +85,28 @@ def test_empty_image_is_rejected(shape: tuple[int, ...]) -> None:
 def test_invalid_dtype_is_rejected(dtype: type[np.generic]) -> None:
     with pytest.raises(ValueError, match="uint8"):
         count_histogram(np.zeros((2, 2), dtype=dtype))  # type: ignore[arg-type]
+
+
+def test_rgba_histogram_option_counts_alpha_separately_without_mutating_lut_contract() -> None:
+    """Tryb RGBA histogramów nie zmienia liczby kolumn w istniejącym LUT."""
+    pixels = np.array(
+        [[[10, 20, 30, 0], [10, 20, 100, 127], [255, 200, 30, 255]]],
+        dtype=np.uint8,
+    )
+    original = pixels.copy()
+    rgba = count_histogram(pixels, include_alpha=True)
+    assert rgba.shape == (256, 4)
+    np.testing.assert_array_equal(rgba.sum(axis=0), [3, 3, 3, 3])
+    assert rgba[0, 3] == 1
+    assert rgba[127, 3] == 1
+    assert rgba[255, 3] == 1
+    assert rgba[10, 0] == 2
+    np.testing.assert_array_equal(count_histogram(pixels), rgba[:, :3])
+    np.testing.assert_array_equal(pixels, original)
+
+
+def test_alpha_option_does_not_create_alpha_on_rgb_or_grayscale() -> None:
+    rgb = np.array([[[10, 20, 30]]], dtype=np.uint8)
+    gray = np.array([[10]], dtype=np.uint8)
+    assert count_histogram(rgb, include_alpha=True).shape == (256, 3)
+    assert count_histogram(gray, include_alpha=True).shape == (256, 1)

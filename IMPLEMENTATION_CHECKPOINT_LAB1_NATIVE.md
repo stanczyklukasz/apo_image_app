@@ -2,12 +2,20 @@
 
 **Status: implementacja w kodzie; WYMAGANA WERYFIKACJA GUI NA WINDOWS 11 x64. `v0.1.0` NIEZATWIERDZONE.** Oryginalny `docs/LAB1_APOZ2026_2027.pdf` jest nadrzędny wobec dokumentacji.
 
+## Aktualizacja UX: osobne histogramy kanałów i uproszczony launcher
+
+- Launcher: przycisk otwierania, lista obrazów, menu Plik/Okna/O programie; usunięto duplikaty funkcji dostępnych w ImageWindow.
+- Menu ImageWindow: `Analiza` i `Przekształcenia` z nazwami użytkowymi; bez zmiany semantyki operacji.
+- Histogram dla szarości **nadal ten sam z progowaniem** (`HistogramWindow` bez modyfikacji); RGB = 3, RGBA = 4 niezależne `ChannelHistogramWindow` z własnym `HistogramPlot`/statystykami, bez generatorów wykresów.
+- `LutDialog` pozostaje **bez modyfikacji**. Przy czytaniu RGBA nie gubimy już kanału A przy równych R/G/B.
+- W tym checkpointcie **47 testów nie-GUI PASS**, kompilacja PASS; pełne GUI Windows NOT_RUN. Historyczne `44 PASS` poniżej odnosi się do wcześniejszej wersji.
+
 ## Wykonane w źródłach
 
-- GUI: niewielki `MainWindow` (launcher), centralny `WindowManager`, samodzielne systemowe `ImageWindow` (top-level `QMainWindow`), niemodalne okna histogramu, LUT i operacji. Bootstrap nie używa `QMdiArea`.
+- GUI: minimalistyczny `MainWindow` (launcher: otwieranie/lista/menu Okna), centralny `WindowManager`, systemowe `ImageWindow` (top-level `QMainWindow`), niemodalne okna histogramu, LUT i operacji; nazwy operacji w menu użytkowe. Bootstrap nie używa `QMdiArea`.
 - I/O: otwieranie BMP/TIF/PNG/JPG przez OpenCV tylko w adapterze odczytu, zapis przez Qt, duplikacja, kilka obrazów i wyników jednocześnie. Porównanie: układanie siatka/obok siebie/kaskadowo.
 - Obraz: `QGraphicsView`, dopasuj (domyślnie), 100%, fullscreen/Esc, zoom procentowy (1–1600%, np. 73%), przyciski i skróty, Ctrl+kółko do powiększania; samo kółko do przewijania; opcjonalny link zoom/pan.
-- LAB1 Z2/Z3: ręczne zliczanie 256 poziomów dla kanałów szarości/RGB, 256 słupków `QPainter` z własną normalizacją, liczba pikseli/średnia/mediana/odch. std./min/max. Edytowalna kopia LUT (`QAbstractTableModel`), reset, kroki nawigacji ±1/±10/±50. Osobna mapa przekodowań `p→q` (EXTRA). Edycja liczników nie zmienia obrazu.
+- LAB1 Z2/Z3: ręczne zliczanie 256 poziomów dla szarości/RGB/RGBA, 256 słupków `QPainter` z własną normalizacją, liczba pikseli/średnia/mediana/odch. std./min/max. RGB: trzy niezależne okna R/G/B, RGBA: cztery R/G/B/A; oryginalna tabela LUT bez zmian (RGBA: RGB). Edytowalna kopia LUT (`QAbstractTableModel`), reset, kroki nawigacji ±1/±10/±50. Osobna mapa przekodowań `p→q` (EXTRA). Edycja liczników nie zmienia obrazu.
 - LAB1 Z4/Z5: rozciąganie liniowe, selektywna equalizacja wg CDF z wykładu W1, negacja, kwantyzacja 2–256 poziomów, progowanie binarne i odwrotne zachowujące szarości (`p<=t→p, p>t→0`), ręcznie w kodzie bez OpenCV. Próg ustawiany w oknie z widocznym histogramem. Wynik jako nowy dokument, źródło pozostaje bez zmian.
 - Długie operacje uruchamiane przez `QThreadPool` / `QRunnable`; GUI nie czeka synchronicznie na wynik. Zamknięcie launchera podczas pracy jest blokowane, zamknięty obraz źródłowy nie otrzyma osieroconego wyniku.
 - `O programie`: tytuł i tekst bez zmian; dokładny SHA-256 UTF-8: `ad9a82b46430cc762761ae6f2f48929494879ce71e7e5e227fbd718d330acb0a`.

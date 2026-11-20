@@ -171,3 +171,10 @@ A task is done when:
 ## Mandatory handoff checkpoint
 
 **Before working on any ticket, read `CHECKPOINT.md`, `docs/decisions/decision-log.md`, and `docs/engineering/codex-handoff.md`.** The original lab PDFs are present in `docs/` and outrank planning prose. Current active lab is LAB1; do not begin LAB2 work until LAB1 v0.1.0 is accepted.
+
+## Aktualny UX-03 (obowiązuje od bieżącego checkpointu)
+
+- Launcher tylko otwiera obrazy, pokazuje listę i podstawowe menu Okna; narzędzia w menu ImageWindow. Nie przywracać zbędnych przycisków i napisów w launcherze.
+- Dla RGB są 3 osobne okna histogramów; dla RGBA są 4 (R/G/B/A). Każde okno rysuje ręcznie przez HistogramPlot/QPainter.
+- `HistogramWindow` dla szarości z progowaniem, `LutDialog` i dokładna treść `O programie` mają pozostać niezmienione.
+- Przed wydaniem LAB1 uruchomić pełny smoke i pytest na Windows 11.

@@ -1,5 +1,13 @@
 # Changelog — APO Studio
 
+## [Unreleased] — LAB1_NATIVE / UX-03 (niezatwierdzone GUI Windows)
+
+- Uproszczono launcher do otwierania, listy dokumentów i menu `Plik/Okna/O programie`; zduplikowane przyciski narzędzi usunięto.
+- Przekształcenia obrazu mają funkcjonalne nazwy w menu ImageWindow; skrót wybiera odpowiednią operację w istniejącym oknie.
+- RGB: po jednym natywnym oknie histogramu na R, G, B; RGBA: dodatkowe okno A, ręczne zliczanie/statystyki/rysowanie `QPainter`.
+- **Bez zmian**: `HistogramWindow` (próg dla szarości), `LutDialog`, tekst/tytuł „O programie”.
+- Własne testy bez Qt: 47 PASS; kompilacja PASS. Testy GUI Windows nadal NOT_RUN; v0.1.0 niezatwierdzone.
+
 ## [Unreleased] — LAB1_NATIVE (implementacja bez QA Windows)
 
 - Zmieniono bootstrap MDI na launcher i systemowe okna obrazów, WindowManager, niemodalne narzędzia.

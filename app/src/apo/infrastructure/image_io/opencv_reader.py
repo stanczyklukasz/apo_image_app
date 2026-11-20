@@ -67,7 +67,8 @@ class OpenCvImageReader:
                 if channels == 4:
                     pixels[row, column, 3] = decoded[row, column, 3]
 
-        if is_grayscale:
+        # Dla RGBA zachowaj kanał alfa nawet wtedy, gdy R=G=B.
+        if is_grayscale and channels == 3:
             grayscale = np.empty((height, width), dtype=np.uint8)
             for row in range(height):
                 for column in range(width):

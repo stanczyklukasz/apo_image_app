@@ -1,4 +1,4 @@
-"""Niewielki launcher APO. Dokumenty otwierają się w osobnych oknach systemowych."""
+"""Minimalny launcher APO: otwieranie i aktywacja obrazów oraz układanie okien."""
 
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ from uuid import UUID
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QHBoxLayout, QLabel, QListWidget, QListWidgetItem,
-    QMainWindow, QMessageBox, QPushButton, QVBoxLayout, QWidget,
+    QApplication, QLabel, QListWidget, QListWidgetItem, QMainWindow, QMessageBox,
+    QPushButton, QVBoxLayout, QWidget,
 )
 
 from apo.application.workspace_service import WorkspaceService
@@ -16,15 +16,15 @@ from apo.ui.window_manager import WindowManager
 
 
 class MainWindow(QMainWindow):
-    """Launcher zarządzający WindowManager bez osadzania QMdiArea."""
+    """Niewielkie centrum sterowania, bez powielania funkcji okna obrazu."""
 
     def __init__(self, service: WorkspaceService) -> None:
         super().__init__()
         self._service = service
         self.manager = WindowManager(service, self)
         self.setWindowTitle("APO — centrum sterowania")
-        self.resize(485, 510)
-        self.setMinimumSize(390, 370)
+        self.resize(410, 330)
+        self.setMinimumSize(350, 260)
         self._build_ui()
         self._build_menus()
         self.manager.changed.connect(self._refresh)
@@ -33,53 +33,16 @@ class MainWindow(QMainWindow):
     def _build_ui(self) -> None:
         center = QWidget(self)
         layout = QVBoxLayout(center)
-        layout.addWidget(QLabel("APO  •  Algorytmy Przetwarzania Obrazów"))
-        hint = QLabel("Każdy obraz ma własne okno. Wybierz dokument, a następnie narzędzie.")
-        hint.setWordWrap(True)
-        layout.addWidget(hint)
-        row = QHBoxLayout()
         self.open_button = QPushButton("Otwórz obrazy…")
         self.open_button.clicked.connect(self.manager.open_dialog)
-        row.addWidget(self.open_button)
-        self.activate_button = QPushButton("Aktywuj okno")
-        self.activate_button.clicked.connect(self._activate_selected)
-        row.addWidget(self.activate_button)
-        layout.addLayout(row)
-        layout.addWidget(QLabel("Otwarte dokumenty:"))
+        layout.addWidget(self.open_button)
+        layout.addWidget(QLabel("Otwarte obrazy:"))
         self.documents = QListWidget(self)
         self.documents.setAlternatingRowColors(True)
+        self.documents.setToolTip("Kliknij dwukrotnie, aby aktywować okno obrazu")
         self.documents.currentItemChanged.connect(self._selection_changed)
         self.documents.itemDoubleClicked.connect(lambda _item: self._activate_selected())
         layout.addWidget(self.documents)
-        row = QHBoxLayout()
-        self.duplicate_button = QPushButton("Duplikuj")
-        self.duplicate_button.clicked.connect(self._duplicate_selected)
-        row.addWidget(self.duplicate_button)
-        self.save_button = QPushButton("Zapisz")
-        self.save_button.clicked.connect(self._save_selected)
-        row.addWidget(self.save_button)
-        self.close_button = QPushButton("Zamknij obraz")
-        self.close_button.clicked.connect(self._close_selected)
-        row.addWidget(self.close_button)
-        layout.addLayout(row)
-        row = QHBoxLayout()
-        self.hist_button = QPushButton("Histogram i progowanie")
-        self.hist_button.clicked.connect(self._show_histogram)
-        row.addWidget(self.hist_button)
-        self.lut_button = QPushButton("Tablica LUT")
-        self.lut_button.clicked.connect(self._show_lut)
-        row.addWidget(self.lut_button)
-        layout.addLayout(row)
-        self.operations_button = QPushButton("Operacje punktowe LAB 1…")
-        self.operations_button.clicked.connect(self._show_operations)
-        layout.addWidget(self.operations_button)
-        self.link_zoom = QCheckBox("Synchronizuj powiększenie i przesuwanie otwartych obrazów")
-        self.link_zoom.setToolTip("Synchronizacja widoków; nie zmienia pikseli obrazów")
-        self.link_zoom.toggled.connect(self.manager.set_link_enabled)
-        layout.addWidget(self.link_zoom)
-        self.help_label = QLabel("Zoom: Ctrl + kółko  •  Ctrl+0 dopasuj  •  Ctrl+1 100%  •  F11 pełny ekran")
-        self.help_label.setWordWrap(True)
-        layout.addWidget(self.help_label)
         self.setCentralWidget(center)
         self.statusBar().showMessage("Gotowy")
 
@@ -93,19 +56,24 @@ class MainWindow(QMainWindow):
 
     def _build_menus(self) -> None:
         file_menu = self.menuBar().addMenu("Plik")
-        self._action(file_menu, "Otwórz…", "Ctrl+O", self.manager.open_dialog)
-        self._action(file_menu, "Zapisz", "Ctrl+S", self._save_selected)
-        self._action(file_menu, "Zapisz jako…", "Ctrl+Shift+S", self._save_as_selected)
+        self._action(file_menu, "Otwórz obrazy…", "Ctrl+O", self.manager.open_dialog)
         self._action(file_menu, "Zakończ", None, self.close)
-        image_menu = self.menuBar().addMenu("Obraz")
-        self._action(image_menu, "Duplikuj", "Ctrl+D", self._duplicate_selected)
-        self._action(image_menu, "Histogram i progowanie…", "Ctrl+H", self._show_histogram)
-        self._action(image_menu, "Tablica LUT…", "Ctrl+L", self._show_lut)
-        self._action(image_menu, "Operacje punktowe…", None, self._show_operations)
         windows_menu = self.menuBar().addMenu("Okna")
-        self._action(windows_menu, "Aktywuj wybrany", None, self._activate_selected)
-        self._action(windows_menu, "Obok siebie / siatka", None, lambda: self.manager.arrange("tile"))
-        self._action(windows_menu, "Kaskadowo", None, lambda: self.manager.arrange("cascade"))
+        self.activate_action = self._action(
+            windows_menu, "Aktywuj wybrany obraz", None, self._activate_selected
+        )
+        self._action(
+            windows_menu, "Ułóż obok siebie / siatka", None,
+            lambda: self.manager.arrange("tile"),
+        )
+        self._action(windows_menu, "Ułóż kaskadowo", None, lambda: self.manager.arrange("cascade"))
+        windows_menu.addSeparator()
+        self.link_zoom_action = QAction("Synchronizuj powiększenie i przesuwanie", self)
+        self.link_zoom_action.setCheckable(True)
+        self.link_zoom_action.setChecked(False)
+        self.link_zoom_action.toggled.connect(self.manager.set_link_enabled)
+        windows_menu.addAction(self.link_zoom_action)
+        windows_menu.addSeparator()
         self._action(windows_menu, "Zamknij wszystkie obrazy", None, self.manager.close_all)
         about_action = QAction("O programie", self)
         about_action.triggered.connect(self._show_about)
@@ -127,12 +95,7 @@ class MainWindow(QMainWindow):
         self._set_enabled()
 
     def _set_enabled(self) -> None:
-        enabled = self.selected_id() is not None
-        for button in (
-            self.activate_button, self.duplicate_button, self.save_button, self.close_button,
-            self.hist_button, self.lut_button, self.operations_button,
-        ):
-            button.setEnabled(enabled)
+        self.activate_action.setEnabled(self.selected_id() is not None)
 
     def _refresh(self) -> None:
         active = self._service.workspace.active_document
@@ -141,7 +104,12 @@ class MainWindow(QMainWindow):
         try:
             self.documents.clear()
             for doc in self._service.workspace.documents:
-                channel = "Szarości" if doc.pixels.ndim == 2 else "RGB" if doc.pixels.shape[2] == 3 else "RGBA"
+                if doc.pixels.ndim == 2:
+                    channel = "Szarości"
+                elif doc.pixels.shape[2] == 3:
+                    channel = "RGB"
+                else:
+                    channel = "RGBA"
                 item = QListWidgetItem(f"{doc.name}  •  {doc.width}×{doc.height}  •  {channel}")
                 item.setData(Qt.ItemDataRole.UserRole, doc.document_id)
                 self.documents.addItem(item)
@@ -152,37 +120,14 @@ class MainWindow(QMainWindow):
         self._set_enabled()
         count = len(self.manager.images)
         self.statusBar().showMessage(
-            f"Otwarte obrazy: {count}  •  " + ("Trwa obliczanie…" if self.manager.busy else "Gotowy")
+            f"Otwarte obrazy: {count}  •  "
+            + ("Trwa obliczanie…" if self.manager.busy else "Gotowy")
         )
 
-    def _selected_call(self, function) -> None:
+    def _activate_selected(self) -> None:
         doc_id = self.selected_id()
         if doc_id is not None:
-            function(doc_id)
-
-    def _activate_selected(self) -> None:
-        self._selected_call(self.manager.activate)
-
-    def _duplicate_selected(self) -> None:
-        self._selected_call(self.manager.duplicate)
-
-    def _save_selected(self) -> None:
-        self._selected_call(self.manager.save)
-
-    def _save_as_selected(self) -> None:
-        self._selected_call(self.manager.save_as)
-
-    def _close_selected(self) -> None:
-        self._selected_call(self.manager.close_image)
-
-    def _show_histogram(self) -> None:
-        self._selected_call(self.manager.show_histogram)
-
-    def _show_lut(self) -> None:
-        self._selected_call(self.manager.show_lut)
-
-    def _show_operations(self) -> None:
-        self._selected_call(self.manager.show_operations)
+            self.manager.activate(doc_id)
 
     def _show_about(self) -> None:
         QMessageBox.about(
@@ -196,7 +141,10 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:
         if self.manager.busy:
-            QMessageBox.information(self, "Trwają obliczenia", "Zaczekaj na zakończenie operacji przed zamknięciem aplikacji.")
+            QMessageBox.information(
+                self, "Trwają obliczenia",
+                "Zaczekaj na zakończenie operacji przed zamknięciem aplikacji.",
+            )
             event.ignore()
             return
         if self.manager.images:
@@ -212,6 +160,9 @@ class MainWindow(QMainWindow):
         super().closeEvent(event)
         if event.isAccepted():
             QApplication.instance().quit()
+
+
+LauncherWindow = MainWindow
 
 
 LauncherWindow = MainWindow

@@ -20,6 +20,7 @@ class ImageWindow(QMainWindow):
     def __init__(self, document: ImageDocument, commands: dict[str, Callable[[], None]]) -> None:
         super().__init__(None)
         self.document_id: UUID = document.document_id
+        self._is_grayscale = document.pixels.ndim == 2
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
         self.setWindowTitle(document.name)
         self.resize(690, 530)
@@ -37,12 +38,25 @@ class ImageWindow(QMainWindow):
         self._action(file_menu, "Zapisz jako…", "Ctrl+Shift+S", commands["save_as"])
         self._action(file_menu, "Zamknij obraz", "Ctrl+W", self.close)
         image_menu = self.menuBar().addMenu("Obraz")
-        self._action(image_menu, "Duplikuj", "Ctrl+D", commands["duplicate"])
-        self._action(image_menu, "Tablica LUT…", "Ctrl+L", commands["lut"])
-        self._action(image_menu, "Histogram i progowanie…", "Ctrl+H", commands["histogram"])
-        operations = self.menuBar().addMenu("Operacje")
-        self._action(operations, "Operacje punktowe…", None, commands["operations"])
-        self._action(operations, "Progowanie (histogram)…", None, commands["histogram"])
+        self._action(image_menu, "Duplikuj obraz", "Ctrl+D", commands["duplicate"])
+        analysis = self.menuBar().addMenu("Analiza")
+        histogram_title = (
+            "Histogram i progowanie…" if self._is_grayscale else "Histogramy kanałów…"
+        )
+        self._action(analysis, histogram_title, "Ctrl+H", commands["histogram"])
+        self._action(analysis, "Tablica LUT…", "Ctrl+L", commands["lut"])
+        transformations = self.menuBar().addMenu("Przekształcenia")
+        transformations.setEnabled(self._is_grayscale)
+        transformations.setToolTip("Operacje LAB 1 dostępne dla obrazów w skali szarości")
+        self._action(transformations, "Negacja…", None, commands["negate"])
+        self._action(transformations, "Redukcja poziomów szarości…", None, commands["requantize"])
+        self._action(transformations, "Rozciąganie histogramu…", None, commands["stretch"])
+        self._action(transformations, "Wyrównywanie histogramu…", None, commands["equalize"])
+        transformations.addSeparator()
+        self._action(transformations, "Wszystkie przekształcenia…", None, commands["operations"])
+        if self._is_grayscale:
+            threshold = self.menuBar().addMenu("Progowanie")
+            self._action(threshold, "Progowanie na histogramie…", None, commands["histogram"])
         view = self.menuBar().addMenu("Widok")
         self._action(view, "Dopasuj do okna", "Ctrl+0", self.view.fit)
         self._action(view, "Oryginalny rozmiar 100%", "Ctrl+1", self.view.original)

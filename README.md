@@ -24,11 +24,11 @@ uv run pyright
 
 ## Interfejs (nowa implementacja UX-02)
 
-- **Launcher:** małe okno sterowania z listą dokumentów i przyciskami Otwórz, Aktywuj, Zapisz, Duplikuj, LUT, Histogram, Operacje. Po dwukliku na dokument przechodzisz do jego okna.
-- **Każdy obraz:** niezależne systemowe okno Windows, które można przenieść, zminimalizować i położyć obok innych. Własne menu Plik/Obraz/Operacje/Widok oraz pasek zoom.
+- **Launcher:** wyłącznie przycisk **Otwórz obrazy**, lista obrazów i podstawowe menu `Plik / Okna / O programie`. Dwuklik na liście aktywuje okno obrazu. Operacje i zapis są dostępne bezpośrednio w oknach obrazów; synchronizacja zoom/pan jest w `Okna`. Brak opisów instruktażowych w launcherze.
+- **Każdy obraz:** niezależne systemowe okno Windows, które można przenieść, zminimalizować i położyć obok innych. Menu `Plik / Obraz / Analiza / Przekształcenia / [Progowanie dla szarości] / Widok`; nazwy operacji są użytkowe, np. `Negacja`, `Redukcja poziomów szarości`, `Rozciąganie histogramu`, `Wyrównywanie histogramu`.
 - **Widok:** domyślnie Dopasuj do okna, oryginalny rozmiar 100%, dowolny zoom np. 73%, +/−, Ctrl+0 (Fit), Ctrl+1 (100%), Ctrl++/Ctrl+−, Ctrl+kółko (zoom), samo kółko (przewijanie), F11 (pełny ekran), Esc (powrót).
-- **Okna → Obok siebie / siatka / Kaskadowo:** rozmieszcza niezależne okna; checkbox w launcherze umożliwia synchronizację zoom/pan.
-- **Histogram / LUT / Operacje:** osobne niemodalne okna związane z ID wybranego obrazu, mogą pozostać widoczne podczas pracy z obrazami. Zamknięcie narzędzia nie zamyka obrazu.
+- **Okna → Obok siebie / siatka / Kaskadowo:** rozmieszcza niezależne okna; **Okna → Synchronizuj powiększenie i przesuwanie** przełącza link zoom/pan.
+- **Histogram:** obrazy szare zachowują istniejący histogram **z progowaniem**. Dla RGB otwierają się 3 osobne okna histogramów (R/G/B); dla RGBA **4** (R/G/B/A), z osobnymi statystykami i ręcznymi słupkami `QPainter`. Ponowne uruchomienie aktywuje okna już otwarte. **LUT** i progowanie pozostają bez zmian. Narzędzia nie zamykają obrazu.
 - **Rezultat operacji:** zawsze nowe okno obrazu, a źródło pozostaje niezmienione.
 
 ## Zakres LAB 1
@@ -51,12 +51,13 @@ Dodatkowo: tablica mapowania jasności `p→q`, link zoom/pan, praca algorytmów
 - [`IMPLEMENTATION_CHECKPOINT_LAB1_NATIVE.md`](IMPLEMENTATION_CHECKPOINT_LAB1_NATIVE.md) — wykonane funkcje, dowody testowe i niezamknięty Windows QA.
 - [`AGENTS.md`](AGENTS.md) — zasady działania agentów i ochrona materiałów kursu.
 - [`docs/engineering/codex-handoff.md`](docs/engineering/codex-handoff.md) — prompt do kolejnych zadań Codex.
+- [`docs/engineering/gui-smoke-ux03.md`](docs/engineering/gui-smoke-ux03.md) — test ręczny osobnych histogramów RGB/RGBA, menu i launchera na Windows.
 - [`docs/LAB1_APOZ2026_2027.pdf`](docs/LAB1_APOZ2026_2027.pdf) — nadrzędna instrukcja prowadzącej.
 - [`docs/engineering/about-dialog-immutable.md`](docs/engineering/about-dialog-immutable.md) — dokładny, niezmienialny tekst „O programie”.
 - [`backlog/backlog.csv`](backlog/backlog.csv) — statusy ticketów LAB1 i kolejnych wydań.
 - [`app/tests/fixtures/images`](app/tests/fixtures/images) — własne obrazy testowe (bimodalny, zawężony zakres, pełen zakres, RGB).
 
-**Sprawdzone tutaj:** 44 czyste testy jednostkowe oraz kompilacja źródeł — PASS. **Nie sprawdzono:** uruchomienie PySide6 ani GUI Windows (brak PySide6 i dostępu do indeksu paczek w środowisku). Żaden release nie jest jeszcze zatwierdzony.
+**Sprawdzone w tej wersji:** 47 testów niezależnych od GUI oraz kompilacja źródeł — PASS. **Nie sprawdzono:** uruchomienie PySide6 ani GUI Windows (brak PySide6 i dostępu do indeksu paczek w środowisku). Żaden release nie jest jeszcze zatwierdzony.
 
 ## Technologia i architektura
 

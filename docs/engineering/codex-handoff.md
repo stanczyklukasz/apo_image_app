@@ -9,7 +9,8 @@ docs/LAB1_APOZ2026_2027.pdf, docs/engineering/gui-migration-checklist.md,
 docs/engineering/about-dialog-immutable.md.
 Uruchom uv sync --group dev, uv run pytest -ra, uv run ruff check .,
 uv run ruff format --check ., uv run pyright oraz uv run apo.
-Zrób smoke: launcher, osobne okna, zoom, LUT, ręczny histogram, operacje LAB1,
+Zrób smoke: minimalistyczny launcher, osobne okna, zoom, LUT, ręczne histogramy
+RGB w 3 i RGBA w 4 niezależnych oknach, niezmienione progowanie szarości, operacje LAB1,
 zapis/duplikację, worker i zamykanie. Napraw tylko wykryte błędy, dodaj testy.
 O programie — bez zmian nawet jednego znaku, sprawdzaj SHA256.
 Nie używaj OpenCV do algorytmów LAB1. Nie zaczynaj LAB2.

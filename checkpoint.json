@@ -1,6 +1,6 @@
 {
   "checkpoint_date": "2026-11-20",
-  "checkpoint_type": "lab1_native_gui_implemented_windows_qa_pending",
+  "checkpoint_type": "lab1_native_gui_ux03_separate_histograms_windows_qa_pending",
   "implementation_changed": true,
   "base": "feat_apo1 (existing checkpoint snapshot)",
   "target_os": "Windows 11 x64",
@@ -26,7 +26,10 @@
     "opencv_lab2_task1": "not allowed",
     "opencv_lab2_tasks2_to_5": "allowed when PDF instruction applies",
     "zoom": "fit,100%,fullscreen,+/- keys/buttons,arbitrary percent,Ctrl+wheel only,wheel scroll",
-    "theme": "dark default; light extra"
+    "theme": "dark default; light extra",
+    "ux03_launcher": "minimal opener + document list; tools only in ImageWindow menus; window sync in launcher Okna menu",
+    "ux03_histograms": "grayscale untouched threshold; RGB separate R/G/B windows; RGBA separate R/G/B/A windows; manual QPainter",
+    "ux03_untouched": "LutDialog and HistogramWindow unchanged, About exact hash unchanged"
   },
   "open_decisions": [
     "DEC-03",
@@ -37,10 +40,10 @@
     "DEC-08"
   ],
   "original_source_priority": "PDF lab > user decisions compatible with PDF > lecture > project docs > student references",
-  "backlog_ticket_count": 81,
+  "backlog_ticket_count": 83,
   "source_of_truth": "CHECKPOINT.md",
   "implementation_checkpoint": "IMPLEMENTATION_CHECKPOINT_LAB1_NATIVE.md",
-  "non_gui_tests_passed": 44,
+  "non_gui_tests_passed": 47,
   "gui_test_status": "NOT_RUN: PySide6 unavailable",
   "lab1_release_approved": false
 }

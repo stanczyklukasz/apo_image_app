@@ -2,6 +2,15 @@
 
 **Status: LAB1 I NATYWNE GUI ZAIMPLEMENTOWANE W KODZIE, ALE JESZCZE NIEZWERYFIKOWANE NA WINDOWS. LAB1 v0.1.0 NIEZATWIERDZONE.** Ten plik jest główną kartą przekazania pracy między ChatGPT, Codex CLI i kolejnymi sesjami.
 
+## Aktualizacja UX-03 — ostatnie uzgodnienia i stan kodu
+
+- **Launcher:** jedynie `Otwórz obrazy…`, lista z aktywacją dwuklikiem, menu `Plik/Okna/O programie`. Brak tekstu wprowadzającego oraz przycisków duplikowania, zapisu, zamykania, histogramu, LUT, przekształceń. Synchronizacja zoom/pan jest w menu `Okna`.
+- **Okna obrazów:** nazwy menu są funkcjonalne: `Analiza`, `Przekształcenia` (Negacja, Redukcja poziomów szarości, Rozciąganie histogramu, Wyrównywanie histogramu), `Progowanie` dla szarości. Wywołania kierują do istniejącego narzędzia z wybraną opcją.
+- **Histogramy:** szarości = istniejące okno **z progowaniem, bez zmian**. RGB = 3 niezależne okna histogramu R/G/B; RGBA = 4 R/G/B/A. Każde liczy ręcznie i rysuje przez QPainter, z własnymi statystykami. Nowe okna mają dokument ID i są zamykane razem ze źródłem; ponowne wywołanie aktywuje już otwarte.
+- **LUT:** bez zmian, także dla RGBA ma nadal kolumny R/G/B; tylko dodatkowe okno histogramu wykazuje kanał A.
+- **Regresje:** poprawiono odczyt przezroczystego PNG RGBA o równych składowych RGB — nie gubi A; tytuł i tekst „O programie” nadal nienaruszalne.
+- **Testy tej wersji:** 47 nie-GUI PASS, syntax compile PASS. GUI/PySide6 na Windows nadal NOT_RUN; v0.1.0 NIEZATWIERDZONE. Historia 44 PASS poniżej dotyczy poprzedniego stanu.
+
 ## Szybki start
 
 1. Przeczytaj `AGENTS.md` (w repo), ten checkpoint oraz `docs/requirements/sources-and-conflicts.md`.

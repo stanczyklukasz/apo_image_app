@@ -35,16 +35,16 @@ WorkspaceService: jedyne źródło prawdy o dokumentach/pikselach
 ## Launcher (mały panel sterowania)
 
 - Otwieranie wielu obrazów (także Ctrl+O); lista otwartych dokumentów: nazwa, rodzaj/kanały, rozmiar, opcjonalna mała miniatura.
-- Przycisk **Aktywuj okno obrazu** — przywraca z minimalizacji i przenosi na pierwszy plan; akcje **Duplikuj**, **Zapisz**, **Zamknij**, **Zamknij wszystkie** z czytelnymi potwierdzeniami tam, gdzie to potrzebne.
-- Menu **Okna**: `Aktywuj`, `Obok siebie`, `Kaskadowo`, `Zamknij wszystkie`; rozmieszczanie w granicach `availableGeometry()` właściwego monitora, bez zasłaniania paska zadań. Nie uruchamiać automatycznego przestawiania bez żądania użytkownika.
-- W launcherze można uruchomić operację globalną, ale trzeba **jawnie wskazać obraz/operandy**. Brak niejawnego „ostatniego załadowanego” obrazu.
+- Launcher pokazuje tylko przycisk **Otwórz obrazy…**, listę dokumentów i menu `Plik / Okna / O programie`. **Dwuklik** na dokumencie aktywuje jego okno. Bez przycisków Duplikuj/Zapisz/Zamknij/Histogram/LUT/Operacje i bez tekstów instruktażowych. Zapis, duplikacja i operacje są w oknach obrazów.
+- Menu **Okna**: `Aktywuj wybrany obraz`, `Ułóż obok siebie / siatka`, `Ułóż kaskadowo`, `Synchronizuj powiększenie i przesuwanie` (checkable), `Zamknij wszystkie obrazy`. Rozmieszczanie w granicach `availableGeometry()` monitora; nie uruchamiać automatycznego przestawiania bez żądania użytkownika.
+- W launcherze **nie uruchamiamy** operacji przetwarzania; do tego służy menu okna obrazu związane z jego `document_id`. Brak niejawnego „ostatniego załadowanego” obrazu.
 - Kliknięcie **X** przy otwartych dokumentach powoduje zapytanie o zamknięcie całej aplikacji; anulowanie pozostawia wszystkie okna. Zamknięcie przez `Zakończ` działa analogicznie. Szczegóły obsługi niezapisanych zmian dopasować do istniejącego modelu dokumentu.
 - Po minimalizacji launchera okna obrazów i narzędzi nadal działają.
 
 ## Okno obrazu (ImageWindow)
 
 - **Jeden obraz na osobne systemowe okno** (domyślnie jedno okno na jeden `document_id`, bez kopiowania pikseli). Obraz wynikowy operacji pojawia się jako nowe okno i pozostawia źródło nietknięte.
-- Każde okno ma **standardową belkę Windows**, własne menu `Plik`, `Obraz`, `Operacje`, `Widok` i w razie potrzeby `Pomoc`, pasek narzędzi oraz niewielki status bar z rozmiarem, typem, zoom i pozycją kursora.
+- Każde okno ma **standardową belkę Windows**, menu `Plik`, `Obraz`, `Analiza`, `Przekształcenia`, `Widok` oraz dla szarości `Progowanie`; pasek zoom i status. W menu **Przekształcenia** pozycje `Negacja`, `Redukcja poziomów szarości`, `Rozciąganie histogramu`, `Wyrównywanie histogramu` otwierają istniejące narzędzie z wybraną operacją.
 - Akcje okna są związane z **jego** `document_id` (również po zmianie focusu), nie z arbitralnym aktywnym oknem aplikacji.
 - `ImageCanvas` na `QGraphicsView`: centrowanie, pan, skalowanie **widoku**, bez modyfikacji źródłowego `numpy.ndarray`.
 - Po otwarciu obraz domyślnie w trybie **Fit to window** (cały obraz, bez przycięcia, z zachowaniem proporcji); rozmiar okna sensownie ograniczony do ekranu, nie wymuszamy maksimilizacji.
@@ -69,15 +69,15 @@ Przykładowy zakres skal 10–1600% podlega sprawdzeniu ergonomii; nie stanowi w
 
 - **Równoczesne widoczne obrazy** są obowiązkowe dla LAB1; realizujemy to przez osobne okna, a w fazie przejściowej może służyć obecne MDI, o ile spełnia PDF.
 - **Porównanie** = wybór dwóch okien źródło/wynik i `Okna → Obok siebie`; **siatka** = układ 3–6 niezależnych okien, nie `QSplitter` ani `QTabWidget`.
-- Opcjonalne **synchronizowanie Zoom/Pan** łączy jawnie wskazaną grupę 2+ okien. Przełącznik w launcherze/pasku porównania; domyślnie wyłączone. Dla różnych rozmiarów obrazu używamy względnych współrzędnych centrum; nie synchronizujemy źródłowych pikseli.
+- Opcjonalne **synchronizowanie Zoom/Pan** łączy aktualnie otwarte obrazy. Przełącznik znajduje się w menu launchera `Okna`, nie w panelu jego zawartości; domyślnie wyłączony. Dla różnych rozmiarów obrazu używamy względnych współrzędnych centrum; nie synchronizujemy źródłowych pikseli.
 - Wiele operandów (LAB2 2–5): wybór przez `OperationWindow` z listy dokumentów, z wymiarami i typem; można jednocześnie oglądać wszystkie operandowe okna i wynik.
 - Nie należy wprowadzać systemowego snap/tiling jako obowiązkowego warunku: ręczne przestawianie okien zawsze działa, układanie i link zoom to udogodnienia.
 
 ## Okna narzędzi i histogramu
 
-- Histogram i statystyki w **osobnym niemodalnym oknie**, widocznym jednocześnie z obrazem. `QPainter` maluje 256 słupków ręcznie po własnym przeskalowaniu wysokości. Zakaz automatycznych generatorów wykresów.
+- Histogramy i statystyki w **niezależnych niemodalnych oknach**, widoczne jednocześnie z obrazem. **Szarości:** dotychczasowy histogram z progowaniem BEZ ZMIAN. **RGB:** osobne okna R, G, B. **RGBA:** osobne okna R, G, B, A. Każde okno ma statystyki tego kanału i ręcznie malowane 256 słupków przez `QPainter`, z własnym normowaniem. Bez automatycznych generatorów.
 - Narzędzie histogramu zachowuje **jawne powiązanie z `document_id`**, nie zamienia danych po kliknięciu innego obrazu; użytkownik może mieć dwa histogramy dwóch obrazów naraz. Dla wygody można dać przełącznik obrazu, lecz jego wartość ma być widoczna.
-- Edytowalna tabela histogramu (`QAbstractTableModel` + `QTableView`) ze skokami 1/10/50 i walidacją liczników; oddzielna LUT mapowania poziomów (`p→q`) jako extra. Robocze liczniki nie zmieniają oryginalnego obrazu.
+- **Nie zmieniamy okna LUT:** edytowalna tabela histogramu (`QAbstractTableModel` + `QTableView`) ze skokami 1/10/50 i walidacją liczników; oddzielna LUT mapowania poziomów (`p→q`) jako extra. LUT obrazu RGBA nadal ma liczniki R/G/B; tylko niezależny **histogram kanału alfa** liczy A. Robocze liczniki nie zmieniają oryginalnego obrazu.
 - W LAB1 z5 histogram **musi pozostać widoczny przy ustawianiu progu**. Preferowana forma: jedno niemodalne `ThresholdToolWindow` zawiera ręczny histogram, linię progu, pole numeryczne i podgląd/akcję wyniku; alternatywnie dwa równocześnie widoczne, powiązane okna.
 - Parametry operacji w małych **niezależnych ToolWindow** z jednoznacznym kontekstem obrazu, `QSpinBox`, `QComboBox`, `QCheckBox`, czytelnymi przyciskami `Zastosuj`/`Zamknij`. Nie tworzyć osobnego okna dla każdej pojedynczej wartości.
 - Dłuższe operacje w `QThread`/workerze, GUI pozostaje responsywne; obliczenie tworzy nowy dokument dopiero po sukcesie.

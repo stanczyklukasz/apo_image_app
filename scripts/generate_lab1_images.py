@@ -43,6 +43,13 @@ def main() -> None:
             rgb[y, x, 2] = 255 - x
     Image.fromarray(rgb).save(TARGET / "kanały_rgb.png")
 
+    # Każdy kanał RGBA ma własny rozkład; alfa obejmuje równomiernie 0..255.
+    rgba = np.empty((96, 256, 4), dtype=np.uint8)
+    rgba[:, :, :3] = rgb
+    for x in range(256):
+        rgba[:, x, 3] = x
+    Image.fromarray(rgba, mode="RGBA").save(TARGET / "kanały_rgba.png")
+
 
 if __name__ == "__main__":
     main()

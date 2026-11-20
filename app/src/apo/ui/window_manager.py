@@ -16,6 +16,7 @@ from numpy.typing import NDArray
 from PySide6.QtCore import QObject, QThreadPool, QTimer, Qt, Signal, Slot
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox, QWidget
 
+from apo.algorithms.histogram import count_histogram
 from apo.algorithms.point import (
     apply_mapping, equalize_selective, negate, requantize, stretch_linear,
     threshold_binary, threshold_inverse_gray,
@@ -24,6 +25,7 @@ from apo.application.operation_service import OperationService
 from apo.application.ports.image_io import ImageReadError, ImageWriteError
 from apo.application.workspace_service import WorkspaceService
 from apo.domain.image_document import ImageDocument
+from apo.ui.channel_histogram_window import ChannelHistogramWindow
 from apo.ui.histogram_window import HistogramWindow
 from apo.ui.image_window import ImageWindow
 from apo.ui.lut_dialog import LutDialog
@@ -77,6 +79,10 @@ class WindowManager(QObject):
             "lut": lambda *_, key=doc_id: self.show_lut(key),
             "histogram": lambda *_, key=doc_id: self.show_histogram(key),
             "operations": lambda *_, key=doc_id: self.show_operations(key),
+            "negate": lambda *_, key=doc_id: self.show_operations(key, "negate"),
+            "requantize": lambda *_, key=doc_id: self.show_operations(key, "requantize"),
+            "stretch": lambda *_, key=doc_id: self.show_operations(key, "stretch"),
+            "equalize": lambda *_, key=doc_id: self.show_operations(key, "equalize"),
         }
         window = ImageWindow(document, callbacks)
         self.images[doc_id] = window
@@ -189,16 +195,71 @@ class WindowManager(QObject):
         return tool
 
     def show_histogram(self, document_id: UUID) -> None:
-        def build() -> QWidget:
-            doc = self.service.workspace.get(document_id)
-            counts = self.service.histogram(document_id)
-            dialog = HistogramWindow(doc, counts)
-            dialog.threshold_requested.connect(self._on_threshold)
-            return dialog
+        """Szarości: niezmieniony histogram z progowaniem.
+
+        RGB/RGBA: osobne, niezależne okno dla każdego kanału. Ponowne wywołanie
+        aktywuje otwarte okna zamiast tworzyć duplikaty. LUT pozostaje niezależna.
+        """
+        if document_id not in self.images:
+            return
         try:
-            self._show_tool(document_id, "histogram", build)
+            doc = self.service.workspace.get(document_id)
+            if doc.pixels.ndim == 2:
+
+                def build_gray() -> QWidget:
+                    counts = self.service.histogram(document_id)
+                    dialog = HistogramWindow(doc, counts)
+                    dialog.threshold_requested.connect(self._on_threshold)
+                    return dialog
+
+                self._show_tool(document_id, "histogram", build_gray)
+                return
+
+            # Ręczne zliczanie włącznie z alfa; nie zmieniamy kontraktu LUT.
+            counts = count_histogram(doc.pixels, include_alpha=True)
+            new_windows: list[tuple[int, QWidget]] = []
+            for index, name in enumerate(("R", "G", "B", "A")[: counts.shape[1]]):
+                kind = f"histogram_{name}"
+                was_open = (document_id, kind) in self.tools
+
+                def build_channel(i: int = index) -> QWidget:
+                    return ChannelHistogramWindow(doc, counts[:, i], i)
+
+                tool = self._show_tool(document_id, kind, build_channel)
+                if tool is not None and not was_open:
+                    new_windows.append((index, tool))
+            self._position_channel_histograms(document_id, new_windows)
         except ValueError as error:
             QMessageBox.warning(self.owner, "Histogram", str(error))
+
+    def _position_channel_histograms(
+        self, document_id: UUID, windows: list[tuple[int, QWidget]]
+    ) -> None:
+        """Ułóż tylko nowe okna; nigdy nie przestawiaj ręcznie ułożonych."""
+        if not windows:
+            return
+        image_window = self.images.get(document_id)
+        if image_window is None:
+            return
+        screen = (
+            QApplication.screenAt(image_window.frameGeometry().center())
+            or QApplication.primaryScreen()
+        )
+        if screen is None:
+            return
+        area = screen.availableGeometry()
+        tile_width = min(465, max(220, (area.width() - 36) // 2))
+        tile_height = min(355, max(180, (area.height() - 48) // 2))
+        start_x = max(area.left(), area.right() - 2 * tile_width - 12)
+        start_y = area.top() + 12
+        for index, window in windows:
+            column, row = index % 2, index // 2
+            window.setGeometry(
+                start_x + column * tile_width,
+                start_y + row * tile_height,
+                tile_width,
+                tile_height,
+            )
 
     def show_lut(self, document_id: UUID) -> None:
         def build() -> QWidget:
@@ -216,13 +277,17 @@ class WindowManager(QObject):
         except ValueError as error:
             QMessageBox.warning(self.owner, "LUT", str(error))
 
-    def show_operations(self, document_id: UUID) -> None:
+    def show_operations(self, document_id: UUID, operation: str | None = None) -> None:
         def build() -> QWidget:
             doc = self.service.workspace.get(document_id)
             tool = OperationsWindow(doc)
             tool.requested.connect(self._on_operation)
             return tool
-        self._show_tool(document_id, "operations", build)
+        tool = self._show_tool(document_id, "operations", build)
+        if isinstance(tool, OperationsWindow) and operation is not None:
+            index = tool.operation.findData(operation)
+            if index >= 0:
+                tool.operation.setCurrentIndex(index)
 
     def _on_operation(self, document_id: UUID, key: str, params: object) -> None:
         if key in ("binary", "inverse"):
