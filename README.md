@@ -35,6 +35,14 @@ uv run pyright
 
 Z menu okna obrazu wybierz **LAB 2 - operacje na obrazach / Arytmetyka, logika, filtry i krawędzie…**. W narzędziu wybierz funkcję, opcjonalne obrazy B–E i parametry. Każdy wynik otwiera się w nowym oknie. Instrukcja wszystkich opcji: [`docs/LAB2_JAK_KORZYSTAC.md`](docs/LAB2_JAK_KORZYSTAC.md). Implementacja, polityka OpenCV i testy: [`docs/LAB2_IMPLEMENTATION_STATUS.md`](docs/LAB2_IMPLEMENTATION_STATUS.md). Checklista: [`docs/engineering/lab2-gui-smoke.md`](docs/engineering/lab2-gui-smoke.md).
 
+### Lab 3 - morfologia (zadanie 3)
+
+W oknie obrazu szarego wybierz **Lab 3 / Morfologia…**. Modalny dialog pozwala
+wybrać erozję, dylację, otwarcie lub zamknięcie oraz element 5x5 (krzyż/prostokąt),
+z podglądem macierzy. Obliczenia są ręczne i tworzą nowy obraz. Instrukcja,
+reguła brzegów i odbiór: [`docs/LAB3_MORFOLOGIA.md`](docs/LAB3_MORFOLOGIA.md).
+To implementacja zadania 3, bez deklaracji ukończenia całego LAB3.
+
 ## Zakres LAB 1
 
 | PDF | Implementacja |

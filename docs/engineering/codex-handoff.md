@@ -1,4 +1,10 @@
-# Aktualny handoff LAB2 — od teraz ten prompt jest nadrzędny
+# Handoff - LAB2 i morfologia LAB3 (2026-11-21)
+
+Najnowsze jawne polecenie użytkownika dodało zadanie 3 LAB3 przed formalnym QA LAB2.
+Nie usuwaj nowego menu `Lab 3` ani modalnego dialogu morfologii. Przeczytaj
+`docs/LAB3_MORFOLOGIA.md` i `.agent/plans/lab3-morphology.md`. Pozostałe zadania
+LAB3 nie zostały zaimplementowane. Odbiór Windows i wydania nadal oczekują.
+Poniższa checklista LAB2 pozostaje aktualna dla zaległej weryfikacji tego etapu.
 
 ```text
 Pracujemy nad APO Studio, LAB2 (kod zaimplementowany, GUI Windows jeszcze NIEZWERYFIKOWANE).

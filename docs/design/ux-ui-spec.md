@@ -133,3 +133,13 @@ W konwolucji i medianie użytkownik zawsze widzi 3 strategie brzegów; wybrana m
 ## UI korekta 2026-11-20
 
 W oknie obrazu **nie ma osobnego menu Progowanie**. Pozostaje otwarcie narzędzia `Histogram i progowanie` przez `Analiza`, bez zmiany jego działania. Dialog LAB 2 nie zawiera wyjaśnień technicznych o implementacji; zamiast tego prezentuje wybór operacji, odpowiednie parametry i macierz wybranej maski. Nazwy są krótkie i stosują znak `-` zamiast długich pauz. Dokumentacja funkcji: `docs/LAB2_JAK_KORZYSTAC.md`.
+
+## Lab 3 - morfologia (2026-11-21)
+
+Na jawne polecenie użytkownika dodano menu `Lab 3` w ImageWindow z wejściem
+`Morfologia…`. Parametry zadania 3 są w dialogu modalnym względem źródłowego
+okna obrazu (wyjątek od domyślnej niemodalności narzędzi). Dialog ma stały
+nagłówek i stopkę, przewijany środek, wybór 4 operacji, 2 elementów 5x5
+i podgląd macierzy. Po wykonaniu zamyka się; worker tworzy osobne okno wyniku.
+Menu jest wyłączone dla RGB/RGBA. LAB2, histogram/LUT i About pozostają bez zmian.
+Ręczny odbiór Windows oczekuje; instrukcja: `docs/LAB3_MORFOLOGIA.md`.

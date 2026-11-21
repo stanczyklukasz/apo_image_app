@@ -45,3 +45,13 @@ Nie przedstawiaj napisania kodu jako pełnego zaliczenia zadania. GUI, QA Window
 ## Checkpoint implementacji LAB2 (20.11.2026)
 
 Kod dla wszystkich pięciu zadań dodany w `algorithms/arithmetic.py`, `logic.py`, `filters.py` oraz `ui/lab2_window.py`; status **IMPLEMENTED_PENDING_WIN_GUI_QA**, nie ACCEPTED. Zobacz `docs/LAB2_IMPLEMENTATION_STATUS.md` i checklistę `docs/engineering/lab2-gui-smoke.md`. Status LAB1 funkcjonalnie zaakceptowany przez użytkownika, pełen GUI gate Windows nie wykonany.
+
+## Lab 3, zadanie 3 (21.11.2026)
+
+L3-008..010: **IMPLEMENTED_PENDING_WIN_GUI_QA**. Ręczna morfologia w
+`algorithms/morphology.py`, orkiestracja `application/morphology.py`, modalny
+`ui/lab3_window.py` i menu ImageWindow. Testy małych macierzy i wszystkie 8
+kombinacji operacja/element porównane z niezależnym wzorcem OpenCV w testach.
+Integracja obejmuje menu, modalność, podgląd elementu, nowy wynik, anulowanie
+i zamknięcie źródła przed odebraniem wyniku workera. Ręczny smoke Windows
+oczekuje; `docs/LAB3_MORFOLOGIA.md`. Inne zadania LAB3 pozostają NOT_STARTED.

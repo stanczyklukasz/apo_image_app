@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 from uuid import UUID
 
@@ -24,6 +25,7 @@ from apo.algorithms.point import (
 from apo.algorithms.arithmetic import add_constant, add_images, difference, multiply_constant
 from apo.algorithms.filters import canny, convolution, median_filter, sobel_gradient
 from apo.algorithms.logic import bitwise_not, bitwise_pair, mask_to_8bit, mask_to_binary
+from apo.application.morphology import apply_morphology
 from apo.application.operation_service import OperationService
 from apo.application.ports.image_io import ImageReadError, ImageWriteError
 from apo.application.workspace_service import WorkspaceService
@@ -32,6 +34,7 @@ from apo.ui.channel_histogram_window import ChannelHistogramWindow
 from apo.ui.histogram_window import HistogramWindow
 from apo.ui.image_window import ImageWindow
 from apo.ui.lab2_window import Lab2Window
+from apo.ui.lab3_window import Lab3Window
 from apo.ui.lut_dialog import LutDialog
 from apo.ui.operation_worker import ImageOperationJob
 from apo.ui.operations_window import OperationsWindow
@@ -84,6 +87,7 @@ class WindowManager(QObject):
             "histogram": lambda *_, key=doc_id: self.show_histogram(key),
             "operations": lambda *_, key=doc_id: self.show_operations(key),
             "lab2": lambda *_, key=doc_id: self.show_lab2(key),
+            "lab3": lambda *_, key=doc_id: self.show_lab3(key),
             "negate": lambda *_, key=doc_id: self.show_operations(key, "negate"),
             "requantize": lambda *_, key=doc_id: self.show_operations(key, "requantize"),
             "stretch": lambda *_, key=doc_id: self.show_operations(key, "stretch"),
@@ -394,6 +398,36 @@ class WindowManager(QObject):
             self.run_algorithm(source_id, label, operation)
         except (ValueError, KeyError, TypeError) as error:
             QMessageBox.warning(self.owner, "Operacja LAB 2", str(error))
+
+    def show_lab3(self, document_id: UUID) -> None:
+        """Otwórz modalne parametry morfologii dla wskazanego okna obrazu."""
+        if document_id not in self.images:
+            return
+        source = self.service.workspace.get(document_id)
+        if source.pixels.ndim != 2 or source.pixels.dtype != np.uint8:
+            QMessageBox.warning(
+                self.owner, "Lab 3", "Morfologia wymaga obrazu jednokanałowego uint8."
+            )
+            return
+
+        def build() -> QWidget:
+            dialog = Lab3Window(source, self.images[document_id])
+            dialog.requested.connect(self._on_lab3_request)
+            return dialog
+
+        self._show_tool(document_id, "lab3", build)
+
+    def _on_lab3_request(self, source_id: UUID, operation: str, element: str) -> None:
+        if source_id not in self.images:
+            return
+        operations = {key: label for label, key in Lab3Window.OPERATIONS}
+        elements = {key: label for label, key in Lab3Window.ELEMENTS}
+        if operation not in operations or element not in elements:
+            QMessageBox.warning(self.owner, "Lab 3", "Nieznana operacja lub element strukturalny.")
+            return
+        label = f"{operations[operation]} - {elements[element]}"
+        algorithm = partial(apply_morphology, operation=operation, element=element)
+        self.run_algorithm(source_id, label, algorithm)
 
     def _on_threshold(self, document_id: UUID, key: str, threshold: int) -> None:
         if key == "binary":

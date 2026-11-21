@@ -25,6 +25,18 @@
 - **DEC-07:** zakres momentów, obwód i analiza wielu komponentów (LAB4).
 - **DEC-08:** Hough albo inpainting (LAB4); **nie przyjmować Hougha jako zatwierdzonego**.
 
+## LAB3 zadanie 3 - decyzje implementacyjne (2026-11-21)
+
+Użytkownik jawnie polecił wdrożyć zadanie 3 LAB3 przed formalnym odbiorem LAB2
+i dodać menu `Lab 3` z modalnym oknem parametrów. Zgoda dotyczy morfologii;
+nie oznacza odbioru LAB2 ani realizacji pozostałych zadań LAB3.
+Przyjęto ręczne minimum/maksimum dla szarości uint8 (obejmuje maski binarne),
+elementy 5x5 krzyż/prostokąt z centrum (2, 2), pomijanie sąsiadów poza obrazem
+(neutralne 255 dla erozji i 0 dla dylacji). Szczegóły zakresu szarości i brzegu
+są decyzjami implementacji, nie dodatkowymi wymaganiami PDF.
+Modalność dotyczy okna źródłowego; dialog zamyka się po wysłaniu zadania do workera.
+Opis i testy: `docs/LAB3_MORFOLOGIA.md`. Ręczny Windows QA nadal oczekuje.
+
 ## Granica pojęć LUT
 
 - `SourceHistogramCounts`: niezmienny wynik ręcznego zliczania rzeczywistych pikseli.
