@@ -14,13 +14,14 @@ Każdy wynik obrazowy można porównać ze źródłem i zapisać osobno.
 | Progowanie dwoma progami… | Wspólny widok histogramu, dwóch granic i przycisku wykonania. |
 | Progowanie Otsu | Od razu oblicza maskę. Próg jest podany przy wyniku. |
 | Progowanie adaptacyjne… | Jeden formularz z metodą, rozmiarem okna, wartością C i polaryzacją wyniku. |
-| Segmentacja GraphCut… | Dwa tryby oznaczania na obrazie i przycisk wykonania. |
+| Segmentacja GrabCut… | Zaznacz prostokąt i wykonaj. Wynik można dopracować pędzlami obiektu i tła. |
 | Morfologia… | Odebrany dialog z wyborem spośród czterech operacji i podglądem elementu 5×5. |
 | Szkieletyzacja | Od razu tworzy szkielet z maski binarnej. |
 
 Wpisy Z2 używają tego samego menu obrazu. Regresja LAB1 obejmuje dotychczasowe
-progowanie przy histogramie. GraphCut i pozostałe metody Z2
-przyjmują obraz jednokanałowy `uint8`, a ich maska ma wartości `0/255`.
+progowanie przy histogramie. Progowania LAB3 przyjmują obraz jednokanałowy
+`uint8`. GrabCut jest także dostępny dla RGB i RGBA. Każda metoda Z2
+zwraca jednokanałową maskę `0/255`.
 Szkieletyzacja akceptuje także maski `0/1`. Jeśli wejście nie jest odpowiednie,
 podajemy przyczynę w menu lub w krótkim komunikacie, np. „Najpierw utwórz maskę binarną”.
 
@@ -82,9 +83,9 @@ podajemy przyczynę w menu lub w krótkim komunikacie, np. „Najpierw utwórz m
 
 ### L3-004 — próg adaptacyjny
 
-- **Stan.** `IMPLEMENTED_PENDING_WIN_GUI_QA`. Automatyczny smoke Windows
-  sprawdził uruchomienie z menu, walidację, pracę dla właściwego dokumentu
-  oraz zapis i ponowny odczyt PNG.
+- **Stan.** `ACCEPTED` na podstawie akceptacji użytkownika. Automatyczny
+  smoke Windows sprawdził uruchomienie z menu, walidację, pracę dla
+  właściwego dokumentu oraz zapis i ponowny odczyt PNG.
 - **Algorytm.** `cv2.adaptiveThreshold` oblicza maskę z maksymalną wartością 255,
   średnią zwykłą lub Gaussa, nieparzystym bokiem okna co najmniej 3
   i parametrem C. Dwie polaryzacje odpowiadają `THRESH_BINARY` oraz
@@ -104,49 +105,43 @@ podajemy przyczynę w menu lub w krótkim komunikacie, np. „Najpierw utwórz m
 
 ### L3-005 — kontrakt GraphCut
 
-- **Wniosek z W3.** Wykład opisuje GraphCut jako podział obrazu szarego
-  na obiekt i tło za pomocą minimalizacji energii. GrabCut jest opisany
-  jako jego modyfikacja dla obrazu kolorowego. Dlatego dla `DEC-06`
-  proponujemy klasyczny GraphCut z przekrojem źródło–ujście, zgodnie
-  z nazwą zadania w PDF. [W3, str. 13–14](../docs/lectures/AlgorytmyPO-Z-2026_2027_3z4_W3seg_anal_grabcut_impating.pdf#page=13)
-- **Kontrakt klasycznego GraphCut.** Wejście to szary obraz oraz rozłączne znaczniki obiektu i tła,
-  przynajmniej jeden piksel każdej klasy. Na wyjściu jest maska o wymiarach
-  obrazu. Propozycja kosztu przypisania to `-log((licznik[jasność]+1)/(N+256))`
-  oddzielnie dla każdej klasy, gdzie `N` jest liczbą pikseli jej znacznika.
-  Użyć czterech sąsiadów. Dla pary pikseli z różnicą jasności `d`
-  proponowana kara za przecięcie to `lambda * exp(-d²/(2*sigma²))`,
-  większa dla podobnych jasności. Przed implementacją ustalić wartości
-  `lambda`, `sigma` i skalę kwantowania kosztów na podstawie małych prób.
+- **Stan.** `ACCEPTED` jako decyzja projektowa. W3 rozróżnia GraphCut
+  i jego wariant GrabCut, a na str. 14 podaje wywołanie `cv2.grabCut`
+  i oba tryby inicjalizacji. Projekt realizuje GrabCut zgodnie z informacją
+  użytkownika o dopuszczeniu tego wariantu.
+  [DEC-06](../docs/decisions/decision-log.md) · [W3, str. 13–14](../docs/lectures/AlgorytmyPO-Z-2026_2027_3z4_W3seg_anal_grabcut_impating.pdf#page=13)
 
-### L3-006 — graf i solver przekroju
+### L3-006 — GrabCut przez OpenCV
 
-- Jeżeli `DEC-06` dopuści GrabCut, użyć `cv2.grabCut` inicjowanego maską
-  znaczników. Ten wariant zwraca maskę binarną z etykiet obiektu i
-  prawdopodobnego obiektu. Poniższe kroki opisują klasyczny GraphCut.
-  [Kontrakt GrabCut](opencv-refactor.md#3-pozostałe-zadania-lab3)
-- Wierzchołek odpowiada pikselowi, a dwie krawędzie terminalne kodują koszty
-  obiektu i tła. Sąsiedztwo koduje karę za różne etykiety. Koszt sprzeczny ze
-  znacznikiem ma przewyższać sumę skończonych kosztów danego grafu.
-- Zaimplementować maksymalny przepływ z grafem resztowym, np. algorytm
-  Dinica, i odczytać maskę z wierzchołków osiągalnych ze źródła po zakończeniu.
-  Ustalić kolejność przejścia i zaokrąglania kosztów dla powtarzalnych wyników.
-- **Odbiór.** Na małym grafie porównać wynik z kosztem wszystkich możliwych
-  przekrojów. Na obrazie z dwoma stałymi regionami sprawdzić granicę obiektu,
-  zachowanie znaczników i jednakowy wynik przy ponownym uruchomieniu.
+- **Stan.** `ACCEPTED` przez użytkownika. Testy porównują maski
+  wyznaczone dla szarości, RGB i RGBA i sprawdzają zachowanie twardych
+  znaczników po ponownym obliczeniu. W przykładzie RGB obiekt i tło mają
+  tę samą jasność po konwersji do szarości.
+- `GC_INIT_WITH_RECT` uruchamia pierwszą segmentację z prostokąta
+  `(x, y, szerokość, wysokość)`. Zewnętrze prostokąta jest tłem.
+  Inicjalizacja modeli wymaga co najmniej po 5 pikseli wewnątrz
+  i na zewnątrz prostokąta.
+- `GC_INIT_WITH_MASK` uruchamia kolejne obliczenie z poprzednią
+  czteroklasową maską i poprawkami. `GC_FGD` oraz `GC_PR_FGD` dają 255
+  w masce do zapisu, a `GC_BGD` i `GC_PR_BGD` dają 0.
+  Oba modele są tablicami `float64` o wymiarach `1×65`.
+- Obraz kolorowy trafia do OpenCV w kolejności BGR. Szarość jest
+  powielana w trzech kanałach. Dla RGBA obliczenia wykorzystują RGB.
+  [Dokumentacja i przykład OpenCV](https://docs.opencv.org/5.0/js_tutorials/js_imgproc/js_grabcut/js_grabcut.html)
 
 ### L3-007 — zaznaczanie obiektu i tła
 
-- Otworzyć jedno narzędzie związane ze źródłem. Dwie widoczne akcje
-  `Zaznacz obiekt` i `Zaznacz tło` rysują rozróżnialną nakładkę w
-  `ImageView`. Dodać `Wyczyść` i `Wykonaj - nowy obraz`. Na obrazie
-  wyświetlać położenie znaczników w jego współrzędnych także po zoomie i panie.
-- Domyślnie liczyć na całym obrazie. Jeśli pomiar ujawni problem czasu lub
-  pamięci, udostępnić w tym samym widoku prostokątny obszar obliczeń z tłem
-  poza nim. Dopuszczalny rozmiar i zachowanie na brzegu ROI udokumentować
-  na podstawie pomiaru.
-- **Odbiór.** Brak znaczników wyjaśniony obok akcji, uruchomienie workera
-  tylko dla ważnego wejścia. Porównać dwie maski z wzorcami, sprawdzić
-  zmianę aktywnego okna i zamknięcie źródła podczas pracy.
+- **Stan.** `ACCEPTED` przez użytkownika. Test natywnych okien Windows
+  obejmuje prostokąt po powiększeniu, poprawki dwóch klas, zapis maski PNG
+  i zamknięcie źródła podczas pracy.
+- `Lab 3 → Segmentacja GrabCut…` otwiera okno dla wybranego źródła.
+  Użytkownik rysuje prostokąt i klika `Wykonaj - nowy obraz`.
+  Domyślnie ustawionych jest 5 iteracji.
+- Po pierwszym wyniku można dorysować `Obiekt (zielony)` lub
+  `Tło (czerwone)`. Każde wykonanie tworzy osobny dokument wynikowy.
+  `Wyczyść` resetuje zaznaczenie, a nowy prostokąt rozpoczyna segmentację
+  od początku. Zaznaczenie i pędzle pozostają w tych samych punktach obrazu
+  po zmianie powiększenia.
 
 ## Z3. Morfologia — 2 pkt
 

@@ -24,14 +24,27 @@ class OperationService:
         output = operation(source.pixels.copy())
         return self.add_result(source_id, label, output)
 
-    def add_result(
+    def add_result(self, source_id: UUID, label: str, pixels: NDArray[np.uint8]) -> ImageDocument:
+        source = self._workspace.get(source_id)
+        return self._add_result(source, label, pixels, source.pixels.shape)
+
+    def add_mask_result(
         self, source_id: UUID, label: str, pixels: NDArray[np.uint8]
     ) -> ImageDocument:
         source = self._workspace.get(source_id)
+        return self._add_result(source, label, pixels, (source.height, source.width))
+
+    def _add_result(
+        self,
+        source: ImageDocument,
+        label: str,
+        pixels: NDArray[np.uint8],
+        expected_shape: tuple[int, ...],
+    ) -> ImageDocument:
         if (
             not isinstance(pixels, np.ndarray)
             or pixels.dtype != np.uint8
-            or pixels.shape != source.pixels.shape
+            or pixels.shape != expected_shape
         ):
             raise ValueError("Wynik musi być tablicą uint8 o wymiarach obrazu wejściowego.")
         if not pixels.size:

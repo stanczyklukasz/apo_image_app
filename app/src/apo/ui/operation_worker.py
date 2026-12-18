@@ -11,6 +11,8 @@ import numpy as np
 from numpy.typing import NDArray
 from PySide6.QtCore import QObject, QRunnable, Signal
 
+from apo.algorithms.grabcut import GrabCutResult
+
 
 @dataclass(frozen=True, slots=True)
 class LabeledImageResult:
@@ -18,11 +20,13 @@ class LabeledImageResult:
     pixels: NDArray[np.uint8]
 
 
-type ImageAlgorithm = Callable[[NDArray[np.uint8]], NDArray[np.uint8] | LabeledImageResult]
+type ImageAlgorithm = Callable[
+    [NDArray[np.uint8]], NDArray[np.uint8] | LabeledImageResult | GrabCutResult
+]
 
 
 class OperationSignals(QObject):
-    completed = Signal(object)  # (token, source UUID, label, pixels)
+    completed = Signal(object)  # (token, source UUID, label, pixels or GrabCutResult)
     failed = Signal(object)  # (token, error description)
 
 

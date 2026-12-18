@@ -27,10 +27,10 @@ Szkieletyzacja obiektu na masce binarnej.
 | L3-001 | Przekształcenie p1-p2 → q3-q4 | Cztery granice, walidacja, histogramy źródła i wyniku, zapis | ACCEPTED |
 | L3-002 | Progowanie w dwóch progach | Test t1-1/t1/t2/t2+1, walidacja t1<=t2, histogram i zapis maski | ACCEPTED |
 | L3-003 | Otsu | Test bimodalny, stały i remis progów, próg w nazwie wyniku i zapis maski | IMPLEMENTED_PENDING_WIN_GUI_QA |
-| L3-004 | Adaptacyjne progowanie | Średnia i Gauss, nieparzyste okno, parametr C, polaryzacja, maska PNG, test nierównego oświetlenia | IMPLEMENTED_PENDING_WIN_GUI_QA |
-| L3-005 | Specyfikacja segmentacji grafowej | Wariant, wejście, znaczniki, wynik i ograniczenia ustalone w DEC-06 | NOT_STARTED |
-| L3-006 | Algorytm wybrany w DEC-06 | Poprawny przekrój dla klasycznego GraphCut albo poprawna segmentacja przez `cv2.grabCut` w dopuszczonym wariancie | NOT_STARTED |
-| L3-007 | GraphCut GUI/ROI/seed + wynik | Poprawna segmentacja na minimum 2 obrazach, praca w tle, braki seed walidowane | NOT_STARTED |
+| L3-004 | Adaptacyjne progowanie | Średnia i Gauss, nieparzyste okno, parametr C, polaryzacja, maska PNG, test nierównego oświetlenia | ACCEPTED |
+| L3-005 | Specyfikacja segmentacji grafowej | GrabCut według W3, wejście, znaczniki i wynik ustalone w DEC-06 | ACCEPTED |
+| L3-006 | GrabCut przez OpenCV | Inicjalizacja prostokątem i maską, walidacja klas, wynik 0/255 | ACCEPTED |
+| L3-007 | GrabCut w oknie obrazu | Poprawna segmentacja na obrazach szarych i kolorowych, praca w tle, poprawki i zapis | ACCEPTED |
 | L3-008 | Maski krzyż i prostokąt 5×5 | 5×5, punkt centralny, podgląd maski | ACCEPTED |
 | L3-009 | Erozja i dylacja | Test figury przy brzegu, test elementu strukturalnego | ACCEPTED |
 | L3-010 | Otwarcie i zamknięcie | Test wyspy i dziury, wejściowy obraz niezmieniony | ACCEPTED |

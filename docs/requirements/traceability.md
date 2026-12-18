@@ -70,11 +70,20 @@ obrazów oraz zapis i ponowny odczyt PNG. [Warunki odbioru](../../backlog/lab-03
 
 ## LAB3 zadanie 2 — progowanie adaptacyjne
 
-`L3-004`: **IMPLEMENTED_PENDING_WIN_GUI_QA**. `cv2.adaptiveThreshold`
+`L3-004`: **ACCEPTED** przez użytkownika. `cv2.adaptiveThreshold`
 obsługuje średnią lokalną i Gaussa, dwie polaryzacje oraz nieparzyste
 okno i parametr C. Testy liczbowe sprawdzają brzeg, małe maski i dwa
 poziomy oświetlenia. Natywny test Qt sprawdza menu, walidację, źródło
 i zapis PNG. [Warunki odbioru](../../backlog/lab-03.md#l3-004--próg-adaptacyjny)
+
+## LAB3 zadanie 2 — segmentacja grafowa
+
+Wariant GrabCut został przyjęty w `L3-005` zgodnie z DEC-06 i W3,
+str. 13–14. `L3-006` i `L3-007` są **ACCEPTED** przez użytkownika po
+testach algorytmu i automatycznym smoke natywnych okien Windows.
+Odbiór obejmuje oba tryby inicjalizacji,
+korektę znaczników oraz binarną maskę możliwą do zapisania.
+[Warunki odbioru](../../backlog/lab-03.md#l3-005--kontrakt-graphcut)
 
 ## LAB3 zadanie 3 — wdrożenie i odbiór
 

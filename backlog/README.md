@@ -65,9 +65,8 @@ w tym w LAB3 i LAB4. Chronione algorytmy LAB1 i LAB2 zad. 1 są ręczne.
 2. **LAB3 Z1 — zamknięte.** Bezpośrednia akcja w menu `Lab 3` przeszła test
    integracyjny, a użytkownik zaakceptował zadanie.
 3. **LAB3 Z2.** Migracje dwóch progów i Otsu na OpenCV zostały zamknięte
-   jako `L3-014` i `L3-015`. Progowanie adaptacyjne jest zaimplementowane
-   i przeszło automatyczny smoke Windows. W `L3-005` pozostaje wybór
-   wariantu GraphCut.
+   jako `L3-014` i `L3-015`. Użytkownik zaakceptował progowanie adaptacyjne
+   (`L3-004`) oraz GrabCut zgodny z W3 (`L3-005`–`L3-007`).
    [Plan i wyniki odbioru](opencv-refactor.md)
 4. **LAB3 Z4.** Dodać szkieletyzację. Morfologia (Z3) ma już akceptację
    prowadzącej. W `L3-012` i `L3-013` zebrać materiały demonstracyjne

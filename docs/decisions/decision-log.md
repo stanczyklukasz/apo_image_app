@@ -7,6 +7,7 @@
 | DEC-01 | ACCEPTED | Dwa modele LUT: edytowalna kopia liczników histogramu (obowiązkowa) oraz mapa jasności `p→q` stosowana do nowego obrazu (extra). Edycja histogramu nie zmienia źródła; zmiana wykresu ma jawny napis „dane robocze”. | LAB1 zad.2 + W1 str.4–5,9, decyzja użytkownika o zamknięciu planu |
 | DEC-02 | ACCEPTED | Progowanie odwrotne zachowujące szarości: `p <= t ? p : 0`. Granica `t` włącznie po stronie zachowującej szarość; sterowanie przy widocznym histogramie. | Decyzja użytkownika, PDF nie podaje równania |
 | DEC-09 | ACCEPTED (OS/termin) | Windows 11 x64; deadline LAB1 i LAB2: 2026-11-20 23:00 Europe/Warsaw. | Decyzja użytkownika |
+| DEC-06 | ACCEPTED | Segmentację grafową LAB3 realizujemy jako GrabCut według W3. Prostokąt inicjuje pierwszą maskę, a pędzle obiektu i tła pozwalają poprawić cztery klasy przed ponownym obliczeniem. | Informacja użytkownika o dopuszczeniu wariantu, W3 str. 13–14 |
 | DEC-10 | ACCEPTED | Algorytmy LAB1 i LAB2 zad. 1 są ręczne. OpenCV dopuszczone od LAB2 zad. 2, w tym w LAB3 i LAB4. Integracja przy odczycie plików jest dozwolona. | PDF LAB1 i LAB2 (str. 1), doprecyzowanie użytkownika |
 | DEC-11 | ACCEPTED | Domyślny dark mode; light mode jako extra, nie blokuje releasu. | Decyzja użytkownika |
 | UX-01 | ACCEPTED | Fit, 100%, fullscreen, przyciski i skróty +/- , dowolna skala %, Ctrl+wheel, samo wheel = scroll; wiele widocznych obrazów obowiązkowe. Dla pary okien systemowych synchronizacja zoom/pan jest dodatkiem UX-001. | LAB1 zad.1 + rozszerzenia użytkownika |
@@ -21,7 +22,6 @@
 - **DEC-03:** dokładne przekształcenie operandów w trybie „bez wysycenia” LAB2. PDF podaje przykład zakresu 1–127, ale nie narzuca jednej uniwersalnej metody dla 2–5 obrazów.
 - **DEC-04:** prezentacja wyników ujemnych różnic (`signed` wewnętrznie, jawne mapowanie do widoku).
 - **DEC-05:** wybór trzech konkretnych macierzy Laplasjanu ze slajdów W2 i sposób prezentacji odpowiedzi ujemnych.
-- **DEC-06:** GraphCut czy konkretny GrabCut (LAB3); nie domniemywać.
 - **DEC-07:** zakres momentów, obwód i analiza wielu komponentów (LAB4).
 - **DEC-08:** Hough albo inpainting (LAB4); **nie przyjmować Hougha jako zatwierdzonego**.
 
@@ -51,8 +51,8 @@ wyniki z niezależnym ręcznym wzorcem.
 Użytkownik doprecyzował, że polecenie „Użyć OpenCV” z PDF LAB2 obejmuje
 zadania od LAB2 zad. 2 oraz całe LAB3 i LAB4. LAB1 i LAB2 zad. 1
 zachowują ręczne algorytmy. Decyzja o bibliotece pozwala uprościć kod
-progowania oraz przyszłą analizę obiektów. Wariant GraphCut/GrabCut jest
-nadal przedmiotem DEC-06. [Plan prac](../../backlog/opencv-refactor.md)
+progowania oraz przyszłą analizę obiektów. GrabCut w LAB3 opisuje
+DEC-06. [Plan prac](../../backlog/opencv-refactor.md)
 
 ### Odbiór morfologii
 

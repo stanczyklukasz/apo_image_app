@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QPointF, Qt
 from PySide6.QtWidgets import QFileDialog, QMenu, QWidget
 from pytestqt.qtbot import QtBot
 
@@ -13,6 +13,7 @@ from apo.application.workspace_service import WorkspaceService
 from apo.infrastructure.image_io.opencv_reader import OpenCvImageReader
 from apo.infrastructure.image_io.qt_writer import QtImageWriter
 from apo.ui.adaptive_threshold_window import AdaptiveThresholdWindow
+from apo.ui.grabcut_window import GrabCutWindow
 from apo.ui.histogram_window import HistogramWindow
 from apo.ui.lab3_window import Lab3Window
 from apo.ui.main_window import MainWindow
@@ -298,7 +299,7 @@ def test_lab3_menu_runs_morphology_on_its_source(
     manager.close_all()
 
 
-def test_lab3_menu_is_disabled_for_rgb(tmp_path: Path, launcher: MainWindow) -> None:
+def test_lab3_only_grabcut_is_enabled_for_rgb(tmp_path: Path, launcher: MainWindow) -> None:
     path = tmp_path / "rgb.png"
     QtImageWriter().write(np.full((3, 3, 3), [255, 0, 0], dtype=np.uint8), path)
     main = launcher
@@ -309,8 +310,80 @@ def test_lab3_menu_is_disabled_for_rgb(tmp_path: Path, launcher: MainWindow) -> 
         if a.text() == "Lab 3"
     )
     assert isinstance(menu, QMenu)
-    assert not menu.isEnabled()
+    assert [action.text() for action in menu.actions() if action.isEnabled()] == [
+        "Segmentacja GrabCut…"
+    ]
     main.manager.close_all()
+
+
+def test_lab3_grabcut_draws_rectangle_refines_mask_and_saves_png(
+    qtbot: QtBot, tmp_path: Path, launcher: MainWindow, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manager = launcher.manager
+    source_path, peer_path = tmp_path / "rgb.png", tmp_path / "other.png"
+    source_pixels = np.full((32, 40, 3), (0, 129, 0), dtype=np.uint8)
+    source_pixels[9:23, 12:28] = (255, 0, 0)
+    writer = QtImageWriter()
+    writer.write(source_pixels, source_path)
+    writer.write(np.zeros((32, 40), dtype=np.uint8), peer_path)
+    source = manager.open_path(source_path)
+    peer = manager.open_path(peer_path)
+    image = manager.images[source.document_id]
+    menu = next(action.menu() for action in image.menuBar().actions() if action.text() == "Lab 3")
+    assert isinstance(menu, QMenu)
+    next(action for action in menu.actions() if action.text() == "Segmentacja GrabCut…").trigger()
+    dialog = manager.tools[(source.document_id, "grabcut")]
+    assert isinstance(dialog, GrabCutWindow)
+    assert dialog.isVisible() and not dialog.isModal() and not dialog.apply.isEnabled()
+    assert not dialog.foreground_button.isEnabled() and dialog.iterations.value() == 5
+
+    canvas = dialog.canvas
+    canvas.set_scale(300)
+    viewport = canvas.viewport()
+    first = canvas.mapFromScene(QPointF(32.5, 26.5))
+    last = canvas.mapFromScene(QPointF(7.5, 5.5))
+    qtbot.mousePress(viewport, Qt.MouseButton.LeftButton, pos=first)
+    qtbot.mouseMove(viewport, last)
+    qtbot.mouseRelease(viewport, Qt.MouseButton.LeftButton, pos=last)
+    assert canvas.rectangle == (7, 5, 26, 22) and dialog.apply.isEnabled()
+
+    manager.activate_context(peer.document_id)
+    dialog.apply.click()
+    qtbot.waitUntil(lambda: len(manager.images) == 3 and not manager.busy, timeout=15000)
+    first_result = manager.service.workspace.active_document
+    assert first_result is not None and first_result.name == "rgb.png - GrabCut - prostokąt"
+    expected = np.zeros((32, 40), dtype=np.uint8)
+    expected[9:23, 12:28] = 255
+    np.testing.assert_array_equal(first_result.pixels, expected)
+    assert dialog.background_button.isEnabled()
+    assert dialog.foreground_button.isChecked()
+
+    dialog.background_button.click()
+    correction = canvas.mapFromScene(QPointF(19.5, 15.5))
+    qtbot.mouseClick(viewport, Qt.MouseButton.LeftButton, pos=correction)
+    dialog.foreground_button.click()
+    correction = canvas.mapFromScene(QPointF(24.5, 18.5))
+    qtbot.mouseClick(viewport, Qt.MouseButton.LeftButton, pos=correction)
+    dialog.apply.click()
+    qtbot.waitUntil(lambda: len(manager.images) == 4 and not manager.busy, timeout=15000)
+    corrected = manager.service.workspace.active_document
+    assert corrected is not None and corrected.document_id != first_result.document_id
+    assert corrected.name == "rgb.png - GrabCut - poprawki"
+    assert corrected.pixels[15, 19] == 0 and corrected.pixels[18, 24] == 255
+    np.testing.assert_array_equal(first_result.pixels, expected)
+    np.testing.assert_array_equal(source.pixels, source_pixels)
+
+    output = tmp_path / "grabcut.png"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (str(output), "PNG (*.png)"))
+    manager.save_as(corrected.document_id)
+    np.testing.assert_array_equal(OpenCvImageReader().read(output), corrected.pixels)
+
+    dialog.apply.click()
+    assert manager.busy
+    manager.close_image(source.document_id)
+    qtbot.waitUntil(lambda: not manager.busy, timeout=15000)
+    assert (source.document_id, "grabcut") not in manager.tools
+    assert len(manager.images) == 3
 
 
 def test_escape_cancels_without_creating_result(

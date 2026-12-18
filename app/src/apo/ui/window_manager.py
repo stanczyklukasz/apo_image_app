@@ -19,6 +19,7 @@ from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox, QWidget
 
 from apo.algorithms.arithmetic import add_constant, add_images, difference, multiply_constant
 from apo.algorithms.filters import canny, convolution, kirsch_filter, median_filter, sobel_gradient
+from apo.algorithms.grabcut import GrabCutRectangle, GrabCutResult, grabcut
 from apo.algorithms.histogram import count_histogram
 from apo.algorithms.logic import bitwise_not, bitwise_pair, mask_to_8bit, mask_to_binary
 from apo.algorithms.point import (
@@ -38,6 +39,7 @@ from apo.application.workspace_service import WorkspaceService
 from apo.domain.image_document import ImageDocument
 from apo.ui.adaptive_threshold_window import AdaptiveThresholdWindow
 from apo.ui.channel_histogram_window import ChannelHistogramWindow
+from apo.ui.grabcut_window import GrabCutWindow
 from apo.ui.histogram_window import HistogramWindow
 from apo.ui.image_window import ImageWindow
 from apo.ui.lab2_window import Lab2Window
@@ -100,6 +102,7 @@ class WindowManager(QObject):
             "threshold_range": lambda *_, key=doc_id: self.show_threshold_range(key),
             "otsu": lambda *_, key=doc_id: self.run_otsu(key),
             "adaptive_threshold": lambda *_, key=doc_id: self.show_adaptive_threshold(key),
+            "grabcut": lambda *_, key=doc_id: self.show_grabcut(key),
             "negate": lambda *_, key=doc_id: self.show_operations(key, "negate"),
             "requantize": lambda *_, key=doc_id: self.show_operations(key, "requantize"),
             "stretch": lambda *_, key=doc_id: self.show_operations(key, "stretch"),
@@ -511,6 +514,35 @@ class WindowManager(QObject):
         )
         self.run_algorithm(document_id, label, algorithm)
 
+    def show_grabcut(self, document_id: UUID) -> None:
+        if document_id not in self.images:
+            return
+        document = self.service.workspace.get(document_id)
+
+        def build() -> QWidget:
+            dialog = GrabCutWindow(document)
+            dialog.requested.connect(self._on_grabcut_request)
+            return dialog
+
+        self._show_tool(document_id, "grabcut", build)
+
+    def _on_grabcut_request(
+        self,
+        document_id: UUID,
+        rectangle: GrabCutRectangle | None,
+        labels: NDArray[np.uint8] | None,
+        iterations: int,
+    ) -> None:
+        tool = self.tools.get((document_id, "grabcut"))
+        if document_id not in self.images or not isinstance(tool, GrabCutWindow):
+            return
+        document = self.service.workspace.get(document_id)
+        algorithm = partial(grabcut, rectangle=rectangle, labels=labels, iterations=iterations)
+        label = "GrabCut - prostokąt" if rectangle is not None else "GrabCut - poprawki"
+        job = ImageOperationJob(document_id, label, document.pixels, algorithm)
+        tool.begin_job(job.token)
+        self._start_job(job)
+
     def run_algorithm(self, source_id: UUID, label: str, algorithm: ImageAlgorithm) -> None:
         if source_id not in self.images:
             return
@@ -518,7 +550,9 @@ class WindowManager(QObject):
         if document.pixels.ndim != 2:
             QMessageBox.warning(self.owner, "Operacja LAB 1", "Operacje punktowe LAB 1 wymagają obrazu monochromatycznego (skala szarości).")
             return
-        job = ImageOperationJob(source_id, label, document.pixels, algorithm)
+        self._start_job(ImageOperationJob(source_id, label, document.pixels, algorithm))
+
+    def _start_job(self, job: ImageOperationJob) -> None:
         self._jobs[job.token] = job
         job.signals.completed.connect(self._on_completed, Qt.ConnectionType.QueuedConnection)
         job.signals.failed.connect(self._on_failed, Qt.ConnectionType.QueuedConnection)
@@ -531,7 +565,13 @@ class WindowManager(QObject):
         self._jobs.pop(token, None)
         if source_id in self.images:
             try:
-                result = self._operation_service.add_result(source_id, label, pixels)
+                if isinstance(pixels, GrabCutResult):
+                    tool = self.tools.get((source_id, "grabcut"))
+                    if isinstance(tool, GrabCutWindow):
+                        tool.finish_job(token, pixels.labels)
+                    result = self._operation_service.add_mask_result(source_id, label, pixels.mask)
+                else:
+                    result = self._operation_service.add_result(source_id, label, pixels)
                 self._add_image(result)
             except (ValueError, KeyError) as error:
                 QMessageBox.warning(self.owner, "Wynik operacji", str(error))
@@ -540,7 +580,11 @@ class WindowManager(QObject):
     @Slot(object)
     def _on_failed(self, info: object) -> None:
         token, message = info
-        self._jobs.pop(token, None)
+        job = self._jobs.pop(token, None)
+        if job is not None:
+            tool = self.tools.get((job.source_id, "grabcut"))
+            if isinstance(tool, GrabCutWindow):
+                tool.finish_job(token)
         QMessageBox.warning(self.owner, "Błąd operacji", str(message))
         self.changed.emit()
 

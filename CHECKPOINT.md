@@ -1,6 +1,20 @@
 # APO Studio - checkpoint LAB 2 + morfologia LAB 3 (2026-11-21)
 
+## L3-005–007 — segmentacja GrabCut
+
+Użytkownik zaakceptował `L3-006` i `L3-007`. Następna funkcja LAB3
+to szkieletyzacja (`L3-011`).
+
+Wariant GrabCut przyjęto zgodnie z DEC-06 i przykładem z W3, str. 14.
+`Lab 3 / Segmentacja GrabCut…` prowadzi od prostokąta do maski, którą
+można poprawić pędzlami obiektu i tła. Wynik to nowy dokument 0/255.
+Natywny smoke Windows zaliczył 18 testów, a regresja Qt offscreen
+zaliczyła 240 testów po pominięciu dwóch plików W2.
+[Plan i odbiór](backlog/lab-03.md#l3-005--kontrakt-graphcut)
+
 ## Kirsch i L3-004 — progowanie adaptacyjne
+
+Użytkownik zaakceptował `L3-004`.
 
 `Lab 3 / Progowanie adaptacyjne…` otwiera niemodalny formularz z metodą
 średniej lub Gaussa, oknem, parametrem C i polaryzacją. `cv2.adaptiveThreshold`

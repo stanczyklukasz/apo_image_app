@@ -58,13 +58,16 @@ class ImageWindow(QMainWindow):
         lab2_menu.setEnabled(self._is_grayscale)
         self._action(lab2_menu, "Arytmetyka, logika, filtry i krawędzie…", None, commands["lab2"])
         lab3_menu = self.menuBar().addMenu("Lab 3")
-        lab3_menu.setEnabled(self._is_grayscale)
-        lab3_menu.setToolTip("Operacje LAB 3 dostępne dla obrazów w skali szarości")
-        self._action(lab3_menu, "Rozciąganie histogramu…", None, commands["lab3_stretch"])
-        self._action(lab3_menu, "Progowanie dwoma progami…", None, commands["threshold_range"])
-        self._action(lab3_menu, "Progowanie Otsu", None, commands["otsu"])
-        self._action(lab3_menu, "Progowanie adaptacyjne…", None, commands["adaptive_threshold"])
-        self._action(lab3_menu, "Morfologia…", None, commands["lab3"])
+        for caption, key in (
+            ("Rozciąganie histogramu…", "lab3_stretch"),
+            ("Progowanie dwoma progami…", "threshold_range"),
+            ("Progowanie Otsu", "otsu"),
+            ("Progowanie adaptacyjne…", "adaptive_threshold"),
+        ):
+            self._action(lab3_menu, caption, None, commands[key]).setEnabled(self._is_grayscale)
+        self._action(lab3_menu, "Segmentacja GrabCut…", None, commands["grabcut"])
+        morphology = self._action(lab3_menu, "Morfologia…", None, commands["lab3"])
+        morphology.setEnabled(self._is_grayscale)
         view = self.menuBar().addMenu("Widok")
         self._action(view, "Dopasuj do okna", "Ctrl+0", self.view.fit)
         self._action(view, "Oryginalny rozmiar 100%", "Ctrl+1", self.view.original)
