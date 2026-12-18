@@ -1,5 +1,14 @@
 # APO Studio - checkpoint LAB 2 + morfologia LAB 3 (2026-11-21)
 
+## L3-001 — rozciąganie histogramu w zadanym zakresie
+
+Na polecenie użytkownika wdrożono `L3-001` przed formalnym odbiorem LAB2.
+`Lab 3 / Rozciąganie histogramu…` otwiera cztery pola zakresu ręcznego
+i korzysta z istniejącej LUT. Test Qt offscreen potwierdził walidację, powiązanie
+ze źródłem, nowy wynik, oba histogramy oraz zapis i ponowny odczyt PNG.
+Użytkownik zaakceptował zadanie. Status `ACCEPTED`.
+[Zapis odbioru](backlog/lab-03.md).
+
 ## Odbiór LAB3 zad. 3
 
 Użytkownik potwierdził akceptację morfologii przez prowadzącą. Maski 5×5 oraz

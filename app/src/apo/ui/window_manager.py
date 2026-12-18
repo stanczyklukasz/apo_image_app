@@ -88,6 +88,7 @@ class WindowManager(QObject):
             "operations": lambda *_, key=doc_id: self.show_operations(key),
             "lab2": lambda *_, key=doc_id: self.show_lab2(key),
             "lab3": lambda *_, key=doc_id: self.show_lab3(key),
+            "lab3_stretch": lambda *_, key=doc_id: self.show_operations(key, manual_stretch=True),
             "negate": lambda *_, key=doc_id: self.show_operations(key, "negate"),
             "requantize": lambda *_, key=doc_id: self.show_operations(key, "requantize"),
             "stretch": lambda *_, key=doc_id: self.show_operations(key, "stretch"),
@@ -286,14 +287,18 @@ class WindowManager(QObject):
         except ValueError as error:
             QMessageBox.warning(self.owner, "LUT", str(error))
 
-    def show_operations(self, document_id: UUID, operation: str | None = None) -> None:
+    def show_operations(
+        self, document_id: UUID, operation: str | None = None, *, manual_stretch: bool = False
+    ) -> None:
         def build() -> QWidget:
             doc = self.service.workspace.get(document_id)
-            tool = OperationsWindow(doc)
+            tool = OperationsWindow(doc, manual_stretch=manual_stretch)
             tool.requested.connect(self._on_operation)
             return tool
-        tool = self._show_tool(document_id, "operations", build)
-        if isinstance(tool, OperationsWindow) and operation is not None:
+
+        kind = "lab3_stretch" if manual_stretch else "operations"
+        tool = self._show_tool(document_id, kind, build)
+        if not manual_stretch and isinstance(tool, OperationsWindow) and operation is not None:
             index = tool.operation.findData(operation)
             if index >= 0:
                 tool.operation.setCurrentIndex(index)

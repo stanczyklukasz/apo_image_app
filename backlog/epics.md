@@ -72,7 +72,7 @@
 
 | Ticket | Zakres | Priorytet | Zależności | Status |
 |---|---|---|---|---|
-| L3-001 | Odbiór rozciągania i bezpośrednia akcja w menu | P0 | L2-015 | PARTIAL |
+| L3-001 | Rozciąganie i bezpośrednia akcja w menu | P0 | — | ACCEPTED |
 | L3-002 | Progowanie dwoma progami | P0 | L2-015 | NOT_STARTED |
 | L3-003 | Otsu | P0 | L1-009, L2-015 | NOT_STARTED |
 | L3-004 | Adaptacyjne progowanie | P0 | L2-015 | NOT_STARTED |

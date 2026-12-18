@@ -28,22 +28,21 @@ podajemy przyczynę w menu lub w krótkim komunikacie, np. „Najpierw utwórz m
 
 ### L3-001 — potwierdzenie istniejącego zakresu i skrót z menu
 
-- **Stan.** Ręczne `stretch_linear` oraz cztery pola `p1, p2, q3, q4`
-  już działają przez `Przekształcenia → Rozciąganie histogramu…`.
-  Próba Qt offscreen potwierdziła mapowanie `80–120 → 10–110`, osobny wynik
-  i otwarcie obu histogramów. Otwarty pozostaje odbiór Windows.
-- **Wykonanie.** Podpiąć `Lab 3 → Rozciąganie histogramu…` do tego samego
-  `OperationsWindow` i tej samej operacji. Po otwarciu z nowego wpisu
-  wyświetlić formularz w trybie tej operacji z od razu dostępnymi
-  czterema polami ręcznego zakresu. Wykorzystać istniejącą LUT
-  oraz obsługę wyniku. Ustalić w formularzu ręcznym
-  `p1 < p2`, `q3 < q4`, wszystkie granice w `0–255`. Obecna automatyczna
-  obsługa stałego obrazu wchodzi do regresji. Użytkownik określa oba
-  zakresy niezależnie, co pozwala też zawęzić i przesunąć zakres jasności.
-- **Odbiór.** Dla `[0,80,100,120,250]` i powyższych zakresów wynik to
-  `[10,10,60,110,110]`. Zademonstrować drugi zakres, błędną kolejność i
-  przypadek obrazu stałego. Otworzyć histogram źródła i wyniku przez istniejącą
-  akcję oraz zapisać wynik w Windows. [Kod punktowy](../app/src/apo/algorithms/point.py#L67)
+- **Stan.** `ACCEPTED` na podstawie akceptacji użytkownika. Akcja
+  `Lab 3 → Rozciąganie histogramu…` otwiera `OperationsWindow` w trybie
+  ręcznym. Formularz ma cztery pola w zakresie `0–255`. Komunikat przy
+  polach wyjaśnia naruszenie `p1 < p2` albo `q3 < q4` i blokuje wykonanie.
+  Użytkownik określa oba zakresy niezależnie, co pozwala też zawęzić i
+  przesunąć zakres jasności. Obliczenia wykonuje istniejąca ręczna LUT.
+  [Kod punktowy](../app/src/apo/algorithms/point.py#L67)
+- **Weryfikacja.** Test Qt offscreen potwierdza mapowanie
+  `[0,80,100,120,250] → [10,10,60,110,110]` dla zakresów `80–120 → 10–110`,
+  błędną kolejność granic, powiązanie ze źródłem, oba histogramy oraz zapis
+  i ponowny odczyt PNG. Regresja LAB1 obejmuje także automatyczny zakres
+  stałego obrazu. [Test GUI](../app/tests/test_lab3_ui.py)
+- **Scenariusz regresji na pulpicie Windows.** Wykonać powyższy przykład i zawężenie
+  `0–255 → 60–120`, pokazać komunikat dla równych granic, otworzyć oba
+  histogramy i zapisać nowy obraz.
 
 ## Z2. Segmentacja — 4 pkt
 

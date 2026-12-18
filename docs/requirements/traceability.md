@@ -46,6 +46,13 @@ Nie przedstawiaj napisania kodu jako pełnego zaliczenia zadania. GUI, QA Window
 
 Kod dla wszystkich pięciu zadań dodany w `algorithms/arithmetic.py`, `logic.py`, `filters.py` oraz `ui/lab2_window.py`; status **IMPLEMENTED_PENDING_WIN_GUI_QA**, nie ACCEPTED. Zobacz `docs/LAB2_IMPLEMENTATION_STATUS.md` i checklistę `docs/engineering/lab2-gui-smoke.md`. Status LAB1 funkcjonalnie zaakceptowany przez użytkownika, pełen GUI gate Windows nie wykonany.
 
+## LAB3 zadanie 1 — rozciąganie w zadanym zakresie
+
+`L3-001`: **ACCEPTED** przez użytkownika. Akcja w menu `Lab 3` otwiera
+cztery pola zakresu ręcznego. Test integracyjny Qt offscreen sprawdza
+walidację granic, mapowanie pikseli, histogramy źródła i wyniku oraz zapis
+i ponowny odczyt PNG. [Zapis odbioru](../../backlog/lab-03.md).
+
 ## LAB3 zadanie 3 — wdrożenie i odbiór
 
 L3-008..010: **ACCEPTED**. Użytkownik potwierdził odbiór przez prowadzącą.

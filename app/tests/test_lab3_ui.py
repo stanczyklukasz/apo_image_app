@@ -1,19 +1,21 @@
-"""LAB3 source-bound modal dialog and real worker/result integration."""
+"""LAB3 tools bound to their source documents with real worker integration."""
 
 from pathlib import Path
 
 import numpy as np
 import pytest
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QMenu, QWidget
+from PySide6.QtWidgets import QFileDialog, QMenu, QWidget
 from pytestqt.qtbot import QtBot
 
 from apo.application.open_image import OpenImage
 from apo.application.workspace_service import WorkspaceService
 from apo.infrastructure.image_io.opencv_reader import OpenCvImageReader
 from apo.infrastructure.image_io.qt_writer import QtImageWriter
+from apo.ui.histogram_window import HistogramWindow
 from apo.ui.lab3_window import Lab3Window
 from apo.ui.main_window import MainWindow
+from apo.ui.operations_window import OperationsWindow
 
 
 @pytest.fixture
@@ -27,6 +29,70 @@ def launcher(qtbot: QtBot) -> MainWindow:
     qtbot.addWidget(main, before_close_func=close_documents)
     main.show()
     return main
+
+
+def test_lab3_stretch_validates_bounds_and_saves_source_bound_result(
+    qtbot: QtBot, tmp_path: Path, launcher: MainWindow, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manager = launcher.manager
+    workspace = manager.service.workspace
+    source_path = tmp_path / "source.png"
+    peer_path = tmp_path / "peer.png"
+    pixels = np.array([[0, 80, 100, 120, 250]], dtype=np.uint8)
+    QtImageWriter().write(pixels, source_path)
+    QtImageWriter().write(np.full_like(pixels, 80), peer_path)
+    source = manager.open_path(source_path)
+    peer = manager.open_path(peer_path)
+
+    image = manager.images[source.document_id]
+    menu = next(action.menu() for action in image.menuBar().actions() if action.text() == "Lab 3")
+    assert isinstance(menu, QMenu)
+    stretch = next(
+        action for action in menu.actions() if action.text() == "Rozciąganie histogramu…"
+    )
+    stretch.trigger()
+    dialog = manager.tools[(source.document_id, "lab3_stretch")]
+    assert isinstance(dialog, OperationsWindow)
+    assert dialog.isVisible() and not dialog.isModal()
+    assert not dialog.auto.isVisible() and not dialog.operation.isVisible()
+    for field in (dialog.source_min, dialog.source_max, dialog.target_min, dialog.target_max):
+        assert field.isVisible() and field.isEnabled()
+        assert (field.minimum(), field.maximum()) == (0, 255)
+
+    dialog.source_min.setValue(120)
+    dialog.source_max.setValue(120)
+    assert not dialog.apply.isEnabled() and "źródła" in dialog.note.text()
+    dialog.source_min.setValue(80)
+    dialog.target_min.setValue(110)
+    dialog.target_max.setValue(10)
+    assert not dialog.apply.isEnabled() and "wyniku" in dialog.note.text()
+    dialog.apply.click()
+    assert not manager.busy and len(manager.images) == 2
+    dialog.target_min.setValue(10)
+    dialog.target_max.setValue(110)
+    assert dialog.apply.isEnabled() and not dialog.note.isVisible()
+    stretch.trigger()
+    assert manager.tools[(source.document_id, "lab3_stretch")] is dialog
+
+    manager.activate_context(peer.document_id)
+    dialog.apply.click()
+    qtbot.waitUntil(lambda: len(manager.images) == 3 and not manager.busy, timeout=15000)
+    result = workspace.active_document
+    assert result is not None and result.name == "source.png - rozciąganie liniowe"
+    expected = [[10, 10, 60, 110, 110]]
+    np.testing.assert_array_equal(result.pixels, expected)
+    np.testing.assert_array_equal(source.pixels, pixels)
+
+    for document, minimum in ((source, 0), (result, 10)):
+        manager.show_histogram(document.document_id)
+        histogram = manager.tools[(document.document_id, "histogram")]
+        assert isinstance(histogram, HistogramWindow)
+        assert histogram.isVisible() and f"min: {minimum}  |" in histogram.stats_label.text()
+
+    output = tmp_path / "result.png"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (str(output), "PNG (*.png)"))
+    manager.save_as(result.document_id)
+    np.testing.assert_array_equal(OpenCvImageReader().read(output), expected)
 
 
 def test_lab3_menu_runs_morphology_on_its_source(
@@ -46,7 +112,7 @@ def test_lab3_menu_runs_morphology_on_its_source(
     image = manager.images[source.document_id]
     menu = next(action.menu() for action in image.menuBar().actions() if action.text() == "Lab 3")
     assert isinstance(menu, QMenu)
-    menu.actions()[0].trigger()
+    next(action for action in menu.actions() if action.text() == "Morfologia…").trigger()
     dialog = manager.tools[(source.document_id, "lab3")]
     assert isinstance(dialog, Lab3Window)
     assert dialog.isVisible() and dialog.isModal()

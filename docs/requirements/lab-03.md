@@ -24,7 +24,7 @@ Szkieletyzacja obiektu na masce binarnej.
 
 | ID | Zakres | Warunek odbioru | Status |
 |---|---|---|---|
-| L3-001 | Przekształcenie p1-p2 → q3-q4 | Wartości graniczne, walidacja i wykres wej./wyj. | NOT_STARTED |
+| L3-001 | Przekształcenie p1-p2 → q3-q4 | Cztery granice, walidacja, histogramy źródła i wyniku, zapis | ACCEPTED |
 | L3-002 | Progowanie w dwóch progach | Test t1-1/t1/t2/t2+1 i walidacja t1<=t2 | NOT_STARTED |
 | L3-003 | Otsu | Test bimodalny, stały i remis progów | NOT_STARTED |
 | L3-004 | Adaptacyjne progowanie | Odd size, parametr C, test nierównego oświetlenia | NOT_STARTED |

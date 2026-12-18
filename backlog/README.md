@@ -58,11 +58,11 @@ użytkownika. [Polityka algorytmów](../docs/requirements/algorithm-policy.md) �
 1. **Stan bazowy.** W `L2-015` rozstrzygnąć rozbieżności W2 między kodem
    i śledzonymi testami, przywrócić pełną kolekcję pytest oraz wykonać
    oczekujący smoke Windows. Brak `kirsch_filter` i różnica 15/17 pozycji
-   selektora to stan odnotowany przy ostatnim przeglądzie. Dotychczasowy wyjątek
-   przed odbiorem LAB2 dotyczy wdrożonej morfologii.
+   selektora to stan odnotowany przy ostatnim przeglądzie. Użytkownik zezwolił
+   przed odbiorem LAB2 na morfologię oraz, osobnym poleceniem, na `L3-001`.
    [Checkpoint](../CHECKPOINT.md) · [Plan wydań](../docs/releases/release-plan.md)
-2. **LAB3 Z1.** Odebrać istniejące rozciąganie i podpiąć jedno bezpośrednie
-   wejście do tego samego narzędzia z `Lab 3`.
+2. **LAB3 Z1 — zamknięte.** Bezpośrednia akcja w menu `Lab 3` przeszła test
+   integracyjny, a użytkownik zaakceptował zadanie.
 3. **LAB3 Z2.** Domknąć opis GraphCut w `L3-005`. Wdrażać i sprawdzać po jednej
    akcji w kolejności: dwa progi, Otsu, adaptacyjne, GraphCut. Każda kończy się
    działającym wpisem menu i własnym przykładem testowym.
