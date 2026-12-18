@@ -9,6 +9,7 @@
 | DEC-09 | ACCEPTED (OS/termin) | Windows 11 x64; deadline LAB1 i LAB2: 2026-11-20 23:00 Europe/Warsaw. | Decyzja użytkownika |
 | DEC-06 | ACCEPTED | Segmentację grafową LAB3 realizujemy jako GrabCut według W3. Prostokąt inicjuje pierwszą maskę, a pędzle obiektu i tła pozwalają poprawić cztery klasy przed ponownym obliczeniem. | Informacja użytkownika o dopuszczeniu wariantu, W3 str. 13–14 |
 | DEC-07 | ACCEPTED | LAB4 zad. 1 mierzy jedną 8-spójną składową albo całą maskę. Stosuje momenty OpenCV do rzędu 3, pole pikselowe, obwód po odsłoniętych bokach pikseli i otoczkę wypukłą ich kwadratów. | Konwencja projektu. LAB4 zad. 1, W3 str. 9–12 i W4 str. 4 |
+| DEC-08 | ACCEPTED | LAB4 zad. 2 realizujemy jako detekcję prostych standardową transformatą Hougha. Jedna akcja przygotowuje krawędzie przez Canny, pozwala ustawić minimalną liczbę głosów i otwiera wynik w osobnym oknie. | PDF LAB4 zad. 2 i wybór użytkownika |
 | DEC-10 | ACCEPTED | Algorytmy LAB1 i LAB2 zad. 1 są ręczne. OpenCV dopuszczone od LAB2 zad. 2, w tym w LAB3 i LAB4. Integracja przy odczycie plików jest dozwolona. | PDF LAB1 i LAB2 (str. 1), doprecyzowanie użytkownika |
 | DEC-11 | ACCEPTED | Domyślny dark mode; light mode jako extra, nie blokuje releasu. | Decyzja użytkownika |
 | UX-01 | ACCEPTED | Fit, 100%, fullscreen, przyciski i skróty +/- , dowolna skala %, Ctrl+wheel, samo wheel = scroll; wiele widocznych obrazów obowiązkowe. Dla pary okien systemowych synchronizacja zoom/pan jest dodatkiem UX-001. | LAB1 zad.1 + rozszerzenia użytkownika |
@@ -23,7 +24,6 @@
 - **DEC-03:** dokładne przekształcenie operandów w trybie „bez wysycenia” LAB2. PDF podaje przykład zakresu 1–127, ale nie narzuca jednej uniwersalnej metody dla 2–5 obrazów.
 - **DEC-04:** prezentacja wyników ujemnych różnic (`signed` wewnętrznie, jawne mapowanie do widoku).
 - **DEC-05:** wybór trzech konkretnych macierzy Laplasjanu ze slajdów W2 i sposób prezentacji odpowiedzi ujemnych.
-- **DEC-08:** Hough albo inpainting (LAB4); **nie przyjmować Hougha jako zatwierdzonego**.
 
 ## Odbiór LAB4 zadanie 1 (2026-12-19)
 

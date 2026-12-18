@@ -14,6 +14,7 @@ from PySide6.QtCore import QObject, QRunnable, Signal
 
 from apo.algorithms.components import BinaryComponents, label_binary_components
 from apo.algorithms.grabcut import GrabCutResult
+from apo.algorithms.hough import HoughResult, detect_hough
 from apo.algorithms.object_features import ObjectFeatures, measure_object
 
 
@@ -25,7 +26,12 @@ class LabeledImageResult:
 
 type ImageAlgorithm = Callable[
     [NDArray[np.uint8]],
-    NDArray[np.uint8] | LabeledImageResult | GrabCutResult | BinaryComponents | ObjectFeatures,
+    NDArray[np.uint8]
+    | LabeledImageResult
+    | GrabCutResult
+    | BinaryComponents
+    | ObjectFeatures
+    | HoughResult,
 ]
 
 
@@ -72,3 +78,9 @@ class ObjectAnalysisJob(ImageOperationJob):
 class ObjectMeasurementJob(ImageOperationJob):
     def __init__(self, source_id: UUID, mask: NDArray[np.uint8]) -> None:
         super().__init__(source_id, "pomiar obiektu", mask, measure_object)
+
+
+class HoughJob(ImageOperationJob):
+    def __init__(self, source_id: UUID, pixels: NDArray[np.uint8], min_votes: int) -> None:
+        algorithm = partial(detect_hough, min_votes=min_votes)
+        super().__init__(source_id, f"Hough, próg {min_votes}", pixels, algorithm)

@@ -1,4 +1,4 @@
-"""Sprawdzenie wyboru obiektu i nakładki związanej z dokumentem źródłowym."""
+"""Testy narzędzi LAB4 związanych z dokumentem źródłowym."""
 
 import csv
 from pathlib import Path
@@ -13,6 +13,7 @@ from apo.application.workspace_service import WorkspaceService
 from apo.infrastructure.image_io.opencv_reader import OpenCvImageReader
 from apo.infrastructure.image_io.qt_writer import QtImageWriter
 from apo.infrastructure.object_report_csv import write_object_report
+from apo.ui.hough_window import HoughWindow
 from apo.ui.main_window import MainWindow
 from apo.ui.object_features_window import ObjectFeaturesWindow
 
@@ -125,6 +126,58 @@ def test_lab4_selects_and_highlights_object_from_the_source_document(
         manager.close_image(source.document_id)
         qtbot.waitUntil(lambda: not manager.busy and not manager.tools, timeout=15000)
         assert not manager.images
+    finally:
+        qtbot.waitUntil(lambda: not manager.busy, timeout=15000)
+        manager.close_all()
+
+
+def test_lab4_hough_from_menu_creates_result_for_the_source(qtbot: QtBot, tmp_path: Path) -> None:
+    writer = QtImageWriter()
+    workspace = WorkspaceService(OpenImage(OpenCvImageReader()), writer)
+    main = MainWindow(workspace)
+    qtbot.addWidget(main)
+    main.show()
+    manager = main.manager
+    sample_path = Path(__file__).resolve().parents[2] / "resources" / "lab4" / "hough_proste.png"
+    peer_path = tmp_path / "empty.png"
+    writer.write(np.zeros((96, 96), dtype=np.uint8), peer_path)
+    source = manager.open_path(sample_path)
+    source_pixels = source.pixels.copy()
+    peer = manager.open_path(peer_path)
+    image = manager.images[source.document_id]
+
+    try:
+        menu = next(
+            action.menu() for action in image.menuBar().actions() if action.text() == "Lab 4"
+        )
+        assert isinstance(menu, QMenu)
+        next(
+            action for action in menu.actions() if action.text() == "Detekcja prostych (Hough)…"
+        ).trigger()
+        tool = manager.tools[(source.document_id, "hough")]
+        assert isinstance(tool, HoughWindow) and not tool.isModal()
+        default_votes = tool.min_votes.value()
+        manager.activate_context(peer.document_id)
+
+        tool.min_votes.setValue(tool.min_votes.maximum())
+        tool.apply.click()
+        assert not tool.apply.isEnabled()
+        qtbot.waitUntil(tool.apply.isEnabled, timeout=15000)
+        assert "Brak wykrytych prostych" in tool.status.text()
+        assert len(manager.images) == 2
+
+        tool.min_votes.setValue(default_votes)
+        tool.apply.click()
+        qtbot.waitUntil(tool.apply.isEnabled, timeout=15000)
+        assert tool.status.text().startswith("Liczba wykrytych prostych:")
+        (result_id,) = manager.images.keys() - {source.document_id, peer.document_id}
+        result = workspace.workspace.get(result_id)
+        assert result.name.startswith(source.name) and result.pixels.shape == source.pixels.shape
+        assert 96 in result.pixels and 255 in result.pixels
+        output_path = tmp_path / "hough.png"
+        workspace.save(result_id, output_path)
+        np.testing.assert_array_equal(manager.open_path(output_path).pixels, result.pixels)
+        np.testing.assert_array_equal(source.pixels, source_pixels)
     finally:
         qtbot.waitUntil(lambda: not manager.busy, timeout=15000)
         manager.close_all()

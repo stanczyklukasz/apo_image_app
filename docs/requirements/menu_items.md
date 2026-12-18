@@ -25,7 +25,7 @@ Launcher pokazuje listę dokumentów; nie zawiera centralnego obszaru obrazów a
 - **Progowanie LAB1:** próg w bezpośrednim kontekście **widocznego ręcznego histogramu**; wynik jako nowe ImageWindow.
 - **LAB2:** operacje arytmetyczne 2–5 operandów, logiczne, wygładzanie, maski Laplasjanu/Sobela/Kirscha, mediana, Canny; walidacja rozmiarów, typów i parametrów.
 - **LAB3:** rozciąganie zakresu, progowanie dwoma progami/Otsu/adaptacyjne/GraphCut, morfologia, szkielet.
-- **LAB4:** cechy obiektów i eksport, Hough lub inpainting (wybór pozostaje otwarty).
+- **LAB4:** `Cechy obiektu…` z eksportem CSV i `Detekcja prostych (Hough)…`.
 
 ## Prawda o obecnym GUI
 

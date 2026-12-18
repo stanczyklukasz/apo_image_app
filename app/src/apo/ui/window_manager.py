@@ -22,6 +22,7 @@ from apo.algorithms.components import BinaryComponents
 from apo.algorithms.filters import canny, convolution, kirsch_filter, median_filter, sobel_gradient
 from apo.algorithms.grabcut import GrabCutRectangle, GrabCutResult, grabcut
 from apo.algorithms.histogram import count_histogram
+from apo.algorithms.hough import HoughResult
 from apo.algorithms.logic import bitwise_not, bitwise_pair, mask_to_8bit, mask_to_binary
 from apo.algorithms.object_features import ObjectFeatures
 from apo.algorithms.point import (
@@ -45,12 +46,14 @@ from apo.ui.adaptive_threshold_window import AdaptiveThresholdWindow
 from apo.ui.channel_histogram_window import ChannelHistogramWindow
 from apo.ui.grabcut_window import GrabCutWindow
 from apo.ui.histogram_window import HistogramWindow
+from apo.ui.hough_window import HoughWindow
 from apo.ui.image_window import ImageWindow
 from apo.ui.lab2_window import Lab2Window
 from apo.ui.lab3_window import Lab3Window
 from apo.ui.lut_dialog import LutDialog
 from apo.ui.object_features_window import ObjectFeaturesWindow
 from apo.ui.operation_worker import (
+    HoughJob,
     ImageAlgorithm,
     ImageOperationJob,
     LabeledImageResult,
@@ -115,6 +118,7 @@ class WindowManager(QObject):
             "adaptive_threshold": lambda *_, key=doc_id: self.show_adaptive_threshold(key),
             "grabcut": lambda *_, key=doc_id: self.show_grabcut(key),
             "object_features": lambda *_, key=doc_id: self.show_object_features(key),
+            "hough": lambda *_, key=doc_id: self.show_hough(key),
             "skeletonize": lambda *_, key=doc_id: self.run_algorithm(
                 key, "szkieletyzacja", skeletonize
             ),
@@ -618,6 +622,32 @@ class WindowManager(QObject):
         else:
             tool.status.setText(f"Zapisano {path.name}.")
 
+    def show_hough(self, document_id: UUID) -> None:
+        if document_id not in self.images:
+            return
+        document = self.service.workspace.get(document_id)
+
+        def build() -> QWidget:
+            dialog = HoughWindow(document)
+            dialog.requested.connect(self._on_hough_request)
+            return dialog
+
+        self._show_tool(document_id, "hough", build)
+
+    def _on_hough_request(self, document_id: UUID, min_votes: int) -> None:
+        tool = self.tools.get((document_id, "hough"))
+        if document_id not in self.images or not isinstance(tool, HoughWindow):
+            return
+        document = self.service.workspace.get(document_id)
+        job = HoughJob(document_id, document.pixels, min_votes)
+        tool.begin_job(job.token)
+        self._start_job(job)
+
+    def _finish_hough(self, source_id: UUID, token: UUID, message: str) -> None:
+        tool = self.tools.get((source_id, "hough"))
+        if isinstance(tool, HoughWindow):
+            tool.finish_job(token, message)
+
     def run_algorithm(self, source_id: UUID, label: str, algorithm: ImageAlgorithm) -> None:
         if source_id not in self.images:
             return
@@ -642,6 +672,17 @@ class WindowManager(QObject):
             self._finish_object_analysis(source_id, token, pixels)
         elif isinstance(pixels, ObjectFeatures):
             self._finish_object_measurement(source_id, token, pixels)
+        elif isinstance(pixels, HoughResult):
+            if source_id in self.images:
+                message = "Brak wykrytych prostych. Zmniejsz minimalną liczbę głosów."
+                if pixels.line_count:
+                    try:
+                        result = self._operation_service.add_result(source_id, label, pixels.pixels)
+                        self._add_image(result)
+                        message = f"Liczba wykrytych prostych: {pixels.line_count}."
+                    except (ValueError, KeyError) as error:
+                        message = str(error)
+                self._finish_hough(source_id, token, message)
         elif source_id in self.images:
             try:
                 if isinstance(pixels, GrabCutResult):
@@ -666,6 +707,10 @@ class WindowManager(QObject):
             return
         if isinstance(job, ObjectMeasurementJob):
             self._finish_object_measurement(job.source_id, token, str(message))
+            self.changed.emit()
+            return
+        if isinstance(job, HoughJob):
+            self._finish_hough(job.source_id, token, str(message))
             self.changed.emit()
             return
         if job is not None:

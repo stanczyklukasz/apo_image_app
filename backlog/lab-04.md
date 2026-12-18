@@ -17,9 +17,8 @@ jedną zaawansowaną operację obrazową. Użytkownik zamknął zadanie 1
    do rzędu 3, pole pikselowe i obwód po odsłoniętych bokach pikseli.
 3. **`L4-005`–`L4-006`** dodają eksport CSV i próby na figurach oraz
    znakach wskazanych w PDF.
-4. **`L4-007`–`L4-008`** dostarczają jedną funkcję z zad. 2.
-   W `DEC-08` proponujemy Hougha, ponieważ korzysta z istniejącej
-   mapy krawędzi Canny i ma prosty scenariusz odbioru.
+4. **`L4-007`–`L4-008`** dostarczają detekcję prostych zgodnie z `DEC-08`.
+   Canny i Hough działają w jednej akcji.
 5. **`L4-009`** kończy odbiór obu zadań i sprawdza cały przepływ od
    maski LAB3 do pliku otwartego w Excelu.
 
@@ -33,12 +32,7 @@ liczb od sprawdzenia działania na danych użytkownika.
 | Polecenie | Ścieżka użytkownika |
 |---|---|
 | Cechy obiektu… | Otwórz maskę → wybierz akcję → sprawdź zaznaczenie i pomiary → `Zapisz CSV…`. Domyślny wybór pozwala od razu obejrzeć wynik. |
-| Detekcja linii (Hough)… | Otwórz mapę krawędzi lub użyj wyniku Canny z LAB2 → wybierz akcję → ustaw próg głosów → `Wykonaj - nowy obraz`. |
-
-Druga pozycja jest propozycją dla `DEC-08`. Po wybraniu inpaintingu w tym
-samym miejscu byłaby akcja `Uzupełnij ubytek…`. Każde zadanie prowadzi do
-jednego narzędzia. Okno pomiarów zawiera tabelę i eksport, a źródło pozostaje
-widoczne obok.
+| Detekcja prostych (Hough)… | Otwórz obraz → wybierz akcję → ustaw próg głosów → `Wykonaj - nowy obraz`. |
 
 ## Z1. Cechy obiektu binarnego — 3 pkt
 
@@ -163,52 +157,26 @@ W wariancie inpaintingu rekonstruujemy fragment wskazany maską.
 | Obsługa | Możemy wywołać Canny w tym samym narzędziu, pokazać jedną kontrolkę minimalnej liczby głosów i otworzyć wynik obok źródła. | Z gotową maską wystarczy wskazać drugi obraz. Bez gotowej maski potrzeba zaznaczania ubytku, podglądu i czyszczenia zaznaczenia. |
 | Test i pokaz | Na obrazie z prostymi o znanym położeniu sprawdzamy kąt i położenie z tolerancją. Na zdjęciu pokazujemy np. krawędzie okna. Próg głosów wpływa na liczbę wykryć. | Na obrazie z dodaną rysą porównujemy rekonstrukcję z oryginałem i sprawdzamy zachowanie pikseli poza maską. Na zdjęciu oceniamy też wizualnie wynik. |
 
-Przy priorytecie prostego przepływu w obecnym GUI rekomendacja to
-Hough z przygotowaniem krawędzi w tej samej akcji. Inpainting ma
-krótszy etap obliczeń, gdy użytkownik dysponuje gotową maską.
-Wybrany wariant zapiszemy w `DEC-08`.
+Użytkownik wybrał Hougha z przygotowaniem krawędzi w tej samej akcji.
+[DEC-08](../docs/decisions/decision-log.md)
 
-### L4-007 — wybór i algorytm
+### L4-007 — detekcja prostych
 
-**Rekomendacja dla `DEC-08`.** Wybrać detekcję prostych transformatą
-Hougha. Wynik można przetestować na narysowanych liniach o znanym
-położeniu i na już dostępnej mapie krawędzi Canny. W4 wymienia
-transformatę Hougha także jako temat mini-projektu. Zakres tego ticketu
-wynika z instrukcji LAB4 i obejmuje detekcję prostych.
-
-1. Przyjąć mapę krawędzi `uint8` w kodowaniu `0/1` lub `0/255`.
-   Wywołać `cv2.HoughLines` na jej kopii z krokiem `rho=1` px,
-   krokiem kąta `theta=pi/180` i przedziałem `[0, pi)`.
-2. Przekazać próg o jeden mniejszy od minimalnej liczby głosów z formularza,
-   aby zachować regułę „co najmniej”. W próbie z ośmioma jasnymi pikselami
-   w wierszu wywołanie z progiem 7 zwróciło linię, a z progiem 8 jej
-   nie zwróciło. Przeliczyć wykryte pary `(rho, theta)` na odcinki
-   przycięte do obrazu. [Dokumentacja HoughLines](https://docs.opencv.org/5.0/js_tutorials/js_imgproc/js_houghlines/js_houghlines.html)
-3. Porównać wykryte linie z pozycjami wzorcowymi. Na dłuższych odcinkach
-   kontrolnych zapisać tolerancję kąta i odległości zależną od
-   rozdzielczości akumulatora. Sprawdzić linie poziome, pionowe, skośne
-   i przecinające się, pustą mapę i próg, który odrzuca wszystkie linie.
+Canny z progami 50 i 150 tworzy mapę krawędzi. `cv2.HoughLines` wykrywa
+proste z krokiem 1 px i 1°. OpenCV przyjmuje próg o jeden mniejszy,
+żeby w interfejsie minimalna liczba głosów była progiem włącznie.
+Wyniki `(rho, theta)` są rysowane z przycięciem do granic obrazu.
+Testy sprawdzają trzy orientacje, granicę głosów, pustą mapę i odczyt
+obrazu w szarości, RGB lub RGBA.
 
 ### L4-008 — formularz i zapis wyniku
 
-- W małym oknie pokazać źródło i `Minimalna liczba głosów`. Dla obrazu
-  w skali szarości podpowiedzieć użycie istniejącego Canny z LAB2.
-  Parametry kroku akumulatora mają wartości domyślne opisane w instrukcji.
-- Wykonać obliczenia w tle. Linie nałożyć w wyróżniającej się szarości na
-  kopię czarno-białej mapy krawędzi i otworzyć jako osobny wynik
-  `uint8` o wymiarach źródła. Pozwala to zapisać linie przez standardowy
-  zapis obrazu i zachować kontrakt istniejącego `OperationService`.
-  Podać liczbę wykrytych linii. Przy zerowym wyniku pokazać komunikat
-  i pozwolić zmienić próg w tym samym formularzu.
-
-**Jeżeli wybrany zostanie inpainting**, odpowiednio zmienić zakres
-`L4-007` i `L4-008`. Użyć `cv2.inpaint` z maską ubytku 0/255,
-dodatnim promieniem i wybraną metodą, np. `INPAINT_TELEA`. W3 na str. 14–15
-opisuje metody i biblioteczne przykłady. Jedno narzędzie ma pozwolić
-zaznaczyć ubytek, wyczyścić zaznaczenie i utworzyć nowy obraz.
-Odbiór na syntetycznej rysie z dostępnym oryginałem i na zdjęciu,
-ze sprawdzeniem pikseli poza maską i odrzucenia maski całkowitej.
-[Dokumentacja inpaint](https://docs.opencv.org/5.0.0-alpha/d7/d8b/group__photo__inpaint.html)
+Okno pokazuje źródło, próg i liczbę wykrytych prostych. Obliczenia
+działają w tle. Wynik z białymi prostymi na szarej mapie krawędzi
+otwiera się w nowym oknie i podlega standardowemu zapisowi obrazu.
+Test GUI uruchamia funkcję z menu, zmienia próg przy pustym wyniku
+oraz zapisuje i ponownie otwiera wynik.
+[Scenariusz pokazu](../docs/LAB4_ZADANIE_2_POKAZ.md)
 
 ## L4-009 — odbiór LAB4
 

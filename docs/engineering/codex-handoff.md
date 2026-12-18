@@ -2,9 +2,8 @@
 
 Użytkownik zamknął odbiór LAB3, w tym Otsu. Materiały demonstracyjne
 LAB3 dostarczy prowadząca. Aktywny zakres to [LAB4](../../backlog/lab-04.md).
-Użytkownik zamknął zadanie 1. Dla zadania 2 porównujemy detekcję
-prostych Hougha i inpainting. Wybór metody zapisujemy w `DEC-08`
-po decyzji użytkownika. [Checkpoint](../../CHECKPOINT.md)
+Użytkownik zamknął zadanie 1 i wybrał Hougha do zadania 2 w `DEC-08`.
+Obie funkcje LAB4 są gotowe do pokazu. [Checkpoint](../../CHECKPOINT.md)
 
 ## Kontekst odbioru LAB2 i morfologii LAB3
 

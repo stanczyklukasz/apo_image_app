@@ -11,7 +11,7 @@
 | DEC-05 | WYSOKI | Które dokładnie trzy maski Laplasjanu z W2 mają być zaimplementowane i jak mapować wyniki ujemne do 8 bitów? | Przepisać trzy macierze z W2 pod okiem prowadzącej, przetestować jawnie; gotowa `cv2.Laplacian` jest dopuszczona w LAB2 zad.3, ale trzy konkretne maski mają być zgodne z W2. | L2-009 |
 | DEC-06 | ZAMKNIĘTY | Czy LAB3 „GraphCut” dopuszcza GrabCut pokazany we W3? | Projekt stosuje `cv2.grabCut` z prostokątem i maską poprawek. | brak |
 | DEC-07 | ZAMKNIĘTY | Jakie rzędy momentów i jaką konwencję obwodu przyjąć? PDF pozostawia wybór definicji pomiaru. | Momenty zwykłe, centralne i znormalizowane do rzędu 3. Pole jako liczba pikseli, obwód po ich odsłoniętych bokach i wypukła otoczka ich kwadratów. Wybór pojedynczej składowej lub całej maski. | brak |
-| DEC-08 | NISKI | Czy wybór Hougha w LAB4 zad. 2 jest zatwierdzony? | `cv2.HoughLines` na mapie krawędzi Canny, z progiem głosów i podglądem linii. | L4-007 |
+| DEC-08 | ZAMKNIĘTY | Czy wybór Hougha w LAB4 zad. 2 jest zatwierdzony? | Użytkownik wybrał Hougha. Jedna akcja przygotowuje Canny, przyjmuje próg głosów i pokazuje proste. | brak |
 | DEC-09 | ZAMKNIĘTY (OS/termin) | Na jakim systemie ma działać wersja wykonywalna z LAB6 i jaki jest termin każdego oddania? | Windows 11 x64 zatwierdzony; deadline LAB1/LAB2 2026-11-20 23:00. Test pakowania pozostaje. | brak (OS/termin) |
 | DEC-10 | ZAMKNIĘTY | Od którego zadania wolno stosować gotowe funkcje OpenCV? | LAB2 z2–5, LAB3 i LAB4. LAB1 i LAB2 z1 są ręczne. | brak |
 | DEC-11 | ZAMKNIĘTY | Czy ma być opcja Light Mode, czy dark-only do LAB6? | Dark-only do zamknięcia LAB4/5, temat light jako backlog bonusowy. | brak |
@@ -33,4 +33,4 @@
 
 ## Jak odpowiadać
 
-Pytania DEC-01, DEC-02, DEC-06, DEC-07, DEC-09, DEC-10 i DEC-11 są zamknięte. Pozostałe wymagają odpowiedzi przed implementacją funkcji zależnej. Wszelkie uzgodnienia przenieść do ADR i testów zanim powstanie algorytm.
+Pytania DEC-01, DEC-02, DEC-06, DEC-07, DEC-08, DEC-09, DEC-10 i DEC-11 są zamknięte. Pozostałe wymagają odpowiedzi przed implementacją funkcji zależnej. Wszelkie uzgodnienia przenieść do ADR i testów zanim powstanie algorytm.

@@ -61,9 +61,9 @@ w tym w LAB3 i LAB4. Chronione algorytmy LAB1 i LAB2 zad. 1 są ręczne.
 2. **LAB4 Z1.** Użytkownik zamknął `L4-001`–`L4-006` 2026-12-19.
    Jedno okno pozwala wybrać obiekt, odczytać cechy i zapisać CSV.
    [Scenariusz pokazu i maski](../docs/LAB4_ZADANIE_1_POKAZ.md)
-3. **LAB4 Z2.** Porównać obie opcje i zapisać wybór w `DEC-08`.
-   Po wdrożeniu wybranej funkcji wykonać regresję i odbiór LAB4.
-   [Porównanie](lab-04.md#porównanie-wariantów)
+3. **LAB4 Z2.** Użytkownik wybrał Hougha w `DEC-08`. Detekcja jest
+   wdrożona w jednej akcji menu, z testami i wzorcem linii.
+   [Scenariusz pokazu](../docs/LAB4_ZADANIE_2_POKAZ.md)
 
 `L2-015` pozostaje odrębnym zadaniem. W2 wymaga uzgodnienia wariantów
 wyostrzania, wygładzania i Sobela oraz selektora operacji. Pełny pytest

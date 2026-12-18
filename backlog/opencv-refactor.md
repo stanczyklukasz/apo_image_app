@@ -76,7 +76,7 @@ kryteriów demonstracyjnych dla Z4.
 | `L4-001` · obiekt | `cv2.connectedComponentsWithStats` z sąsiedztwem 8 i statystykami obszaru. Zachować wybór jednej składowej lub całej maski w tym samym oknie. | Dwukropek jako całość, dwie osobne składowe, piksele po przekątnej, tło i obie polaryzacje. |
 | `L4-002–004` · cechy | `cv2.moments(mask, binaryImage=True)`, pole z `m00`, otoczka z narożników pikseli przez `cv2.convexHull` i `cv2.contourArea`. Obwód według `DEC-07` to `4*A - 2*liczba_par_bokiem`. | Ręczne wartości kontrolne dla prostokąta, piksela i ramki. Testy przesunięcia, obrotu i skali. |
 | `L4-005–006` · eksport i przykłady | W jednym oknie wynik cech i przycisk `Zapisz CSV…`. Zachować format dla polskiego Excela i przykłady figur oraz znaków. | Eksport zgodny z tabelą, próba importu i weryfikacja jednostek. |
-| `L4-007–008` · drugie zadanie | Propozycja do `DEC-08` to `cv2.HoughLines` na mapie krawędzi, z krokiem 1 px i 1°. Jeśli wybrany zostanie inpainting, użyć `cv2.inpaint` z maską ubytku, np. `INPAINT_TELEA`. Jedna pozycja menu odpowiada wybranej metodzie. | Dla Hougha testy orientacji, granicy liczby głosów i braku detekcji. Dla inpaintingu test rysy, walidacja maski i zachowanie pikseli poza ubytkiem. |
+| `L4-007–008` · drugie zadanie | Zgodnie z `DEC-08`, Canny i `cv2.HoughLines` z krokiem 1 px i 1° w jednej pozycji menu. | Testy orientacji, granicy liczby głosów, braku detekcji i zapisu wyniku. |
 
 [Szczegóły LAB4](lab-04.md) · [OpenCV analiza kształtów](https://docs.opencv.org/4.x/d3/dc0/group__imgproc__shape.html) · [OpenCV Hough](https://docs.opencv.org/5.0/js_tutorials/js_imgproc/js_houghlines/js_houghlines.html)
 

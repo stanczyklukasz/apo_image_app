@@ -7,9 +7,17 @@ Użytkownik zaakceptował Otsu (`L3-003`) i zamknął odbiór LAB3
 ponieważ materiały dostarczy prowadząca. Jest to odbiór projektu w
 backlogu. Tag `v0.3.0` nie został utworzony.
 
-Użytkownik zamknął LAB4 zad. 1 2026-12-19. Wybór metody do zad. 2
-jest otwarty w `DEC-08`. Rozbieżności W2 opisuje `L2-015`.
+Użytkownik zamknął LAB4 zad. 1 2026-12-19 i wybrał transformatę Hougha
+do zad. 2 w `DEC-08`. Rozbieżności W2 opisuje `L2-015`.
 [Plan LAB4](backlog/lab-04.md)
+
+## L4-007–008 — LAB4 zadanie 2
+
+`Lab 4 / Detekcja prostych (Hough)…` przygotowuje Canny i wykrywa
+proste według minimalnej liczby głosów. Białe proste i szare krawędzie
+są widoczne w nowym obrazie, który można zapisać z menu `Plik`.
+Przeszło 21 testów GUI Windows i 292 testy regresji Qt po pominięciu
+dwóch znanych plików W2. [Scenariusz pokazu i obraz wzorcowy](docs/LAB4_ZADANIE_2_POKAZ.md)
 
 ## L4-001–006 — LAB4 zadanie 1
 

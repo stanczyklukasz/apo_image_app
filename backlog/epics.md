@@ -100,8 +100,8 @@
 | L4-004 | Współczynniki kształtu i tabela wyników | P0 | L4-002, L4-003 | ACCEPTED |
 | L4-005 | Tekstowy eksport do Excela | P0 | L4-004 | ACCEPTED |
 | L4-006 | Znaki i figury binarne | P0 | L4-004 | ACCEPTED |
-| L4-007 | Algorytm zaawansowany z LAB4 Z2 | P0 | L3-013, DEC-08 | NOT_STARTED |
-| L4-008 | Narzędzie i wynik LAB4 Z2 | P0 | L4-007 | NOT_STARTED |
+| L4-007 | Detekcja prostych Hougha | P0 | L3-013, DEC-08 | TESTED |
+| L4-008 | Narzędzie Hougha i zapis wyniku | P0 | L4-007 | TESTED |
 | L4-009 | Odbiór i tag LAB4 | P0 | L4-005, L4-006, L4-008 | NOT_STARTED |
 
 ## LAB5 — 6 zadań

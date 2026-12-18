@@ -80,4 +80,9 @@ CSV zawiera źródło, wybór, polaryzację i cechy. Stosuje UTF-8 z BOM,
 separator średnik i przecinek dziesiętny. Jednostki są w nagłówkach
 cech wymiarowych. [Wzorce oraz scenariusz pokazu](../LAB4_ZADANIE_1_POKAZ.md)
 
-W LAB4 zad.2 wybór zgodnie z PDF to **Hough albo inpainting**. Proponowany **Hough prostych**: ręczna akumulacja `ρ = x cosθ + y sinθ`, kolejne biny `ρ/θ`, lokalne maksima, rysowanie wyznaczonych prostych na nowym obrazie. Interfejs parametry progu i rozdzielczości siatki. Hough stanowi propozycję wyboru do zatwierdzenia.
+W LAB4 zad. 2 zgodnie z `DEC-08` stosujemy Canny z progami 50 i 150
+oraz `cv2.HoughLines` z krokiem 1 px i 1°. Proste opisujemy równaniem
+`ρ = x cosθ + y sinθ`. Formularz przyjmuje minimalną liczbę głosów
+włącznie, więc do OpenCV przekazujemy próg o jeden mniejszy. Wynik
+łączy szare krawędzie Canny i białe proste przycięte do granic obrazu.
+[Scenariusz pokazu](../LAB4_ZADANIE_2_POKAZ.md)

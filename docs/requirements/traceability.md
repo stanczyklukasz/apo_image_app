@@ -19,7 +19,7 @@ Stan bazowy `feat_apo1` przed implementacją LAB1_NATIVE (kolumna „Stan bazowy
 | L3-3 | LAB3 z3 2 | 4 morfologie x 2 maski | ACCEPTED | L3-008..L3-010 | 8 kombinacji |
 | L3-4 | LAB3 z4 1 | Szkieletyzacja | ACCEPTED | L3-011 | Spójność, otwór, blok 2×2 i osobna maska PNG |
 | L4-1 | LAB4 z1 3 | momenty/obwód/cechy/eksport/figury | ACCEPTED | L4-001..L4-006 | Testy cech na sześciu maskach oraz test Qt wyboru i eksportu CSV |
-| L4-2 | LAB4 z2 2 | Hough albo inpainting | NOT_STARTED | L4-007;L4-008 | Pokaz wybranego wariantu i wyniki testów |
+| L4-2 | LAB4 z2 2 | Detekcja prostych Hougha według DEC-08 | TESTED | L4-007;L4-008 | Testy orientacji, progu i nowego obrazu z zapisem PNG |
 | L5-1 | LAB5 pkt1 | testy wzajemne max12 | NOT_STARTED | L5-001..L5-003 | protokół testów i poprawki |
 | L5-2 | LAB5 pkt2-3 | prezentacja i opis | NOT_STARTED | L5-004;L5-005 | scenariusz + slajdy/film/dokument |
 | L6-1 | LAB6 pkt1-2 | dokumentacja + źródło + exe + Teams | NOT_STARTED | L6-001..L6-006 | archiwum + instalacja test + potwierdzenie oddania |
