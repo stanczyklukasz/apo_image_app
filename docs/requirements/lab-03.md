@@ -27,7 +27,7 @@ Szkieletyzacja obiektu na masce binarnej.
 | L3-001 | Przekształcenie p1-p2 → q3-q4 | Cztery granice, walidacja, histogramy źródła i wyniku, zapis | ACCEPTED |
 | L3-002 | Progowanie w dwóch progach | Test t1-1/t1/t2/t2+1, walidacja t1<=t2, histogram i zapis maski | ACCEPTED |
 | L3-003 | Otsu | Test bimodalny, stały i remis progów, próg w nazwie wyniku i zapis maski | IMPLEMENTED_PENDING_WIN_GUI_QA |
-| L3-004 | Adaptacyjne progowanie | Odd size, parametr C, test nierównego oświetlenia | NOT_STARTED |
+| L3-004 | Adaptacyjne progowanie | Średnia i Gauss, nieparzyste okno, parametr C, polaryzacja, maska PNG, test nierównego oświetlenia | IMPLEMENTED_PENDING_WIN_GUI_QA |
 | L3-005 | Specyfikacja segmentacji grafowej | Wariant, wejście, znaczniki, wynik i ograniczenia ustalone w DEC-06 | NOT_STARTED |
 | L3-006 | Algorytm wybrany w DEC-06 | Poprawny przekrój dla klasycznego GraphCut albo poprawna segmentacja przez `cv2.grabCut` w dopuszczonym wariancie | NOT_STARTED |
 | L3-007 | GraphCut GUI/ROI/seed + wynik | Poprawna segmentacja na minimum 2 obrazach, praca w tle, braki seed walidowane | NOT_STARTED |

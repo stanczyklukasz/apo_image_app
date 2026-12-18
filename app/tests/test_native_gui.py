@@ -13,6 +13,7 @@ from apo.infrastructure.image_io.opencv_reader import OpenCvImageReader
 from apo.infrastructure.image_io.qt_writer import QtImageWriter
 from apo.ui.histogram_window import HistogramWindow
 from apo.ui.channel_histogram_window import ChannelHistogramWindow
+from apo.ui.lab2_window import Lab2Window
 from apo.ui.lut_dialog import LutDialog
 from apo.ui.main_window import MainWindow
 
@@ -22,6 +23,31 @@ def launcher(qtbot: QtBot) -> MainWindow:
     qtbot.addWidget(main)
     main.show()
     return main
+
+
+def test_lab2_runs_selected_kirsch_direction_on_source(qtbot: QtBot, tmp_path: Path) -> None:
+    main = launcher(qtbot)
+    source_path = tmp_path / "kirsch.png"
+    pixels = np.zeros((3, 3), dtype=np.uint8)
+    pixels[0, 1] = 10
+    QtImageWriter().write(pixels, source_path)
+    manager = main.manager
+    source = manager.open_path(source_path)
+    try:
+        manager.show_lab2(source.document_id)
+        dialog = manager.tools[(source.document_id, "lab2")]
+        assert isinstance(dialog, Lab2Window)
+        dialog.operation.setCurrentIndex(dialog.operation.findData("filter"))
+        dialog.kernel.setCurrentIndex(dialog.kernel.findData("kirsch_n"))
+        dialog.apply.click()
+
+        qtbot.waitUntil(lambda: len(manager.images) == 2 and not manager.busy, timeout=15000)
+        result = manager.service.workspace.active_document
+        assert result is not None and result.name == "kirsch.png - Kirsch - kierunek N"
+        assert result.pixels[1, 1] == 50
+        np.testing.assert_array_equal(source.pixels, pixels)
+    finally:
+        manager.close_all()
 
 
 def test_histogram_is_modeless_and_pinned_to_selected_document(qtbot: QtBot, tmp_path: Path) -> None:

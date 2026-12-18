@@ -10,6 +10,7 @@ from apo.algorithms.filters import (
     canny,
     convolution,
     get_kernel,
+    kirsch_filter,
     median_filter,
     sobel_gradient,
 )
@@ -49,6 +50,38 @@ def test_sobel_kirsch_laplace_work_and_preserve_dtype():
         assert result.dtype == np.uint8 and result.shape == img.shape
     assert sobel_gradient(img)[4, 4] > 0
     assert sobel_gradient(np.zeros_like(img)).max() == 0
+
+
+@pytest.mark.parametrize("direction", ["NW", "N", "NE", "E", "SE", "S", "SW", "W"])
+def test_kirsch_filter_selects_direction(direction: str) -> None:
+    source = np.zeros((3, 3), dtype=np.uint8)
+    source[0, 1] = 10
+    original = source.copy()
+
+    mask = kirsch_filter(source, direction)
+
+    expected_center = 50 if direction in ("NW", "N", "NE") else 30
+    assert mask[1, 1] == expected_center
+    assert mask.shape == source.shape and mask.dtype == np.uint8
+    np.testing.assert_array_equal(source, original)
+
+
+@pytest.mark.parametrize(
+    ("border", "expected_corner"), [("reflect", 0), ("constant_input", 90), ("constant_output", 17)]
+)
+def test_kirsch_filter_preserves_border_policy(border: str, expected_corner: int) -> None:
+    source = np.full((3, 3), 10, dtype=np.uint8)
+    value = 0 if border == "constant_input" else 17
+
+    result = kirsch_filter(source, "N", border=border, value=value)
+
+    assert result[0, 0] == expected_corner
+    assert result[1, 1] == 0
+
+
+def test_kirsch_filter_rejects_non_kirsch_direction() -> None:
+    with pytest.raises(ValueError, match="kierunek Kirscha"):
+        kirsch_filter(np.zeros((3, 3), dtype=np.uint8), "mean")
 
 
 def test_median_sizes_and_border_policy_with_impulse():

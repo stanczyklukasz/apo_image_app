@@ -60,7 +60,7 @@
 | L2-008 | Trzy warianty wygładzania | P0 | L2-007 | NOT_STARTED |
 | L2-009 | 3 maski Laplasjanu | P0 | L2-007, DEC-05 | NOT_STARTED |
 | L2-010 | Sobel Gx/Gy | P0 | L2-007 | NOT_STARTED |
-| L2-011 | 8 kierunkowych masek Kirscha | P0 | L2-007 | NOT_STARTED |
+| L2-011 | 8 kierunkowych masek Kirscha | P0 | L2-007 | IMPLEMENTED_PENDING_WIN_GUI_QA |
 | L2-012 | Mediana 3/5/7/9 | P0 | L2-007 | NOT_STARTED |
 | L2-013 | Canny (OpenCV dopuszczone) | P0 | L2-007 | NOT_STARTED |
 | L2-014 | Własne obrazy testowe LAB2 | P0 | L2-002, L2-012 | NOT_STARTED |
@@ -75,7 +75,7 @@
 | L3-001 | Rozciąganie i bezpośrednia akcja w menu | P0 | — | ACCEPTED |
 | L3-002 | Progowanie dwoma progami | P0 | — | ACCEPTED |
 | L3-003 | Otsu | P0 | — | IMPLEMENTED_PENDING_WIN_GUI_QA |
-| L3-004 | Adaptacyjne progowanie | P0 | L2-015 | NOT_STARTED |
+| L3-004 | Adaptacyjne progowanie | P0 | L2-015 | IMPLEMENTED_PENDING_WIN_GUI_QA |
 | L3-005 | Kontrakt GraphCut i rozstrzygnięcie DEC-06 | P0 | L2-015 | NOT_STARTED |
 | L3-006 | Algorytm segmentacji grafowej według DEC-06 | P0 | L3-005 | NOT_STARTED |
 | L3-007 | GraphCut w oknie obrazu | P0 | L3-006, L1-024 | NOT_STARTED |

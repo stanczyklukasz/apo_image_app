@@ -82,18 +82,24 @@ podajemy przyczynę w menu lub w krótkim komunikacie, np. „Najpierw utwórz m
 
 ### L3-004 — próg adaptacyjny
 
-- **Algorytm.** Wywołać `cv2.adaptiveThreshold` z maksymalną wartością 255,
+- **Stan.** `IMPLEMENTED_PENDING_WIN_GUI_QA`. Automatyczny smoke Windows
+  sprawdził uruchomienie z menu, walidację, pracę dla właściwego dokumentu
+  oraz zapis i ponowny odczyt PNG.
+- **Algorytm.** `cv2.adaptiveThreshold` oblicza maskę z maksymalną wartością 255,
   średnią zwykłą lub Gaussa, nieparzystym bokiem okna co najmniej 3
   i parametrem C. Dwie polaryzacje odpowiadają `THRESH_BINARY` oraz
   `THRESH_BINARY_INV`. Konwencję zaokrąglania i powielanie pikseli przy
   brzegu przyjąć z tej funkcji.
   [Dokumentacja adaptiveThreshold](https://docs.opencv.org/4.x/d7/d1b/group__imgproc__misc.html)
-- **Obsługa.** Mały formularz, robocze wartości domyślne `Średnia, 11×11,
-  C = 5, jasny obiekt`. Pole rozmiaru oferuje tylko nieparzyste wartości.
-  Obliczenia po kliknięciu `Wykonaj - nowy obraz`.
+- **Obsługa.** Niemodalny formularz z wartościami domyślnymi
+  `Średnia lokalna, 11×11, C = 5, jasny obiekt`. Krok pola rozmiaru to 2.
+  Przy parzystej wartości przycisk wykonania jest nieaktywny, a formularz
+  podaje poprawne przykłady. Po kliknięciu `Wykonaj - nowy obraz` worker
+  tworzy osobny dokument z metodą, rozmiarem i C w nazwie.
 - **Odbiór.** Przeliczyć środek i narożnik macierzy 3×3, sprawdzić obie metody,
-  obie polaryzacje oraz niepoprawne parametry. Pokazać na obrazie z cieniem,
-  dlaczego lokalny próg daje inny wynik od globalnego.
+  obie polaryzacje oraz niepoprawne parametry. Test nierównego oświetlenia
+  sprawdza detekcję dwóch jasnych punktów w ciemnym i jasnym obszarze.
+  Na odbiorze można pokazać tę samą różnicę w porównaniu z globalnym progiem.
   [W3, str. 4–6](../docs/lectures/AlgorytmyPO-Z-2026_2027_3z4_W3seg_anal_grabcut_impating.pdf#page=4)
 
 ### L3-005 — kontrakt GraphCut

@@ -28,7 +28,7 @@ LAB3 i LAB4 oraz przygotowanie ich do testów i oddania na LAB5 i LAB6.
 |---|---|---|
 | Okna i akcje | Menu w górze okna, krótkie formularze i od razu widoczny wynik | Bezpośrednie akcje w menu konkretnego obrazu. Operacje bez parametrów uruchamiane z menu, pozostałe mają jeden formularz. |
 | Wybór źródła i błędy | Operacje jednoargumentowe zwykle biorą najnowszy plik, błędy trafiają do konsoli | Akcja używa `document_id` okna, z którego ją wywołano. Błędy w formularzu lub w komunikacie aplikacji. |
-| Progowanie | Cztery pola rozciągania, dwa pola progu z zachowaniem szarości, adaptacyjne i Otsu przez OpenCV | Rozciąganie z czterema polami, binarny przedział przez `inRange` według W3 oraz Otsu przez OpenCV. Adaptacyjne jest w planie. [Podręcznik, str. 8 i 14–15](../docs/legacy/Dokumentacja.pdf#page=8) |
+| Progowanie | Cztery pola rozciągania, dwa pola progu z zachowaniem szarości, adaptacyjne i Otsu przez OpenCV | Rozciąganie z czterema polami, binarny przedział przez `inRange` według W3 oraz Otsu i progowanie adaptacyjne przez OpenCV. [Podręcznik, str. 8 i 14–15](../docs/legacy/Dokumentacja.pdf#page=8) |
 | Morfologia i szkielet | Romb/kwadrat, a szkielet przez pętlę morfologiczną z maską 3×3 | Krzyż/prostokąt 5×5 z OpenCV. Bezpośrednia akcja szkieletyzacji. [Kod morfologii](../docs/legacy/StudentProject.py#L1905) · [Kod szkieletu](../docs/legacy/StudentProject.py#L2087) |
 | Zakres kursu | Przykład zawiera m.in. wododział i płaszczyzny bitowe | Instrukcje tegoroczne wyznaczają zakres. Projekt studencki służy jako wzorzec obsługi i dokumentacji. Implementacje tworzymy w obecnych modułach PySide6 i NumPy. |
 
@@ -57,15 +57,17 @@ w tym w LAB3 i LAB4. Chronione algorytmy LAB1 i LAB2 zad. 1 są ręczne.
 
 1. **Stan bazowy.** W `L2-015` rozstrzygnąć rozbieżności W2 między kodem
    i śledzonymi testami, przywrócić pełną kolekcję pytest oraz wykonać
-   oczekujący smoke Windows. Brak `kirsch_filter` i różnica 15/17 pozycji
-   selektora to stan odnotowany przy ostatnim przeglądzie. Użytkownik zezwolił
-   przed odbiorem LAB2 na morfologię oraz `L3-001`, `L3-002` i `L3-003`.
+   oczekujący smoke Windows. Po dodaniu `kirsch_filter` brakuje jeszcze
+   wariantów W2 dla wyostrzania, wygładzania i Sobela oraz jest rozbieżność
+   15/17 pozycji w selektorze. Użytkownik zlecił także `L3-004`
+   przed formalnym odbiorem LAB2.
    [Checkpoint](../CHECKPOINT.md) · [Plan wydań](../docs/releases/release-plan.md)
 2. **LAB3 Z1 — zamknięte.** Bezpośrednia akcja w menu `Lab 3` przeszła test
    integracyjny, a użytkownik zaakceptował zadanie.
 3. **LAB3 Z2.** Migracje dwóch progów i Otsu na OpenCV zostały zamknięte
-   jako `L3-014` i `L3-015`. Kolejne zadania to progowanie adaptacyjne
-   i rozstrzygnięcie wariantu GraphCut w `L3-005`.
+   jako `L3-014` i `L3-015`. Progowanie adaptacyjne jest zaimplementowane
+   i przeszło automatyczny smoke Windows. W `L3-005` pozostaje wybór
+   wariantu GraphCut.
    [Plan i wyniki odbioru](opencv-refactor.md)
 4. **LAB3 Z4.** Dodać szkieletyzację. Morfologia (Z3) ma już akceptację
    prowadzącej. W `L3-012` i `L3-013` zebrać materiały demonstracyjne

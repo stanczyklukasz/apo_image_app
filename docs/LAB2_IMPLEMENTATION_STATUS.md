@@ -10,7 +10,7 @@
 |---|---|---|
 | Zadanie 1 (2 pkt) arytmetyka | `app/src/apo/algorithms/arithmetic.py` | `ui/lab2_window.py`, `ui/window_manager.py` |
 | Zadanie 2 (1 pkt) logika | `app/src/apo/algorithms/logic.py` | j.w. |
-| Zadanie 3 (5 pkt) maski i krawędzie | `app/src/apo/algorithms/filters.py` (`convolution`, `sobel_gradient`, `KIRSCH`, `KERNELS`) | wybór maski i 3 polityk brzegów w narzędziu |
+| Zadanie 3 (5 pkt) maski i krawędzie | `app/src/apo/algorithms/filters.py` (`convolution`, `kirsch_filter`, `sobel_gradient`) | wybór maski i 3 polityk brzegów w narzędziu |
 | Zadanie 4 (1 pkt) mediana | `app/src/apo/algorithms/filters.py` (`median_filter`) | rozmiar 3/5/7/9 i 3 rodzaje brzegów |
 | Zadanie 5 (0,5 pkt) Canny | `app/src/apo/algorithms/filters.py` (`canny`) | dwa progi w narzędziu |
 
@@ -35,6 +35,19 @@
 - `app/tests/test_lab2_ui.py` (PySide6, test GUI — do uruchomienia na Windows)
 - `docs/engineering/lab2-gui-smoke.md` — ręczna checklista na Windows 11.
 - `app/tests/fixtures/images/lab2_*.png` — własne obrazy testowe.
+
+### Weryfikacja Kirscha
+
+`LAB 2 → Konwolucja - wybierz maskę` udostępnia osiem kierunków.
+`kirsch_filter` wywołuje wspólny splot z `cv2.filter2D` w trybie `CV_64F`
+i zwraca moduł wyniku obcięty do 0–255. Testy liczbowe sprawdzają każdy
+kierunek i wszystkie trzy strategie brzegów. Natywny test Qt potwierdził
+nowe okno wyniku po wybraniu kierunku N oraz zachowanie źródła.
+
+W pełnym pytest raportowany jest teraz brak `sharpen_filter`.
+Testy W2 oczekują również `smoothing_filter` i `sobel_filter`.
+Statyczny test GUI W2 oczekuje selektora z 17 pozycjami, a bieżące
+okno ma 15. Rozbieżności pozostają w zakresie `L2-015`.
 
 ## Co dalej?
 

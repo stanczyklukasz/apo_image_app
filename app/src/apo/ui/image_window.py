@@ -63,6 +63,7 @@ class ImageWindow(QMainWindow):
         self._action(lab3_menu, "Rozciąganie histogramu…", None, commands["lab3_stretch"])
         self._action(lab3_menu, "Progowanie dwoma progami…", None, commands["threshold_range"])
         self._action(lab3_menu, "Progowanie Otsu", None, commands["otsu"])
+        self._action(lab3_menu, "Progowanie adaptacyjne…", None, commands["adaptive_threshold"])
         self._action(lab3_menu, "Morfologia…", None, commands["lab3"])
         view = self.menuBar().addMenu("Widok")
         self._action(view, "Dopasuj do okna", "Ctrl+0", self.view.fit)

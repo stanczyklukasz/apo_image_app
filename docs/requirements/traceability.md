@@ -68,6 +68,14 @@ korzysta z `cv2.threshold` i podaje próg w nazwie wyniku. Testy liczbowe
 sprawdzają wybór progu, remis i obrazy stałe. Test Qt sprawdza wyniki dla dwóch
 obrazów oraz zapis i ponowny odczyt PNG. [Warunki odbioru](../../backlog/lab-03.md).
 
+## LAB3 zadanie 2 — progowanie adaptacyjne
+
+`L3-004`: **IMPLEMENTED_PENDING_WIN_GUI_QA**. `cv2.adaptiveThreshold`
+obsługuje średnią lokalną i Gaussa, dwie polaryzacje oraz nieparzyste
+okno i parametr C. Testy liczbowe sprawdzają brzeg, małe maski i dwa
+poziomy oświetlenia. Natywny test Qt sprawdza menu, walidację, źródło
+i zapis PNG. [Warunki odbioru](../../backlog/lab-03.md#l3-004--próg-adaptacyjny)
+
 ## LAB3 zadanie 3 — wdrożenie i odbiór
 
 L3-008..010: **ACCEPTED**. Użytkownik potwierdził odbiór przez prowadzącą.

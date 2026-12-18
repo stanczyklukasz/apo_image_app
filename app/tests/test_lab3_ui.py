@@ -12,6 +12,7 @@ from apo.application.open_image import OpenImage
 from apo.application.workspace_service import WorkspaceService
 from apo.infrastructure.image_io.opencv_reader import OpenCvImageReader
 from apo.infrastructure.image_io.qt_writer import QtImageWriter
+from apo.ui.adaptive_threshold_window import AdaptiveThresholdWindow
 from apo.ui.histogram_window import HistogramWindow
 from apo.ui.lab3_window import Lab3Window
 from apo.ui.main_window import MainWindow
@@ -184,6 +185,52 @@ def test_lab3_otsu_keeps_each_threshold_with_its_source_and_saved_mask(
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (str(output), "PNG (*.png)"))
     manager.save_as(first_mask.document_id)
     np.testing.assert_array_equal(OpenCvImageReader().read(output), [[0, 0, 255, 255]])
+
+
+def test_lab3_adaptive_threshold_uses_form_parameters_and_saves_source_bound_mask(
+    qtbot: QtBot, tmp_path: Path, launcher: MainWindow, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manager = launcher.manager
+    source_path, peer_path = tmp_path / "source.png", tmp_path / "peer.png"
+    pixels = np.array([[0, 160, 0], [160, 100, 160], [0, 160, 0]], dtype=np.uint8)
+    writer = QtImageWriter()
+    writer.write(pixels, source_path)
+    writer.write(np.zeros_like(pixels), peer_path)
+    source = manager.open_path(source_path)
+    peer = manager.open_path(peer_path)
+
+    image = manager.images[source.document_id]
+    menu = next(action.menu() for action in image.menuBar().actions() if action.text() == "Lab 3")
+    assert isinstance(menu, QMenu)
+    action = next(option for option in menu.actions() if option.text() == "Progowanie adaptacyjne…")
+    action.trigger()
+    dialog = manager.tools[(source.document_id, "adaptive_threshold")]
+    assert isinstance(dialog, AdaptiveThresholdWindow)
+    assert dialog.isVisible() and not dialog.isModal()
+    assert dialog.block_size.value() == 11 and dialog.c.value() == 5
+
+    dialog.block_size.setValue(4)
+    assert dialog.validation.isVisible() and not dialog.apply.isEnabled()
+    dialog.block_size.setValue(3)
+    assert not dialog.validation.isVisible() and dialog.apply.isEnabled()
+    dialog.method.setCurrentIndex(dialog.method.findData("gaussian"))
+    dialog.c.setValue(0)
+    dialog.inverse.setChecked(True)
+    manager.activate_context(peer.document_id)
+    dialog.apply.click()
+
+    qtbot.waitUntil(lambda: len(manager.images) == 3 and not manager.busy, timeout=15000)
+    result = manager.service.workspace.active_document
+    assert result is not None
+    assert result.name == "source.png - progowanie adaptacyjne - Gauss, 3x3, C=0, odwrócone"
+    expected = [[255, 0, 255], [0, 255, 0], [255, 0, 255]]
+    np.testing.assert_array_equal(result.pixels, expected)
+    np.testing.assert_array_equal(source.pixels, pixels)
+
+    output = tmp_path / "adaptive.png"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (str(output), "PNG (*.png)"))
+    manager.save_as(result.document_id)
+    np.testing.assert_array_equal(OpenCvImageReader().read(output), expected)
 
 
 def test_lab3_menu_runs_morphology_on_its_source(

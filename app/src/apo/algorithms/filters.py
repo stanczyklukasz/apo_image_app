@@ -103,6 +103,16 @@ def convolution(
     return result
 
 
+def kirsch_filter(
+    image: NDArray[np.uint8], direction: str, *, border: str = "reflect", value: int = 0
+) -> NDArray[np.uint8]:
+    """Zwróć moduł odpowiedzi dla jednego z ośmiu kierunków Kirscha."""
+    kernel_name = f"kirsch_{direction.lower()}"
+    if kernel_name not in KIRSCH:
+        raise ValueError(f"Nieznany kierunek Kirscha: {direction}.")
+    return convolution(image, kernel_name, border=border, value=value)
+
+
 def sobel_gradient(image: NDArray[np.uint8], *, border: str = "reflect", value: int = 0) -> NDArray[np.uint8]:
     """Obie prostopadłe maski Sobela i moduł gradientu sqrt(Gx²+Gy²)."""
     source = _gray(image)

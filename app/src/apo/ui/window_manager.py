@@ -18,7 +18,7 @@ from PySide6.QtCore import QObject, QThreadPool, QTimer, Qt, Signal, Slot
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox, QWidget
 
 from apo.algorithms.arithmetic import add_constant, add_images, difference, multiply_constant
-from apo.algorithms.filters import canny, convolution, median_filter, sobel_gradient
+from apo.algorithms.filters import canny, convolution, kirsch_filter, median_filter, sobel_gradient
 from apo.algorithms.histogram import count_histogram
 from apo.algorithms.logic import bitwise_not, bitwise_pair, mask_to_8bit, mask_to_binary
 from apo.algorithms.point import (
@@ -30,12 +30,13 @@ from apo.algorithms.point import (
     threshold_binary,
     threshold_inverse_gray,
 )
-from apo.algorithms.segmentation import threshold_otsu, threshold_range
+from apo.algorithms.segmentation import threshold_adaptive, threshold_otsu, threshold_range
 from apo.application.morphology import apply_morphology
 from apo.application.operation_service import OperationService
 from apo.application.ports.image_io import ImageReadError, ImageWriteError
 from apo.application.workspace_service import WorkspaceService
 from apo.domain.image_document import ImageDocument
+from apo.ui.adaptive_threshold_window import AdaptiveThresholdWindow
 from apo.ui.channel_histogram_window import ChannelHistogramWindow
 from apo.ui.histogram_window import HistogramWindow
 from apo.ui.image_window import ImageWindow
@@ -98,6 +99,7 @@ class WindowManager(QObject):
             "lab3_stretch": lambda *_, key=doc_id: self.show_operations(key, manual_stretch=True),
             "threshold_range": lambda *_, key=doc_id: self.show_threshold_range(key),
             "otsu": lambda *_, key=doc_id: self.run_otsu(key),
+            "adaptive_threshold": lambda *_, key=doc_id: self.show_adaptive_threshold(key),
             "negate": lambda *_, key=doc_id: self.show_operations(key, "negate"),
             "requantize": lambda *_, key=doc_id: self.show_operations(key, "requantize"),
             "stretch": lambda *_, key=doc_id: self.show_operations(key, "stretch"),
@@ -397,7 +399,16 @@ class WindowManager(QObject):
                 border, border_value = str(params["border"]), int(params["border_value"])
                 if key == "filter":
                     kernel = str(params["kernel"])
-                    operation = lambda pix: convolution(pix, kernel, border=border, value=border_value)
+                    if kernel.startswith("kirsch_"):
+                        direction = kernel.removeprefix("kirsch_")
+                        label = f"Kirsch - kierunek {direction.upper()}"
+                        operation = partial(
+                            kirsch_filter, direction=direction, border=border, value=border_value
+                        )
+                    else:
+                        operation = partial(
+                            convolution, kernel_name=kernel, border=border, value=border_value
+                        )
                 elif key == "sobel_gradient":
                     operation = lambda pix: sobel_gradient(pix, border=border, value=border_value)
                 else:
@@ -474,6 +485,31 @@ class WindowManager(QObject):
             return LabeledImageResult(label=f"progowanie Otsu t={threshold}", pixels=mask)
 
         self.run_algorithm(document_id, "progowanie Otsu", segment)
+
+    def show_adaptive_threshold(self, document_id: UUID) -> None:
+        if document_id not in self.images:
+            return
+        document = self.service.workspace.get(document_id)
+        if document.pixels.ndim != 2:
+            return
+
+        def build() -> QWidget:
+            dialog = AdaptiveThresholdWindow(document)
+            dialog.requested.connect(self._on_adaptive_threshold)
+            return dialog
+
+        self._show_tool(document_id, "adaptive_threshold", build)
+
+    def _on_adaptive_threshold(
+        self, document_id: UUID, method: str, block_size: int, c: float, inverse: bool
+    ) -> None:
+        method_label = "Gauss" if method == "gaussian" else "średnia"
+        polarity = ", odwrócone" if inverse else ""
+        label = f"progowanie adaptacyjne - {method_label}, {block_size}x{block_size}, C={c:g}{polarity}"
+        algorithm = partial(
+            threshold_adaptive, method=method, block_size=block_size, c=c, inverse=inverse
+        )
+        self.run_algorithm(document_id, label, algorithm)
 
     def run_algorithm(self, source_id: UUID, label: str, algorithm: ImageAlgorithm) -> None:
         if source_id not in self.images:

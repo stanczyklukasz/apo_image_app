@@ -1,5 +1,18 @@
 # APO Studio - checkpoint LAB 2 + morfologia LAB 3 (2026-11-21)
 
+## Kirsch i L3-004 — progowanie adaptacyjne
+
+`Lab 3 / Progowanie adaptacyjne…` otwiera niemodalny formularz z metodą
+średniej lub Gaussa, oknem, parametrem C i polaryzacją. `cv2.adaptiveThreshold`
+tworzy maskę w nowym oknie. W LAB2 istniejący wybór kierunku Kirscha
+wywołuje `kirsch_filter` oparty na dotychczasowym `cv2.filter2D`.
+
+Automatyczny smoke natywnych okien Windows zaliczył 17 testów. Regresja
+Qt offscreen zaliczyła 228 testów po wyłączeniu dwóch plików W2.
+W pełnym pytest kolekcja zatrzymuje się teraz na braku `sharpen_filter`.
+Test kontraktu GUI W2 nadal wykazuje 15 pozycji wobec oczekiwanych 17.
+[LAB3](backlog/lab-03.md#l3-004--próg-adaptacyjny) · [Stan LAB2](docs/LAB2_IMPLEMENTATION_STATUS.md)
+
 ## Zakres OpenCV i plan refaktoryzacji
 
 Użytkownik potwierdził, że OpenCV jest dopuszczone od LAB2 zad. 2, w tym
