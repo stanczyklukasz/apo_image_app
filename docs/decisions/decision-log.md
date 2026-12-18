@@ -35,7 +35,7 @@ elementy 5x5 krzyż/prostokąt z centrum (2, 2), pomijanie sąsiadów poza obraz
 (neutralne 255 dla erozji i 0 dla dylacji). Szczegóły zakresu szarości i brzegu
 są decyzjami implementacji, nie dodatkowymi wymaganiami PDF.
 Modalność dotyczy okna źródłowego; dialog zamyka się po wysłaniu zadania do workera.
-Opis i testy: `docs/LAB3_MORFOLOGIA.md`. Ręczny Windows QA nadal oczekuje.
+Opis i testy: `docs/LAB3_MORFOLOGIA.md`.
 
 ### Zmiana: OpenCV dla morfologii na polecenie użytkownika
 
@@ -46,6 +46,11 @@ wyłącznie dla LAB3 zad.3. Używane API: `cv2.getStructuringElement`, `cv2.erod
 anchor (2, 2), pojedynczą iterację oraz neutralny brzeg 255/0. Testy porównują
 wyniki z niezależnym ręcznym wzorcem. Nie przypisujemy tej zgody do treści PDF
 i nie rozszerzamy jej na LAB1, LAB2 zad.1 ani inne zadania LAB3/4.
+
+### Odbiór morfologii
+
+Użytkownik potwierdził akceptację prowadzącej dla działającej morfologii
+LAB3 zad. 3. Tickety `L3-008`–`L3-010` są zamknięte ze statusem `ACCEPTED`.
 
 ## Granica pojęć LUT
 

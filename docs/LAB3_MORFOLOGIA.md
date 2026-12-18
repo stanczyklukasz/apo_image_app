@@ -49,8 +49,10 @@ walidacja, niezależność danych i porównanie wszystkich operacji z niezależn
 ręcznym wzorcem pikselowym w testach. Integracja sprawdza modalność, podgląd elementu,
 przypisanie do źródła i cykl życia okien.
 
-Status: implementacja z testami automatycznymi; ręczny smoke Windows oczekuje.
-Nie stanowi akceptacji całego LAB3 ani zamknięcia zaległego QA LAB1/2.
+**Odbiór zadania 3.** Użytkownik potwierdził akceptację prowadzącej.
+Tickety `L3-008`–`L3-010` mają status `ACCEPTED`. Potwierdzenie dotyczy
+istniejącej morfologii. Poniższe wyniki testów pochodzą z wcześniejszych
+sprawdzeń implementacji.
 
 Wyniki pierwotnej ręcznej implementacji (2026-11-21): pełny pytest **169 PASS**, Windows / Qt offscreen.
 Nowe moduły i testy: Ruff i format PASS. Kontrole całego repozytorium nadal
@@ -65,7 +67,7 @@ nieistniejące `kirsch_filter` z `algorithms.filters`. Tych plików nie zmienian
 Zmodyfikowane moduł morfologii i jego testy: Ruff i format PASS. Całe repozytorium:
 Ruff 91 zgłoszeń, format 29 plików, Pyright 32 błędy (poza zmienianą morfologią).
 
-## Smoke Windows
+## Scenariusz regresji na Windows
 
 - Otwórz maskę i zdjęcie szare, wybierz kolejno 4 operacje i 2 elementy.
 - Sprawdź obiekt przy brzegu, pojedynczy punkt i otwór; porównaj źródło z wynikiem.

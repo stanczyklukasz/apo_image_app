@@ -1,11 +1,10 @@
 # Handoff - LAB2 i morfologia LAB3 (2026-11-21)
 
-Najnowsze jawne polecenie użytkownika dodało zadanie 3 LAB3 przed formalnym QA LAB2.
-Nie usuwaj nowego menu `Lab 3` ani modalnego dialogu morfologii. Przeczytaj
-`docs/LAB3_MORFOLOGIA.md` i `.agent/plans/lab3-morphology.md`. Pozostałe zadania
-LAB3 nie zostały zaimplementowane. Odbiór Windows i wydania nadal oczekują.
-Na kolejne jawne polecenie użytkownika `morphology.py` używa OpenCV; nie przywracaj
-wymogu ręcznych pętli dla tej funkcjonalności. Zakres wyjątku i API: dziennik decyzji.
+Użytkownik potwierdził akceptację prowadzącej dla zadania 3 LAB3.
+Tickety `L3-008`–`L3-010` są zamknięte. Zaakceptowana funkcjonalność
+obejmuje menu `Lab 3`, modalny dialog morfologii i implementację OpenCV.
+Przeczytaj `docs/LAB3_MORFOLOGIA.md` oraz `backlog/lab-03.md`.
+Zakres wyjątku OpenCV i API opisuje dziennik decyzji.
 Poniższa checklista LAB2 pozostaje aktualna dla zaległej weryfikacji tego etapu.
 
 ```text

@@ -1,5 +1,11 @@
 # APO Studio - checkpoint LAB 2 + morfologia LAB 3 (2026-11-21)
 
+## Odbiór LAB3 zad. 3
+
+Użytkownik potwierdził akceptację morfologii przez prowadzącą. Maski 5×5 oraz
+erozja, dylacja, otwarcie i zamknięcie mają status `ACCEPTED`
+(`L3-008`–`L3-010`). [Dokumentacja morfologii](docs/LAB3_MORFOLOGIA.md).
+
 ## Dodatek 2026-11-21 - Lab 3, zadanie 3
 
 Użytkownik jawnie polecił dodać morfologię LAB3 pomimo niezakończonego formalnego
@@ -10,10 +16,10 @@ Jest to wyjątek dla LAB3 zad.3, zapisany w dzienniku decyzji. Testy używają
 niezależnego ręcznego wzorca zamiast OpenCV jako wzorca referencyjnego.
 Obsługiwane są szarości uint8 i maski 0/1 lub 0/255; źródło nie jest zmieniane,
 wynik powstaje w nowym dokumencie przez istniejący worker i OperationService.
-Sąsiedzi poza obrazem są pomijani (neutralny brzeg). Pozostałe zadania LAB3
-pozostają NOT_STARTED. Opis i smoke: `docs/LAB3_MORFOLOGIA.md`.
+Sąsiedzi poza obrazem są pomijani (neutralny brzeg). Stan prac LAB3
+opisuje `backlog/lab-03.md`. Dokumentacja morfologii: `docs/LAB3_MORFOLOGIA.md`.
 Dialog About, algorytmy LAB1 i działanie LAB2 nie były zmieniane.
-Ręczny smoke Windows oraz odbiór wydań nadal oczekują.
+Regresja Windows i odbiór wydań są częścią planu wydań.
 
 Sprawdzenie pierwotnej ręcznej implementacji (Windows, Python 3.14.5, PySide6 6.11.2, Qt offscreen):
 pełny `uv run pytest` **169 PASS**. Nowe moduły/testy przechodzą Ruff i format.

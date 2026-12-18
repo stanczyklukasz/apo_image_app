@@ -68,34 +68,38 @@
 
 ## LAB3 — 13 zadań
 
+[Szczegółowy plan LAB3](lab-03.md) · [Plan menu i odbioru](README.md)
+
 | Ticket | Zakres | Priorytet | Zależności | Status |
 |---|---|---|---|---|
-| L3-001 | Przekształcenie p1-p2 → q3-q4 | P0 | L2-015 | NOT_STARTED |
-| L3-002 | Progowanie w dwóch progach | P0 | L3-001 | NOT_STARTED |
+| L3-001 | Odbiór rozciągania i bezpośrednia akcja w menu | P0 | L2-015 | PARTIAL |
+| L3-002 | Progowanie dwoma progami | P0 | L2-015 | NOT_STARTED |
 | L3-003 | Otsu | P0 | L1-009, L2-015 | NOT_STARTED |
-| L3-004 | Adaptacyjne progowanie | P0 | L2-007 | NOT_STARTED |
-| L3-005 | Specyfikacja segmentacji grafowej | P0 | DEC-06, L2-015 | NOT_STARTED |
-| L3-006 | Ręczny solver min-cut/max-flow | P0 | L3-005 | NOT_STARTED |
-| L3-007 | GraphCut GUI/ROI/seed + wynik | P0 | L3-006, L1-024 | NOT_STARTED |
-| L3-008 | Maski krzyż i prostokąt 5×5 | P0 | L2-015 | NOT_STARTED |
-| L3-009 | Erozja i dylacja | P0 | L3-008 | NOT_STARTED |
-| L3-010 | Otwarcie i zamknięcie | P0 | L3-009 | NOT_STARTED |
-| L3-011 | Szkieletyzacja | P0 | L3-009 | NOT_STARTED |
-| L3-012 | Obrazy testowe LAB3 | P0 | L3-007, L3-011 | NOT_STARTED |
+| L3-004 | Adaptacyjne progowanie | P0 | L2-015 | NOT_STARTED |
+| L3-005 | Kontrakt GraphCut i rozstrzygnięcie DEC-06 | P0 | L2-015 | NOT_STARTED |
+| L3-006 | Graf i ręczny solver min-cut/max-flow | P0 | L3-005 | NOT_STARTED |
+| L3-007 | GraphCut w oknie obrazu | P0 | L3-006, L1-024 | NOT_STARTED |
+| L3-008 | Maski krzyż i prostokąt 5×5 | P0 | — | ACCEPTED |
+| L3-009 | Erozja i dylacja | P0 | L3-008 | ACCEPTED |
+| L3-010 | Otwarcie i zamknięcie | P0 | L3-008 | ACCEPTED |
+| L3-011 | Szkieletyzacja | P0 | L2-015 | NOT_STARTED |
+| L3-012 | Obrazy testowe i maski wzorcowe LAB3 | P0 | L3-001, L3-002, L3-003, L3-004, L3-007, L3-009, L3-010, L3-011 | NOT_STARTED |
 | L3-013 | Odbiór i tag LAB3 | P0 | L3-001, L3-002, L3-003, L3-004, L3-007, L3-010, L3-011, L3-012 | NOT_STARTED |
 
 ## LAB4 — 9 zadań
 
+[Szczegółowy plan LAB4](lab-04.md) · [Plan menu i odbioru](README.md)
+
 | Ticket | Zakres | Priorytet | Zależności | Status |
 |---|---|---|---|---|
-| L4-001 | Wybór pojedynczego obiektu binarnego | P0 | L3-013 | NOT_STARTED |
-| L4-002 | Momenty surowe i centralne | P0 | L4-001, DEC-07 | NOT_STARTED |
+| L4-001 | Wybór obiektu binarnego | P0 | L3-013, DEC-07 | NOT_STARTED |
+| L4-002 | Momenty geometryczne | P0 | L4-001, DEC-07 | NOT_STARTED |
 | L4-003 | Pole i obwód | P0 | L4-001, DEC-07 | NOT_STARTED |
-| L4-004 | 4 współczynniki kształtu | P0 | L4-002, L4-003 | NOT_STARTED |
+| L4-004 | Współczynniki kształtu i tabela wyników | P0 | L4-002, L4-003 | NOT_STARTED |
 | L4-005 | Tekstowy eksport do Excela | P0 | L4-004 | NOT_STARTED |
 | L4-006 | Znaki i figury binarne | P0 | L4-004 | NOT_STARTED |
-| L4-007 | Ręczny Hough linii | P0 | L3-013 | NOT_STARTED |
-| L4-008 | Panel parametrów i nakładka wyniku | P0 | L4-007 | NOT_STARTED |
+| L4-007 | Algorytm zaawansowany z LAB4 Z2 | P0 | L3-013, DEC-08 | NOT_STARTED |
+| L4-008 | Narzędzie i wynik LAB4 Z2 | P0 | L4-007 | NOT_STARTED |
 | L4-009 | Odbiór i tag LAB4 | P0 | L4-005, L4-006, L4-008 | NOT_STARTED |
 
 ## LAB5 — 6 zadań
