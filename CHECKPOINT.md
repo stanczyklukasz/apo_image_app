@@ -1,5 +1,14 @@
 # APO Studio - checkpoint LAB 2 + morfologia LAB 3 (2026-11-21)
 
+## L3-002 — progowanie dwoma progami
+
+Na polecenie użytkownika wdrożono `L3-002` przed formalnym odbiorem LAB2.
+`Lab 3 / Progowanie dwoma progami…` otwiera histogram i dwa pola. Ręczna
+LUT tworzy maskę 0/255 z przedziału domkniętego. Test Qt offscreen potwierdził
+oznaczenia zakresu, walidację, powiązanie ze źródłem i zapis maski PNG.
+Użytkownik zaakceptował zadanie. Status `ACCEPTED`.
+[Zapis odbioru](backlog/lab-03.md).
+
 ## L3-001 — rozciąganie histogramu w zadanym zakresie
 
 Na polecenie użytkownika wdrożono `L3-001` przed formalnym odbiorem LAB2.

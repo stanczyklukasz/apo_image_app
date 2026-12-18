@@ -48,21 +48,19 @@ podajemy przyczynę w menu lub w krótkim komunikacie, np. „Najpierw utwórz m
 
 ### L3-002 — progowanie dwoma progami
 
-- **Założenie.** W3 na str. 5 pokazuje binarny wariant przedziałowy oraz wariant
-  zachowujący szarości. Na potrzeby maski przyjmujemy pierwszy wariant
-  z obydwoma końcami w przedziale. W3 na str. 6 pokazuje także przykład
-  złożenia funkcji bibliotecznych z inną konwencją dolnej granicy. W protokole
-  podajemy bezpośrednio przyjętą nierówność.
-- **Algorytm.** Przyjąć `0 ≤ t1 ≤ t2 ≤ 255`. Zbudować 256-elementową LUT,
-  która przypisuje 255 dla `t1 ≤ piksel ≤ t2` i 0 poza przedziałem.
-  Użyć istniejącego `apply_mapping`. Równe progi oznaczają wybór jednego
-  poziomu jasności.
-- **Obsługa.** Jeden niemodalny formularz z dwoma polami liczbowymi w zasięgu
-  wzroku i dwoma oznaczeniami na ręcznym `HistogramPlot`. Rozszerzenie wykresu
-  powinno obsługiwać dotychczasowy pojedynczy znacznik LAB1. Przycisk
-  `Wykonaj - nowy obraz` emituje UUID dokumentu i obie wartości.
-- **Odbiór.** Sprawdzić `[t1-1,t1,t2,t2+1]`, `[0,255]`, równe progi,
-  odwróconą kolejność i wywołanie na obrazie A przy otwartym obrazie B.
+- **Stan.** `ACCEPTED` na podstawie akceptacji użytkownika. Akcja
+  `Lab 3 → Progowanie dwoma progami…` otwiera niemodalne narzędzie z dwoma
+  polami, znacznikami i podświetleniem zakresu na ręcznym histogramie.
+- **Algorytm.** Wariant binarny ze str. 5 wykładu W3. Ręczna LUT przypisuje
+  255 dla `t1 ≤ piksel ≤ t2` i 0 poza przedziałem. Progi spełniają
+  `0 ≤ t1 ≤ t2 ≤ 255`, a równe progi wybierają jeden poziom jasności.
+  Wynik to nowa maska `uint8` o wymiarach źródła.
+- **Weryfikacja.** Dla progów `80` i `120` przypadek
+  `[79,80,120,121]` daje `[0,255,255,0]`. Testy obejmują wartości
+  skrajne, równe i odwrócone progi oraz błędne wejście. Test Qt offscreen
+  sprawdza oznaczenia, powiązanie ze źródłem i zapis maski PNG.
+- **Scenariusz regresji na pulpicie Windows.** Zmienić progi przy widocznym histogramie,
+  sprawdzić komunikat po odwróceniu progów i zapisać osobne okno wyniku.
 
 ### L3-003 — automatyczny próg Otsu
 

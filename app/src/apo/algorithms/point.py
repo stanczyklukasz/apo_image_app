@@ -1,4 +1,4 @@
-"""Samodzielne algorytmy LAB 1 na monochromatycznych obrazach uint8.
+"""Samodzielne algorytmy punktowe na monochromatycznych obrazach uint8.
 
 Przetwarzanie każdego piksela oraz budowa LUT są jawne. Moduł świadomie
 nie importuje OpenCV, NumPy stosowany jest tylko jako kontener obrazu.
@@ -57,6 +57,20 @@ def threshold_inverse_gray(pixels: NDArray[np.uint8], threshold: int) -> NDArray
     """Zatwierdzona decyzja DEC-02: p<=t zachowaj p, p>t ustaw 0."""
     _check_threshold(threshold)
     return _apply_lut(pixels, [level if level <= threshold else 0 for level in range(256)])
+
+
+def threshold_range(pixels: NDArray[np.uint8], lower: int, upper: int) -> NDArray[np.uint8]:
+    """Zwróć maskę 0/255 dla domkniętego przedziału jasności LAB3."""
+    _check_threshold(lower)
+    _check_threshold(upper)
+    if lower > upper:
+        raise ValueError("Próg dolny musi być mniejszy lub równy progowi górnemu.")
+
+    mapping = []
+    for level in range(256):
+        in_range = lower <= level <= upper
+        mapping.append(255 if in_range else 0)
+    return _apply_lut(pixels, mapping)
 
 
 def _check_threshold(value: int) -> None:

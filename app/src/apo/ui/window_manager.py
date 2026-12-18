@@ -17,14 +17,20 @@ from numpy.typing import NDArray
 from PySide6.QtCore import QObject, QThreadPool, QTimer, Qt, Signal, Slot
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox, QWidget
 
-from apo.algorithms.histogram import count_histogram
-from apo.algorithms.point import (
-    apply_mapping, equalize_selective, negate, requantize, stretch_linear,
-    threshold_binary, threshold_inverse_gray,
-)
 from apo.algorithms.arithmetic import add_constant, add_images, difference, multiply_constant
 from apo.algorithms.filters import canny, convolution, median_filter, sobel_gradient
+from apo.algorithms.histogram import count_histogram
 from apo.algorithms.logic import bitwise_not, bitwise_pair, mask_to_8bit, mask_to_binary
+from apo.algorithms.point import (
+    apply_mapping,
+    equalize_selective,
+    negate,
+    requantize,
+    stretch_linear,
+    threshold_binary,
+    threshold_inverse_gray,
+    threshold_range,
+)
 from apo.application.morphology import apply_morphology
 from apo.application.operation_service import OperationService
 from apo.application.ports.image_io import ImageReadError, ImageWriteError
@@ -38,6 +44,7 @@ from apo.ui.lab3_window import Lab3Window
 from apo.ui.lut_dialog import LutDialog
 from apo.ui.operation_worker import ImageOperationJob
 from apo.ui.operations_window import OperationsWindow
+from apo.ui.threshold_range_window import ThresholdRangeWindow
 
 
 class WindowManager(QObject):
@@ -89,6 +96,7 @@ class WindowManager(QObject):
             "lab2": lambda *_, key=doc_id: self.show_lab2(key),
             "lab3": lambda *_, key=doc_id: self.show_lab3(key),
             "lab3_stretch": lambda *_, key=doc_id: self.show_operations(key, manual_stretch=True),
+            "threshold_range": lambda *_, key=doc_id: self.show_threshold_range(key),
             "negate": lambda *_, key=doc_id: self.show_operations(key, "negate"),
             "requantize": lambda *_, key=doc_id: self.show_operations(key, "requantize"),
             "stretch": lambda *_, key=doc_id: self.show_operations(key, "stretch"),
@@ -439,6 +447,25 @@ class WindowManager(QObject):
             self.run_algorithm(document_id, f"progowanie binarne t={threshold}", lambda pix: threshold_binary(pix, threshold))
         elif key == "inverse":
             self.run_algorithm(document_id, f"progowanie odwrotne t={threshold}", lambda pix: threshold_inverse_gray(pix, threshold))
+
+    def show_threshold_range(self, document_id: UUID) -> None:
+        if document_id not in self.images:
+            return
+        document = self.service.workspace.get(document_id)
+        if document.pixels.ndim != 2:
+            return
+
+        def build() -> QWidget:
+            counts = self.service.histogram(document_id)
+            dialog = ThresholdRangeWindow(document, counts[:, 0])
+            dialog.requested.connect(self._on_threshold_range)
+            return dialog
+
+        self._show_tool(document_id, "threshold_range", build)
+
+    def _on_threshold_range(self, document_id: UUID, lower: int, upper: int) -> None:
+        label = f"progowanie dwoma progami {lower}-{upper}"
+        self.run_algorithm(document_id, label, partial(threshold_range, lower=lower, upper=upper))
 
     def run_algorithm(
         self, source_id: UUID, label: str,

@@ -16,6 +16,7 @@ from apo.ui.histogram_window import HistogramWindow
 from apo.ui.lab3_window import Lab3Window
 from apo.ui.main_window import MainWindow
 from apo.ui.operations_window import OperationsWindow
+from apo.ui.threshold_range_window import ThresholdRangeWindow
 
 
 @pytest.fixture
@@ -90,6 +91,58 @@ def test_lab3_stretch_validates_bounds_and_saves_source_bound_result(
         assert histogram.isVisible() and f"min: {minimum}  |" in histogram.stats_label.text()
 
     output = tmp_path / "result.png"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (str(output), "PNG (*.png)"))
+    manager.save_as(result.document_id)
+    np.testing.assert_array_equal(OpenCvImageReader().read(output), expected)
+
+
+def test_lab3_threshold_range_updates_histogram_and_saves_source_bound_mask(
+    qtbot: QtBot, tmp_path: Path, launcher: MainWindow, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manager = launcher.manager
+    pixels = np.array([[79, 80, 120, 121]], dtype=np.uint8)
+    source_path = tmp_path / "source.png"
+    peer_path = tmp_path / "peer.png"
+    QtImageWriter().write(pixels, source_path)
+    QtImageWriter().write(np.full_like(pixels, 80), peer_path)
+    source = manager.open_path(source_path)
+    peer = manager.open_path(peer_path)
+
+    image = manager.images[source.document_id]
+    menu = next(action.menu() for action in image.menuBar().actions() if action.text() == "Lab 3")
+    assert isinstance(menu, QMenu)
+    threshold = next(
+        action for action in menu.actions() if action.text() == "Progowanie dwoma progami…"
+    )
+    threshold.trigger()
+    dialog = manager.tools[(source.document_id, "threshold_range")]
+    assert isinstance(dialog, ThresholdRangeWindow)
+    assert dialog.isVisible() and not dialog.isModal() and dialog.plot.isVisible()
+    initial_plot = dialog.plot.grab().toImage()
+
+    dialog.lower_spin.setValue(120)
+    dialog.upper_spin.setValue(80)
+    assert dialog.validation.isVisible() and not dialog.apply.isEnabled()
+    dialog.apply.click()
+    assert not manager.busy and len(manager.images) == 2
+    dialog.lower_spin.setValue(80)
+    assert dialog.apply.isEnabled()  # A single brightness level is a valid interval.
+    dialog.upper_spin.setValue(120)
+    assert not dialog.validation.isVisible()
+    assert dialog.plot.grab().toImage() != initial_plot
+
+    threshold.trigger()
+    assert manager.tools[(source.document_id, "threshold_range")] is dialog
+    manager.activate_context(peer.document_id)
+    dialog.apply.click()
+    qtbot.waitUntil(lambda: len(manager.images) == 3 and not manager.busy, timeout=15000)
+    result = manager.service.workspace.active_document
+    assert result is not None and result.name == "source.png - progowanie dwoma progami 80-120"
+    expected = [[0, 255, 255, 0]]
+    np.testing.assert_array_equal(result.pixels, expected)
+    np.testing.assert_array_equal(source.pixels, pixels)
+
+    output = tmp_path / "mask.png"
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (str(output), "PNG (*.png)"))
     manager.save_as(result.document_id)
     np.testing.assert_array_equal(OpenCvImageReader().read(output), expected)

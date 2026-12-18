@@ -53,6 +53,14 @@ cztery pola zakresu ręcznego. Test integracyjny Qt offscreen sprawdza
 walidację granic, mapowanie pikseli, histogramy źródła i wyniku oraz zapis
 i ponowny odczyt PNG. [Zapis odbioru](../../backlog/lab-03.md).
 
+## LAB3 zadanie 2 — progowanie dwoma progami
+
+`L3-002`: **ACCEPTED** przez użytkownika. Ręczna LUT wybiera piksele
+z przedziału domkniętego. Testy liczbowe sprawdzają wartości graniczne.
+Test integracyjny Qt offscreen sprawdza działanie polecenia w menu, oznaczenie
+przedziału na histogramie, dokument źródłowy i zapis maski PNG.
+[Zapis odbioru](../../backlog/lab-03.md).
+
 ## LAB3 zadanie 3 — wdrożenie i odbiór
 
 L3-008..010: **ACCEPTED**. Użytkownik potwierdził odbiór przez prowadzącą.
