@@ -14,14 +14,16 @@ from uuid import UUID
 
 import numpy as np
 from numpy.typing import NDArray
-from PySide6.QtCore import QObject, QThreadPool, QTimer, Qt, Signal, Slot
+from PySide6.QtCore import QObject, Qt, QThreadPool, QTimer, Signal, Slot
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox, QWidget
 
 from apo.algorithms.arithmetic import add_constant, add_images, difference, multiply_constant
+from apo.algorithms.components import BinaryComponents
 from apo.algorithms.filters import canny, convolution, kirsch_filter, median_filter, sobel_gradient
 from apo.algorithms.grabcut import GrabCutRectangle, GrabCutResult, grabcut
 from apo.algorithms.histogram import count_histogram
 from apo.algorithms.logic import bitwise_not, bitwise_pair, mask_to_8bit, mask_to_binary
+from apo.algorithms.object_features import ObjectFeatures
 from apo.algorithms.point import (
     apply_mapping,
     equalize_selective,
@@ -34,6 +36,7 @@ from apo.algorithms.point import (
 from apo.algorithms.segmentation import threshold_adaptive, threshold_otsu, threshold_range
 from apo.algorithms.skeleton import skeletonize
 from apo.application.morphology import apply_morphology
+from apo.application.object_report import ObjectReport
 from apo.application.operation_service import OperationService
 from apo.application.ports.image_io import ImageReadError, ImageWriteError
 from apo.application.workspace_service import WorkspaceService
@@ -46,7 +49,14 @@ from apo.ui.image_window import ImageWindow
 from apo.ui.lab2_window import Lab2Window
 from apo.ui.lab3_window import Lab3Window
 from apo.ui.lut_dialog import LutDialog
-from apo.ui.operation_worker import ImageAlgorithm, ImageOperationJob, LabeledImageResult
+from apo.ui.object_features_window import ObjectFeaturesWindow
+from apo.ui.operation_worker import (
+    ImageAlgorithm,
+    ImageOperationJob,
+    LabeledImageResult,
+    ObjectAnalysisJob,
+    ObjectMeasurementJob,
+)
 from apo.ui.operations_window import OperationsWindow
 from apo.ui.threshold_range_window import ThresholdRangeWindow
 
@@ -104,6 +114,7 @@ class WindowManager(QObject):
             "otsu": lambda *_, key=doc_id: self.run_otsu(key),
             "adaptive_threshold": lambda *_, key=doc_id: self.show_adaptive_threshold(key),
             "grabcut": lambda *_, key=doc_id: self.show_grabcut(key),
+            "object_features": lambda *_, key=doc_id: self.show_object_features(key),
             "skeletonize": lambda *_, key=doc_id: self.run_algorithm(
                 key, "szkieletyzacja", skeletonize
             ),
@@ -547,6 +558,66 @@ class WindowManager(QObject):
         tool.begin_job(job.token)
         self._start_job(job)
 
+    def show_object_features(self, document_id: UUID) -> None:
+        window = self.images.get(document_id)
+        if window is None:
+            return
+        document = self.service.workspace.get(document_id)
+
+        def build() -> QWidget:
+            tool = ObjectFeaturesWindow(document)
+            tool.requested.connect(self._on_object_features_request)
+            tool.measurement_requested.connect(self._on_object_measurement_request)
+            tool.export_requested.connect(
+                lambda report, path: self._save_object_report(tool, report, path)
+            )
+            tool.highlight_changed.connect(window.view.set_selection_highlight)
+            tool.finished.connect(lambda _result: window.view.set_selection_highlight(None))
+            return tool
+
+        self._show_tool(document_id, "object_features", build)
+
+    def _on_object_features_request(self, document_id: UUID, dark_foreground: bool) -> None:
+        tool = self.tools.get((document_id, "object_features"))
+        if document_id not in self.images or not isinstance(tool, ObjectFeaturesWindow):
+            return
+        document = self.service.workspace.get(document_id)
+        job = ObjectAnalysisJob(document_id, document.pixels, dark_foreground)
+        tool.begin_job(job.token)
+        self._start_job(job)
+
+    def _finish_object_analysis(
+        self, source_id: UUID, token: UUID, result: BinaryComponents | str
+    ) -> None:
+        tool = self.tools.get((source_id, "object_features"))
+        if isinstance(tool, ObjectFeaturesWindow):
+            tool.finish_job(token, result)
+
+    def _on_object_measurement_request(self, document_id: UUID, mask: NDArray[np.uint8]) -> None:
+        tool = self.tools.get((document_id, "object_features"))
+        if document_id not in self.images or not isinstance(tool, ObjectFeaturesWindow):
+            return
+        job = ObjectMeasurementJob(document_id, mask)
+        tool.begin_measurement(job.token)
+        self._start_job(job)
+
+    def _finish_object_measurement(
+        self, source_id: UUID, token: UUID, result: ObjectFeatures | str
+    ) -> None:
+        tool = self.tools.get((source_id, "object_features"))
+        if isinstance(tool, ObjectFeaturesWindow):
+            tool.finish_measurement(token, result)
+
+    def _save_object_report(
+        self, tool: ObjectFeaturesWindow, report: ObjectReport, path: Path
+    ) -> None:
+        try:
+            self.service.save_object_report(report, path)
+        except OSError as error:
+            tool.status.setText(str(error))
+        else:
+            tool.status.setText(f"Zapisano {path.name}.")
+
     def run_algorithm(self, source_id: UUID, label: str, algorithm: ImageAlgorithm) -> None:
         if source_id not in self.images:
             return
@@ -567,7 +638,11 @@ class WindowManager(QObject):
     def _on_completed(self, info: object) -> None:
         token, source_id, label, pixels = info
         self._jobs.pop(token, None)
-        if source_id in self.images:
+        if isinstance(pixels, BinaryComponents):
+            self._finish_object_analysis(source_id, token, pixels)
+        elif isinstance(pixels, ObjectFeatures):
+            self._finish_object_measurement(source_id, token, pixels)
+        elif source_id in self.images:
             try:
                 if isinstance(pixels, GrabCutResult):
                     tool = self.tools.get((source_id, "grabcut"))
@@ -585,6 +660,14 @@ class WindowManager(QObject):
     def _on_failed(self, info: object) -> None:
         token, message = info
         job = self._jobs.pop(token, None)
+        if isinstance(job, ObjectAnalysisJob):
+            self._finish_object_analysis(job.source_id, token, str(message))
+            self.changed.emit()
+            return
+        if isinstance(job, ObjectMeasurementJob):
+            self._finish_object_measurement(job.source_id, token, str(message))
+            self.changed.emit()
+            return
         if job is not None:
             tool = self.tools.get((job.source_id, "grabcut"))
             if isinstance(tool, GrabCutWindow):

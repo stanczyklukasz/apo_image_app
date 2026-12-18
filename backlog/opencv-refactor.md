@@ -74,7 +74,7 @@ kryteriów demonstracyjnych dla Z4.
 | Ticket | Sposób realizacji | Warunek odbioru |
 |---|---|---|
 | `L4-001` · obiekt | `cv2.connectedComponentsWithStats` z sąsiedztwem 8 i statystykami obszaru. Zachować wybór jednej składowej lub całej maski w tym samym oknie. | Dwukropek jako całość, dwie osobne składowe, piksele po przekątnej, tło i obie polaryzacje. |
-| `L4-002–004` · cechy | `cv2.moments(mask, binaryImage=True)`, pole ze statystyk lub `cv2.countNonZero`, otoczka z narożników pikseli przez `cv2.convexHull` i `cv2.contourArea`. Obwód krawędziowy liczyć jako `4*A - 2*liczba_par_bokiem`. Jeśli `DEC-07` wybierze obwód euklidesowy, ustalić sposób liczenia konturów i otworów dla `cv2.arcLength`. | Ręczne wartości kontrolne dla prostokąta, piksela i ramki. Porównanie masek 0/1 i 0/255 oraz przesuniętego obiektu. |
+| `L4-002–004` · cechy | `cv2.moments(mask, binaryImage=True)`, pole z `m00`, otoczka z narożników pikseli przez `cv2.convexHull` i `cv2.contourArea`. Obwód według `DEC-07` to `4*A - 2*liczba_par_bokiem`. | Ręczne wartości kontrolne dla prostokąta, piksela i ramki. Testy przesunięcia, obrotu i skali. |
 | `L4-005–006` · eksport i przykłady | W jednym oknie wynik cech i przycisk `Zapisz CSV…`. Zachować format dla polskiego Excela i przykłady figur oraz znaków. | Eksport zgodny z tabelą, próba importu i weryfikacja jednostek. |
 | `L4-007–008` · drugie zadanie | Propozycja do `DEC-08` to `cv2.HoughLines` na mapie krawędzi, z krokiem 1 px i 1°. Jeśli wybrany zostanie inpainting, użyć `cv2.inpaint` z maską ubytku, np. `INPAINT_TELEA`. Jedna pozycja menu odpowiada wybranej metodzie. | Dla Hougha testy orientacji, granicy liczby głosów i braku detekcji. Dla inpaintingu test rysy, walidacja maski i zachowanie pikseli poza ubytkiem. |
 

@@ -7,10 +7,23 @@ Użytkownik zaakceptował Otsu (`L3-003`) i zamknął odbiór LAB3
 ponieważ materiały dostarczy prowadząca. Jest to odbiór projektu w
 backlogu. Tag `v0.3.0` nie został utworzony.
 
-LAB4 zaczyna się od `L4-001`, wyboru obiektu z maski binarnej. Plan zawiera
-metodę, parametry i testy dla każdego ticketu oraz rekomendacje do DEC-07
-i DEC-08. Rozbieżności W2 pozostają w otwartym `L2-015`.
+Użytkownik zamknął LAB4 zad. 1 2026-12-19. Wybór metody do zad. 2
+jest otwarty w `DEC-08`. Rozbieżności W2 opisuje `L2-015`.
 [Plan LAB4](backlog/lab-04.md)
+
+## L4-001–006 — LAB4 zadanie 1
+
+`Lab 4 / Cechy obiektu…` podświetla wybraną składową albo całą maskę
+i od razu pokazuje pole, obwód, cztery współczynniki kształtu i 24
+momenty. Przycisk `Zapisz CSV…` eksportuje bieżący pomiar. Sześć
+masek PNG i wartości kontrolne są gotowe do demonstracji.
+[Scenariusz pokazu](docs/LAB4_ZADANIE_1_POKAZ.md)
+
+Natywne testy Windows zaliczyły 20 przypadków, w tym test tabeli i zapisu
+CSV. Regresja Qt offscreen zaliczyła 282 testy po pominięciu dwóch
+znanych plików W2. Pełny pytest zatrzymuje się na istniejącym braku
+`sharpen_filter` w LAB2. Odczyt CSV przez Excel jest krokiem pokazu.
+[Szczegóły pomiaru](backlog/lab-04.md#z1-cechy-obiektu-binarnego--3-pkt)
 
 ## L3-011 — szkieletyzacja Zhanga–Suena
 

@@ -58,13 +58,12 @@ w tym w LAB3 i LAB4. Chronione algorytmy LAB1 i LAB2 zad. 1 są ręczne.
 1. **LAB3 jest zamknięte.** Użytkownik zaakceptował Otsu i odbiór LAB3.
    Materiały demonstracyjne dostarczy prowadząca.
    [Zapis odbioru](lab-03.md#l3-012-i-l3-013--materiały-i-odbiór)
-2. **LAB4 Z1.** Zacząć od `L4-001`, wyboru obiektu z maski binarnej.
-   Następnie obliczyć momenty, pole, obwód i współczynniki, uzupełnić
-   jedno okno wyników o eksport do Excela i sprawdzić figury oraz znaki.
-   [Plan LAB4](lab-04.md)
-3. **LAB4 Z2.** Potwierdzić wybór w `DEC-08`. Proponowany Hough
-   wykorzysta mapę krawędzi z Canny. Po wdrożeniu wybranej funkcji
-   wykonać regresję i odbiór LAB4.
+2. **LAB4 Z1.** Użytkownik zamknął `L4-001`–`L4-006` 2026-12-19.
+   Jedno okno pozwala wybrać obiekt, odczytać cechy i zapisać CSV.
+   [Scenariusz pokazu i maski](../docs/LAB4_ZADANIE_1_POKAZ.md)
+3. **LAB4 Z2.** Porównać obie opcje i zapisać wybór w `DEC-08`.
+   Po wdrożeniu wybranej funkcji wykonać regresję i odbiór LAB4.
+   [Porównanie](lab-04.md#porównanie-wariantów)
 
 `L2-015` pozostaje odrębnym zadaniem. W2 wymaga uzgodnienia wariantów
 wyostrzania, wygładzania i Sobela oraz selektora operacji. Pełny pytest

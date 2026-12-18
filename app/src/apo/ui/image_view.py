@@ -25,6 +25,7 @@ class ImageView(QGraphicsView):
         self._scene = QGraphicsScene(self)
         self.setScene(self._scene)
         self._item: QGraphicsPixmapItem | None = None
+        self._selection: QGraphicsPixmapItem | None = None
         self._mode = "fit"
         self._percent = 100.0
         self._syncing = False
@@ -47,10 +48,30 @@ class ImageView(QGraphicsView):
     def set_image(self, pixels: NDArray[np.uint8]) -> None:
         pixmap = QPixmap.fromImage(to_qimage(pixels))
         self._scene.clear()
+        self._selection = None
         self._item = self._scene.addPixmap(pixmap)
         self._scene.setSceneRect(self._item.boundingRect())
         self._mode = "fit"
         self.fit()
+
+    def set_selection_highlight(self, mask: NDArray[np.uint8] | None) -> None:
+        """Pokaż nakładkę dla maski 0/1 albo usuń ją po zakończeniu wyboru."""
+        if mask is None:
+            if self._selection is not None:
+                self._scene.removeItem(self._selection)
+                self._selection = None
+            return
+
+        rgba = np.empty((*mask.shape, 4), dtype=np.uint8)
+        rgba[..., :3] = (32, 164, 242)
+        rgba[..., 3] = mask * 160
+        pixmap = QPixmap.fromImage(to_qimage(rgba))
+        if self._selection is None:
+            self._selection = self._scene.addPixmap(pixmap)
+            self._selection.setZValue(1)
+            self._selection.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
+        else:
+            self._selection.setPixmap(pixmap)
 
     def fit(self) -> None:
         if self._item is None:

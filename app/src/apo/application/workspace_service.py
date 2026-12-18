@@ -5,6 +5,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from apo.algorithms.histogram import count_histogram
+from apo.application.object_report import ObjectReport, ObjectReportWriter
 from apo.application.open_image import OpenImage
 from apo.application.ports.image_io import ImageWriteError, ImageWriter
 from apo.domain.image_document import ImageDocument
@@ -12,9 +13,16 @@ from apo.domain.workspace import Workspace
 
 
 class WorkspaceService:
-    def __init__(self, open_image: OpenImage, writer: ImageWriter) -> None:
+    def __init__(
+        self,
+        open_image: OpenImage,
+        writer: ImageWriter,
+        *,
+        object_report_writer: ObjectReportWriter | None = None,
+    ) -> None:
         self._open_image = open_image
         self._writer = writer
+        self._object_report_writer = object_report_writer
         self.workspace = Workspace()
 
     def open(self, path: Path) -> ImageDocument:
@@ -50,3 +58,8 @@ class WorkspaceService:
         self._writer.write(document.pixels, target)
         document.path = target
         document.title = None
+
+    def save_object_report(self, report: ObjectReport, path: Path) -> None:
+        if self._object_report_writer is None:
+            raise OSError("Eksport CSV jest niedostępny.")
+        self._object_report_writer(report, path)

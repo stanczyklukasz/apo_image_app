@@ -2,8 +2,9 @@
 
 Użytkownik zamknął odbiór LAB3, w tym Otsu. Materiały demonstracyjne
 LAB3 dostarczy prowadząca. Aktywny zakres to [LAB4](../../backlog/lab-04.md).
-Zaczynamy od `L4-001`, wyboru obiektu binarnego, zgodnie z
-[checkpointem](../../CHECKPOINT.md).
+Użytkownik zamknął zadanie 1. Dla zadania 2 porównujemy detekcję
+prostych Hougha i inpainting. Wybór metody zapisujemy w `DEC-08`
+po decyzji użytkownika. [Checkpoint](../../CHECKPOINT.md)
 
 ## Kontekst odbioru LAB2 i morfologii LAB3
 

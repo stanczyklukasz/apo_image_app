@@ -18,8 +18,8 @@ Stan bazowy `feat_apo1` przed implementacją LAB1_NATIVE (kolumna „Stan bazowy
 | L3-2 | LAB3 z2 4 | 2 progi/Otsu/adaptive/GraphCut | ACCEPTED | L3-002..L3-007; L3-014..L3-015 | 4 segmentacje, w tym GrabCut |
 | L3-3 | LAB3 z3 2 | 4 morfologie x 2 maski | ACCEPTED | L3-008..L3-010 | 8 kombinacji |
 | L3-4 | LAB3 z4 1 | Szkieletyzacja | ACCEPTED | L3-011 | Spójność, otwór, blok 2×2 i osobna maska PNG |
-| L4-1 | LAB4 z1 3 | momenty/obwód/cechy/eksport/figury | NOT_STARTED | L4-001..L4-006 | CSV + symbole |
-| L4-2 | LAB4 z2 2 | Hough albo inpainting | NOT_STARTED | L4-007;L4-008 | Hough screenshot + wynik testów |
+| L4-1 | LAB4 z1 3 | momenty/obwód/cechy/eksport/figury | ACCEPTED | L4-001..L4-006 | Testy cech na sześciu maskach oraz test Qt wyboru i eksportu CSV |
+| L4-2 | LAB4 z2 2 | Hough albo inpainting | NOT_STARTED | L4-007;L4-008 | Pokaz wybranego wariantu i wyniki testów |
 | L5-1 | LAB5 pkt1 | testy wzajemne max12 | NOT_STARTED | L5-001..L5-003 | protokół testów i poprawki |
 | L5-2 | LAB5 pkt2-3 | prezentacja i opis | NOT_STARTED | L5-004;L5-005 | scenariusz + slajdy/film/dokument |
 | L6-1 | LAB6 pkt1-2 | dokumentacja + źródło + exe + Teams | NOT_STARTED | L6-001..L6-006 | archiwum + instalacja test + potwierdzenie oddania |
@@ -103,3 +103,12 @@ i uruchamia się bez parametrów z menu okna obrazu. Testy liczbowe
 sprawdzają zachowanie spójności, otworu i izolowanego bloku 2×2.
 Natywny test Qt obejmuje walidację, nowy wynik i zapis PNG.
 [Opis implementacji](../../backlog/lab-03.md#l3-011--szkielet-z-maski-binarnej)
+
+## LAB4 zadanie 1 — wektor cech obiektu
+
+Testy algorytmu porównują pole, obwód i cechy z wartościami kontrolnymi
+dla piksela, prostokąta, figury wklęsłej, otworu i sześciu masek PNG.
+Natywny test Qt przełącza składową, sprawdza podświetlenie i tabelę oraz
+weryfikuje zapis z nagłówkami, kodowaniem i wartościami pomiaru.
+Import w samym Excelu jest krokiem pokazu.
+[Scenariusz i wartości kontrolne](../LAB4_ZADANIE_1_POKAZ.md)

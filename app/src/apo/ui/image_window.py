@@ -70,6 +70,8 @@ class ImageWindow(QMainWindow):
         morphology.setEnabled(self._is_grayscale)
         skeleton = self._action(lab3_menu, "Szkieletyzacja", None, commands["skeletonize"])
         skeleton.setEnabled(self._is_grayscale)
+        lab4_menu = self.menuBar().addMenu("Lab 4")
+        self._action(lab4_menu, "Cechy obiektu…", None, commands["object_features"])
         view = self.menuBar().addMenu("Widok")
         self._action(view, "Dopasuj do okna", "Ctrl+0", self.view.fit)
         self._action(view, "Oryginalny rozmiar 100%", "Ctrl+1", self.view.original)

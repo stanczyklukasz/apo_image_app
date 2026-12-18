@@ -4,15 +4,17 @@
 
 LAB4 bierze maskę binarną i zwraca wektor cech wybranego obiektu. Wynik można
 obejrzeć w aplikacji oraz zaimportować do Excela. Drugie zadanie dostarcza
-jedną zaawansowaną operację obrazową. Kod obu zadań jest do napisania.
+jedną zaawansowaną operację obrazową. Użytkownik zamknął zadanie 1
+2026-12-19.
+[Scenariusz pokazu i maski](../docs/LAB4_ZADANIE_1_POKAZ.md)
 
 ## Kolejność prac
 
 1. **`L4-001`** udostępnia wybór obiektu i podświetlenie w oknie źródła.
    Po tym kroku można przejść z maski LAB3 do wyboru składowych w LAB4.
 2. **`L4-002`–`L4-004`** dodają momenty, pole, obwód i cztery
-   współczynniki w jednej tabeli. Do `DEC-07` proponujemy momenty
-   do rzędu 3, pole pikselowe i obwód po krawędziach pikseli.
+   współczynniki w jednej tabeli. `DEC-07` przyjmuje momenty
+   do rzędu 3, pole pikselowe i obwód po odsłoniętych bokach pikseli.
 3. **`L4-005`–`L4-006`** dodają eksport CSV i próby na figurach oraz
    znakach wskazanych w PDF.
 4. **`L4-007`–`L4-008`** dostarczają jedną funkcję z zad. 2.
@@ -42,16 +44,20 @@ widoczne obok.
 
 ### L4-001 — maska i wybór obiektu
 
+- **Stan.** `ACCEPTED`. Instrukcja LAB4 wymaga
+  pomiaru obiektu binarnego. W4, str. 4, wskazuje etykietowanie, a W3,
+  str. 10, zwraca uwagę na ramkę przy wydzielaniu konturów. Etykieta
+  tła jest pomijana przy wyborze składowej.
 - **Wejście.** Maska jednokanałowa `uint8` w kodowaniu `0/1` albo
   `0/255`, domyślnie obiekt jasny. Użytkownik może zmienić polaryzację
   dla czarnego znaku na białym tle. Brak obiektu i obecność pośrednich
   odcieni po walidacji oznaczają komunikat w narzędziu.
-- **Algorytm.** Użyć `cv2.connectedComponentsWithStats` z
+- **Algorytm.** Worker wywołuje `cv2.connectedComponentsWithStats` z
   `connectivity=8` dla maski aktualnej polaryzacji. Etykieta 0 oznacza
   tło. Statystyki dostarczają liczbę pikseli i prostokąt każdej składowej.
   Lista obiektów odwołuje się do etykiet wyznaczonych dla aktualnej maski.
-- **Obsługa.** Jedną składową mierzymy od razu. Przy wielu składowych
-  proponowany wybór początkowy to `Cała maska`, widoczny nad pomiarami.
+- **Obsługa.** Jedną składową wybieramy od razu. Przy wielu składowych
+  wybór początkowy to `Cała maska`, widoczny nad tabelą pomiarów.
   Listę można przełączyć na pojedynczy obiekt. `Cała maska` pozwala
   zmierzyć dwukropek i wykrzyknik jako pojedyncze znaki składające się z
   kilku części. Podświetlenie w oknie źródła obejmuje dokładnie wybrane
@@ -61,14 +67,16 @@ widoczne obok.
   wybór składowej i podświetlenie. Statystyki etykiet udostępniają
   liczbę pikseli i prostokąt dla następnych ticketów. Wspólna tabela
   i eksport dołączają w `L4-004` i `L4-005`.
-- **Odbiór.** Dwa oddzielne obiekty, dwukropek, piksele po przekątnej,
-  maska bez obiektu oraz odwrócona polaryzacja. Podświetlenie musi
-  odpowiadać pikselom faktycznie uwzględnionym w tabeli.
+- **Odbiór.** Testy obejmują wybór całości lub składowej, piksele po
+  przekątnej, maskę bez obiektu oraz odwróconą polaryzację. Test
+  natywnych okien Windows sprawdza podświetlenie po zmianie zoomu i
+  aktywnego okna, walidację, zamknięcie narzędzia i zamknięcie źródła
+  podczas obliczeń.
   [W3, str. 9–10](../docs/lectures/AlgorytmyPO-Z-2026_2027_3z4_W3seg_anal_grabcut_impating.pdf#page=9) · [W4, str. 4](../docs/lectures/AlgorytmyPO-Z-2026_2027_4z4rozp%20AI.pdf#page=4)
 
 ### L4-002 — momenty geometryczne
 
-- **Propozycja do `DEC-07`.** Momenty zwykłe i centralne do rzędu 3,
+- **Konwencja `DEC-07`.** Momenty zwykłe i centralne do rzędu 3,
   oraz znormalizowane centralne dla rzędu 2 i 3. W3 na str. 11–12 podaje
   definicje, normalizację i przykład API liczącego do rzędu 3. PDF wymaga
   momentów, pozostawiając wybór rzędu. Niezmienniki momentowe są w wykładzie
@@ -85,20 +93,13 @@ widoczne obok.
 ### L4-003 — pole powierzchni i obwód
 
 - **Pole** to liczba pikseli obiektu w `px²`, zgodnie z opisem W3 i W4.
-  Użyć statystyki składowej albo `cv2.countNonZero` dla całej maski.
-  Pomiar kontrolny dla prostokąta 3×2 daje 6 pikseli, podczas gdy
-  `cv2.contourArea` liczy 2 dla konturu przechodzącego przez środki
-  skrajnych pikseli. W raporcie przyjmujemy liczbę pikseli.
-- **Obwód** w `px` proponujemy liczyć po odsłoniętych krawędziach
+  Wynik bierzemy z momentu `m00` wybranej maski. Dla prostokąta 3×2
+  wynosi 6 px².
+- **Obwód** w `px` liczymy po odsłoniętych krawędziach
   jednostkowych kwadratów pikseli. Od `4 * pole` odjąć po dwa za każdą
   parę pikseli obiektu stykających się bokiem, np. licząc wspólne niezera
   sąsiednich wierszy i kolumn. Wynik obejmuje krawędzie przy tle, kontury
-  otworów i brzegi obrazu. To jawna konwencja dyskretna do `DEC-07`.
-  Obwód kształtu skośnego może różnić się od długości konturu euklidesowego
-  z przykładu `arcLength` w W3. Dla tego samego prostokąta obwód po
-  krawędziach pikseli wynosi 10, a `arcLength` na konturze z
-  `findContours` daje 6. Wybór metody wpiszemy do `DEC-07` przed implementacją
-  pomiaru i podamy go w tabeli lub opisie eksportu.
+  otworów i brzegi obrazu. Konwencję `DEC-07` opisuje scenariusz pokazu.
 - **Odbiór.** Prostokąt 3×2 ma pole 6 i obwód 10. Pierścień z ramki 3×3
   ma pole 8 i obwód 16. Jeden piksel ma pole 1 i obwód 4. Powtórzyć
   przypadek przy granicy obrazu i sprawdzić otwór.
@@ -137,21 +138,35 @@ widoczne obok.
 - Użyć standardowego modułu `csv`, UTF-8 z BOM, separatora średnik
   i przecinka dziesiętnego do importu w polskim Excelu. Formatowanie tabeli
   może pokazać mniej cyfr, lecz zapis korzysta z dokładności obliczeń.
-- **Odbiór.** Otworzyć plik w Excelu, sprawdzić polską nazwę pliku,
-  osobne kolumny i wszystkie wartości liczbowe. Błąd zapisu obsłużyć
-  w tym samym oknie i zostawić możliwość ponowienia.
+- **Odbiór.** Test GUI zapisuje i odczytuje CSV oraz sprawdza jego
+  nagłówek i wartości. Błąd zapisu pojawia się w tym samym oknie.
+  Import w Excelu jest krokiem scenariusza pokazu.
 
 ### L4-006 — dane demonstracyjne i porównania
 
-Wykonać własne binarne próbki gwiazdki, wykrzyknika, dwukropka, przecinka
-i średnika. Dołożyć prostokąt, obiekt wklęsły, pierścień i obraz z kilkoma
-składowymi. W raporcie dla każdego zapisać ustawienia, wybrany obiekt i
-spodziewane własności. Zgodnie z W4 sprawdzić przykłady przesunięcia,
-obrotu o 90° i skali, porównując zachowanie konkretnych miar. Przykładowo
-obrót prostokąta o 90° zamienia szerokość z wysokością i odwraca
-`aspectRatio`. [W4, str. 4](../docs/lectures/AlgorytmyPO-Z-2026_2027_4z4rozp%20AI.pdf#page=4)
+Próbki gwiazdki, wykrzyknika, dwukropka, przecinka, średnika i
+prostokąta są w `resources/lab4/`. Testy jednostkowe obejmują też
+figurę wklęsłą, pierścień, pojedynczy piksel, przesunięcie, obrót
+i zmianę skali. [Maski i wartości kontrolne](../docs/LAB4_ZADANIE_1_POKAZ.md#wyniki-kontrolne)
 
 ## Z2. Hough lub inpainting — 2 pkt
+
+### Porównanie wariantów
+
+[Instrukcja LAB4](../docs/Lab4_APOZ2026_2027.pdf#page=1) wymaga jednej
+funkcji. W wariancie Hougha szukamy prostych na mapie krawędzi.
+W wariancie inpaintingu rekonstruujemy fragment wskazany maską.
+
+| Obszar | Detekcja prostych Hougha | Inpainting |
+|---|---|---|
+| Kod obliczeń | Istniejący Canny przygotowuje mapę. `cv2.HoughLines` zwraca parametry prostych, które trzeba narysować na wyniku. | Po przygotowaniu maski `cv2.inpaint` zwraca gotowy obraz. |
+| Obsługa | Możemy wywołać Canny w tym samym narzędziu, pokazać jedną kontrolkę minimalnej liczby głosów i otworzyć wynik obok źródła. | Z gotową maską wystarczy wskazać drugi obraz. Bez gotowej maski potrzeba zaznaczania ubytku, podglądu i czyszczenia zaznaczenia. |
+| Test i pokaz | Na obrazie z prostymi o znanym położeniu sprawdzamy kąt i położenie z tolerancją. Na zdjęciu pokazujemy np. krawędzie okna. Próg głosów wpływa na liczbę wykryć. | Na obrazie z dodaną rysą porównujemy rekonstrukcję z oryginałem i sprawdzamy zachowanie pikseli poza maską. Na zdjęciu oceniamy też wizualnie wynik. |
+
+Przy priorytecie prostego przepływu w obecnym GUI rekomendacja to
+Hough z przygotowaniem krawędzi w tej samej akcji. Inpainting ma
+krótszy etap obliczeń, gdy użytkownik dysponuje gotową maską.
+Wybrany wariant zapiszemy w `DEC-08`.
 
 ### L4-007 — wybór i algorytm
 
