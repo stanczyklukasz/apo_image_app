@@ -1,3 +1,9 @@
+## [Unreleased] - Lab 3: morfologia OpenCV na polecenie użytkownika
+
+- Zastąpiono ręczne pętle przez `cv2.getStructuringElement`, `cv2.erode` i `cv2.dilate`.
+- Zachowano API, elementy 5x5, neutralny brzeg, kodowanie masek i niezależny wynik.
+- Testy korzystają z niezależnego ręcznego wzorca; wyjątek ograniczono do LAB3 zad.3.
+
 ## [Unreleased] - Lab 3: morfologia, zadanie 3 (2026-11-21)
 
 - Menu `Lab 3 / Morfologia…` w oknie obrazu i modalny dialog parametrów.

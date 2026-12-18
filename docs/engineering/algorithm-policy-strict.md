@@ -17,6 +17,11 @@
 | LAB2 zad.5 | **TAK** | `cv2.Canny` dozwolone; GUI parametry i testy wyników |
 | LAB3–4 | **BRAK OGÓLNEJ ZGODY** | Dla każdej funkcji sprawdzić odpowiedni PDF. Nie stosować automatycznie `cv2.grabCut`, `cv2.HoughLines` itd. |
 
+Wyjątek na późniejsze jawne polecenie użytkownika: LAB3 zad.3 w `morphology.py`
+korzysta z `cv2.getStructuringElement`, `cv2.erode` i `cv2.dilate`. Zachowuje
+kontrakt uint8, elementy 5x5 i neutralne brzegi. Źródłem zgody jest instrukcja
+użytkownika, nie rozszerzenie zgody LAB2 z PDF; zobacz dziennik decyzji.
+
 Źródło zgody LAB2: `docs/LAB2_APOZ2026_2027.pdf`, strona 1, instrukcja pomiędzy zad.1 a zad.2: „Proszę dołączyć bibliotekę OpenCV i korzystać z niej przygotowując poszczególne funkcjonalności.” W zad.1 jest wcześniejszy bezpośredni zakaz, który ma pierwszeństwo dla zad.1.
 
 ## Rejestr wywołań bibliotecznych

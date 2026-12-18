@@ -4,7 +4,10 @@
 
 Użytkownik jawnie polecił dodać morfologię LAB3 pomimo niezakończonego formalnego
 QA LAB2. Dodano `Lab 3 / Morfologia…` w ImageWindow i modalny dialog parametrów.
-Erozja, dylacja, otwarcie i zamknięcie są ręczne, z krzyżem/prostokątem 5x5.
+Na późniejsze jawne polecenie użytkownika erozja, dylacja, otwarcie i zamknięcie
+używają OpenCV (`getStructuringElement`, `erode`, `dilate`), z krzyżem/prostokątem 5x5.
+Jest to wyjątek dla LAB3 zad.3, zapisany w dzienniku decyzji. Testy używają
+niezależnego ręcznego wzorca zamiast OpenCV jako wzorca referencyjnego.
 Obsługiwane są szarości uint8 i maski 0/1 lub 0/255; źródło nie jest zmieniane,
 wynik powstaje w nowym dokumencie przez istniejący worker i OperationService.
 Sąsiedzi poza obrazem są pomijani (neutralny brzeg). Pozostałe zadania LAB3
@@ -12,10 +15,17 @@ pozostają NOT_STARTED. Opis i smoke: `docs/LAB3_MORFOLOGIA.md`.
 Dialog About, algorytmy LAB1 i działanie LAB2 nie były zmieniane.
 Ręczny smoke Windows oraz odbiór wydań nadal oczekują.
 
-Aktualne sprawdzenie (Windows, Python 3.14.5, PySide6 6.11.2, Qt offscreen):
+Sprawdzenie pierwotnej ręcznej implementacji (Windows, Python 3.14.5, PySide6 6.11.2, Qt offscreen):
 pełny `uv run pytest` **169 PASS**. Nowe moduły/testy przechodzą Ruff i format.
 Pełne kontrole nadal FAIL jak przed zmianą: Ruff **90** zgłoszeń, format **26**
 plików, Pyright **27** błędów. Wyniki o braku PySide6 poniżej są historyczne.
+
+Po zamianie morfologii na OpenCV: **34 PASS** dla testów morfologii/GUI/polityki.
+Pełny pytest: błąd kolekcji w istniejącym nieśledzonym `test_lab2_w2_review.py`
+(brak importowanego `kirsch_filter`). Z pominięciem tego pliku i drugiego
+nieśledzonego testu W2 `test_lab2_w2_ui_contract_static.py`: **169 PASS**.
+Te pliki LAB2 nie były zmieniane. Ruff/format zmienionego modułu i testów: PASS.
+Kontrole całego bieżącego repo: Ruff 91, format 29 plików, Pyright 32 błędy.
 
 **Aktualny etap:** LAB 2 — kod algorytmów oraz narzędzie GUI są zaimplementowane, ale **niezatwierdzone na Windows**. To nie jest formalny tag `v0.2.0`. LAB 1 użytkownik uznał za funkcjonalnie ukończony i wyraził zgodę na przejście do LAB 2; brak pełnego Windows GUI QA LAB 1 należy zachować jako otwarty warunek formalny.
 

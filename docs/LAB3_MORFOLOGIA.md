@@ -22,14 +22,20 @@ bez uruchamiania operacji. Menu jest wyłączone dla RGB/RGBA.
 - Niepusta dwuwymiarowa tablica NumPy `uint8`; wynik ma ten sam kształt i dtype.
 - Obsługiwane są szarości 0..255 oraz maski 0/1 i 0/255. Kodowanie maski jest
   zachowane; nie następuje niejawne progowanie ani konwersja koloru.
-- Erozja: jawne minimum po aktywnych sąsiadach. Dylacja: jawne maksimum.
+- Erozja: minimum po aktywnych sąsiadach przez `cv2.erode`.
+  Dylacja: maksimum przez `cv2.dilate`.
 - Otwarcie: erozja, następnie dylacja. Zamknięcie: dylacja, następnie erozja.
 - Zawsze ten sam wycentrowany element 5x5 w obu etapach operacji złożonej.
 - Sąsiedzi poza obrazem są pomijani. Jest to neutralne uzupełnienie:
   255 dla erozji i 0 dla dylacji. Ta reguła i obsługa szarości są przyjętymi
   decyzjami implementacji; PDF nie określa tych szczegółów.
-- Pętle po pikselach i sąsiedztwie, bez gotowych funkcji morfologicznych OpenCV
-  i bez redukcji NumPy w implementacji produkcyjnej.
+- Na jawne polecenie użytkownika implementacja korzysta z OpenCV.
+  `cv2.getStructuringElement` buduje `MORPH_CROSS` lub `MORPH_RECT`, rozmiar (5, 5),
+  anchor (2, 2). Erozja/dylacja mają `iterations=1`, `BORDER_CONSTANT` i odpowiednio
+  `borderValue=255` lub `0`, dzięki czemu zachowują wcześniejszą regułę brzegów.
+  Otwarcie/zamknięcie składają te operacje z właściwym neutralnym brzegiem każdego etapu.
+  Wyjątek jest decyzją użytkownika zapisaną w `docs/decisions/decision-log.md`,
+  nie ogólną zgodą z PDF dla LAB3. Walidacja i prezentacja pozostają własne.
 
 Kod: `algorithms/morphology.py`, `application/morphology.py`, `ui/lab3_window.py`.
 Dokumenty i wyniki obsługuje istniejący `OperationService`, a okna i worker:
@@ -39,17 +45,25 @@ Dokumenty i wyniki obsługuje istniejący `OperationService`, a okna i worker:
 
 Testy: `app/tests/unit/algorithms/test_morphology.py`, `app/tests/test_lab3_ui.py`
 oraz rozszerzony `app/tests/test_manual_policy.py`. Małe wzorce kontrolne, brzegi,
-walidacja, niezależność danych i porównanie wszystkich operacji z OpenCV wyłącznie
-jako wzorcem w testach. Integracja sprawdza modalność, podgląd elementu,
+walidacja, niezależność danych i porównanie wszystkich operacji z niezależnym,
+ręcznym wzorcem pikselowym w testach. Integracja sprawdza modalność, podgląd elementu,
 przypisanie do źródła i cykl życia okien.
 
 Status: implementacja z testami automatycznymi; ręczny smoke Windows oczekuje.
 Nie stanowi akceptacji całego LAB3 ani zamknięcia zaległego QA LAB1/2.
 
-Wyniki 2026-11-21: pełny pytest **169 PASS**, Windows / Qt offscreen.
+Wyniki pierwotnej ręcznej implementacji (2026-11-21): pełny pytest **169 PASS**, Windows / Qt offscreen.
 Nowe moduły i testy: Ruff i format PASS. Kontrole całego repozytorium nadal
 FAIL z problemami istniejącymi przed zmianą: Ruff 90, format 26 plików,
 Pyright 27 błędów. Test tytułu i treści `O programie` PASS.
+
+Po zmianie na OpenCV: **34 PASS** dla morfologii, GUI LAB3 i polityki algorytmów;
+**169 PASS** dla zestawu z pominięciem dwóch istniejących, nieśledzonych plików
+`test_lab2_w2_review.py` i `test_lab2_w2_ui_contract_static.py`.
+Pełny pytest zatrzymuje się przy kolekcji: `test_lab2_w2_review.py` importuje
+nieistniejące `kirsch_filter` z `algorithms.filters`. Tych plików nie zmieniano.
+Zmodyfikowane moduł morfologii i jego testy: Ruff i format PASS. Całe repozytorium:
+Ruff 91 zgłoszeń, format 29 plików, Pyright 32 błędy (poza zmienianą morfologią).
 
 ## Smoke Windows
 

@@ -41,7 +41,8 @@ Szkieletyzacja obiektu na masce binarnej.
 ## Gate wydania
 
 Zadanie 3 zostało zaimplementowane na jawne polecenie użytkownika przed formalnym
-odbiorem LAB2. Algorytmy są ręczne. Menu `Lab 3 / Morfologia…` otwiera modalny
+odbiorem LAB2. Na późniejsze jawne polecenie użytkownika morfologia używa OpenCV
+(wyjątek zapisany w dzienniku decyzji). Menu `Lab 3 / Morfologia…` otwiera modalny
 dialog. Kontrakt, przyjęte szczegóły i smoke: `docs/LAB3_MORFOLOGIA.md`.
 Nie oznacza to realizacji pozostałych zadań ani akceptacji wydania LAB3.
 

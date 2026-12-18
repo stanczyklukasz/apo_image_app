@@ -39,7 +39,7 @@ Z menu okna obrazu wybierz **LAB 2 - operacje na obrazach / Arytmetyka, logika, 
 
 W oknie obrazu szarego wybierz **Lab 3 / Morfologia…**. Modalny dialog pozwala
 wybrać erozję, dylację, otwarcie lub zamknięcie oraz element 5x5 (krzyż/prostokąt),
-z podglądem macierzy. Obliczenia są ręczne i tworzą nowy obraz. Instrukcja,
+z podglądem macierzy. Obliczenia używają OpenCV na polecenie użytkownika i tworzą nowy obraz. Instrukcja,
 reguła brzegów i odbiór: [`docs/LAB3_MORFOLOGIA.md`](docs/LAB3_MORFOLOGIA.md).
 To implementacja zadania 3, bez deklaracji ukończenia całego LAB3.
 

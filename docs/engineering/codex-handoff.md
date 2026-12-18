@@ -4,6 +4,8 @@ Najnowsze jawne polecenie użytkownika dodało zadanie 3 LAB3 przed formalnym QA
 Nie usuwaj nowego menu `Lab 3` ani modalnego dialogu morfologii. Przeczytaj
 `docs/LAB3_MORFOLOGIA.md` i `.agent/plans/lab3-morphology.md`. Pozostałe zadania
 LAB3 nie zostały zaimplementowane. Odbiór Windows i wydania nadal oczekują.
+Na kolejne jawne polecenie użytkownika `morphology.py` używa OpenCV; nie przywracaj
+wymogu ręcznych pętli dla tej funkcjonalności. Zakres wyjątku i API: dziennik decyzji.
 Poniższa checklista LAB2 pozostaje aktualna dla zaległej weryfikacji tego etapu.
 
 ```text

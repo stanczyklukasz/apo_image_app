@@ -1,14 +1,32 @@
-"""Hand-checked morphology and an independent, test-only OpenCV oracle."""
+"""Hand-checked morphology and an independent pixel-by-pixel test oracle."""
 
 from typing import cast
 
-import cv2
 import numpy as np
 import pytest
 from numpy.typing import NDArray
 
 from apo.algorithms.morphology import closing, dilate, erode, opening
 from apo.application.morphology import apply_morphology
+
+
+def _reference_extrema(
+    source: NDArray[np.uint8], element: str, *, erosion: bool
+) -> NDArray[np.uint8]:
+    height, width = source.shape
+    result = np.empty_like(source)
+    for y in range(height):
+        for x in range(width):
+            neighbors = [
+                int(source[y + dy, x + dx])
+                for dy in range(-2, 3)
+                for dx in range(-2, 3)
+                if (element == "rectangle" or dy == 0 or dx == 0)
+                and 0 <= y + dy < height
+                and 0 <= x + dx < width
+            ]
+            result[y, x] = min(neighbors) if erosion else max(neighbors)
+    return result
 
 
 @pytest.mark.parametrize("element", ["cross", "rectangle"])
@@ -68,15 +86,10 @@ def test_all_operations_match_reference_without_mutating_source(
 ) -> None:
     source = np.random.default_rng(17).integers(0, 256, (11, 13), dtype=np.uint8)
     original = source.copy()
-    shape = cv2.MORPH_CROSS if element == "cross" else cv2.MORPH_RECT
-    kernel = cv2.getStructuringElement(shape, (5, 5))
-    operations = {
-        "erode": cv2.MORPH_ERODE,
-        "dilate": cv2.MORPH_DILATE,
-        "opening": cv2.MORPH_OPEN,
-        "closing": cv2.MORPH_CLOSE,
-    }
-    expected = cv2.morphologyEx(source, operations[operation], kernel)
+    erosion_first = operation in ("erode", "opening")
+    expected = _reference_extrema(source, element, erosion=erosion_first)
+    if operation in ("opening", "closing"):
+        expected = _reference_extrema(expected, element, erosion=not erosion_first)
     result = apply_morphology(source, operation=operation, element=element)
     np.testing.assert_array_equal(result, expected)
     np.testing.assert_array_equal(source, original)

@@ -42,6 +42,11 @@ zastępować algorytmu wymaganego do samodzielnego napisania.
 
 Wyjątek jest już przyjęty dla LAB2 zad.2–5: po zad.1 PDF zawiera jawne polecenie użycia OpenCV. LAB2 zad.1 ma bezpośredni zakaz; LAB1 algorytmy (LUT, histogram, transformacje i punktowe) muszą być ręczne. Dla LAB3/4 sprawdzaj PDF zadanie po zadaniu. Szczegóły i cytowane źródło: `docs/engineering/algorithm-policy-strict.md` oraz `docs/decisions/decision-log.md`.
 
+Aktualizacja LAB3 zad.3: użytkownik jawnie polecił zamienić `morphology.py` na
+OpenCV. Dla tej jednej funkcjonalności dopuszczone są `getStructuringElement`,
+`erode` i `dilate`; szczegóły w dzienniku decyzji. Jest to wyjątek na polecenie
+użytkownika, nie domniemana zgoda z PDF ani zmiana zasad innych algorytmów.
+
 ## Testy referencyjne
 
 Dopuszczalne jest porównanie własnego wyniku z biblioteką referencyjną w teście, np.:

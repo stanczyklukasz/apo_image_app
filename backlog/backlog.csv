@@ -53,8 +53,8 @@ L3-004,LAB3,Threshold,Adaptacyjne progowanie,Ręczne lokalne średnie / wagi Gau
 L3-005,LAB3,GraphCut,Specyfikacja segmentacji grafowej,"Zdecyduj GraphCut vs GrabCut, model energii, seed UI","Opis grafu, t-links i n-links, wynik i ograniczenia zatwierdzone",LAB3 z2; W3,DEC-06;L2-015,L,P0,NOT_STARTED
 L3-006,LAB3,GraphCut,Ręczny solver min-cut/max-flow,Implementacja algorytmu przepływu,"Tiny graph test, poprawność przekroju, brak cv2.grabCut",LAB3 z2,L3-005,XL,P0,NOT_STARTED
 L3-007,LAB3,GraphCut,GraphCut GUI/ROI/seed + wynik,Narzędzia oznaczania tła/obiektu i preview,"Poprawna segmentacja na minimum 2 obrazach, praca w tle, braki seed walidowane",LAB3 z2,L3-006;L1-024,XL,P0,NOT_STARTED
-L3-008,LAB3,Morphology,Maski krzyż i prostokąt 5×5,Ręczne structuring elements,"5×5, punkt centralny, podgląd maski",LAB3 z3,L2-015,S,P0,IMPLEMENTED_PENDING_WIN_GUI_QA
-L3-009,LAB3,Morphology,Erozja i dylacja,Ręczne neighborhood uint8 i binarne,"Test figury przy brzegu, test elementu strukturalnego",LAB3 z3,L3-008,L,P0,IMPLEMENTED_PENDING_WIN_GUI_QA
+L3-008,LAB3,Morphology,Maski krzyż i prostokąt 5×5,OpenCV getStructuringElement na polecenie użytkownika,"5×5, punkt centralny, podgląd maski",LAB3 z3,L2-015,S,P0,IMPLEMENTED_PENDING_WIN_GUI_QA
+L3-009,LAB3,Morphology,Erozja i dylacja,OpenCV erode/dilate na polecenie użytkownika,"Test figury przy brzegu, test elementu strukturalnego",LAB3 z3,L3-008,L,P0,IMPLEMENTED_PENDING_WIN_GUI_QA
 L3-010,LAB3,Morphology,Otwarcie i zamknięcie,Złożenia erozji i dylacji,"Test wyspy i dziury, wejściowy obraz niezmieniony",LAB3 z3,L3-009,M,P0,IMPLEMENTED_PENDING_WIN_GUI_QA
 L3-011,LAB3,Skeleton,Szkieletyzacja,Iteracyjne pocienianie z jawną logiką,"Test linii, prostokąta i rozwidlenia; kończy się",LAB3 z4; W2 s14,L3-009,XL,P0,NOT_STARTED
 L3-012,LAB3,TestData,Obrazy testowe LAB3,Otsu/adaptive/GraphCut/morphology/skeleton,"Dane i wyniki demonstracyjne + parametry, opis ograniczeń",LAB3 PDF,L3-007;L3-011,M,P0,NOT_STARTED

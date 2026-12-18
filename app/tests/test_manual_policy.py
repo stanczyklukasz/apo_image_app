@@ -10,7 +10,8 @@ SOURCE = Path(__file__).resolve().parents[1] / "src" / "apo"
 def test_no_opencv_in_manual_lab1_or_lab2_task1_algorithms() -> None:
     # Po dodaniu LAB2 nie wolno globalnie zakazywać OpenCV w katalogu algorithms:
     # PDF LAB2 pozwala użyć tej biblioteki w zadaniach 2–5.
-    protected = ("histogram.py", "histogram_stats.py", "point.py", "arithmetic.py", "morphology.py")
+    # LAB3 morphology uses OpenCV on explicit user instruction (decision log).
+    protected = ("histogram.py", "histogram_stats.py", "point.py", "arithmetic.py")
     for name in protected:
         file = SOURCE / "algorithms" / name
         tree = ast.parse(file.read_text(encoding="utf-8"))
@@ -21,19 +22,6 @@ def test_no_opencv_in_manual_lab1_or_lab2_task1_algorithms() -> None:
                 assert not (node.module or "").startswith(("cv2", "scipy", "matplotlib"))
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
                 assert node.func.attr not in ("histogram", "calcHist", "bincount", "equalizeHist")
-                if name == "morphology.py":
-                    assert node.func.attr not in (
-                        "erode",
-                        "dilate",
-                        "morphologyEx",
-                        "minimum_filter",
-                        "maximum_filter",
-                        "sliding_window_view",
-                        "min",
-                        "max",
-                        "amin",
-                        "amax",
-                    )
 
 
 def test_histogram_plot_draws_individual_bars_and_not_library_charts() -> None:

@@ -58,6 +58,20 @@ Explicit user request overrides default modeless tool design for this dialog.
 No implementation of LAB3 tasks 1, 2 or 4. No release acceptance or tag.
 
 ## Result
+
+Subsequent user-requested revision: replace production manual loops with OpenCV
+getStructuringElement/erode/dilate, preserve the existing API and neutral borders.
+Replace the test oracle with independent pixel loops and remove only morphology
+from the manual-policy protected list. Update documentation/decision log and run
+all repository checks. This explicit exception does not cover other course tasks.
+
+Revision completed: morphology/GUI/policy 34 PASS; tracked regression suite 169 PASS
+with both pre-existing untracked LAB2 W2 test files explicitly ignored. Full pytest
+errors at collection on missing `kirsch_filter` in `test_lab2_w2_review.py`.
+Changed algorithm/test Ruff and format PASS. Repository Ruff 91 issues, format
+29 files, Pyright 32 errors outside the changed morphology. User's LAB2 files untouched.
+
+Original implementation result:
 Delivered task 3 only, including menu/dialog, manual algorithms, source-bound
 worker results, cancellation and document-closing regression coverage.
 Full pytest: 169 PASS on Windows / Qt offscreen. New modules pass Ruff and format.

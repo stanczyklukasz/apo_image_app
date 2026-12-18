@@ -37,6 +37,16 @@ są decyzjami implementacji, nie dodatkowymi wymaganiami PDF.
 Modalność dotyczy okna źródłowego; dialog zamyka się po wysłaniu zadania do workera.
 Opis i testy: `docs/LAB3_MORFOLOGIA.md`. Ręczny Windows QA nadal oczekuje.
 
+### Zmiana: OpenCV dla morfologii na polecenie użytkownika
+
+Użytkownik następnie jawnie polecił: „zamiien implementacje morphology.py aby
+korzystac z cv”. Ta zgoda zastępuje wcześniejszą decyzję o ręcznej implementacji
+wyłącznie dla LAB3 zad.3. Używane API: `cv2.getStructuringElement`, `cv2.erode`,
+`cv2.dilate`; otwarcie i zamknięcie są ich złożeniami. Zachowano maski 5x5,
+anchor (2, 2), pojedynczą iterację oraz neutralny brzeg 255/0. Testy porównują
+wyniki z niezależnym ręcznym wzorcem. Nie przypisujemy tej zgody do treści PDF
+i nie rozszerzamy jej na LAB1, LAB2 zad.1 ani inne zadania LAB3/4.
+
 ## Granica pojęć LUT
 
 - `SourceHistogramCounts`: niezmienny wynik ręcznego zliczania rzeczywistych pikseli.
