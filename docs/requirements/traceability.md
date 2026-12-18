@@ -9,9 +9,9 @@ Stan bazowy `feat_apo1` przed implementacją LAB1_NATIVE (kolumna „Stan bazowy
 | L1-3 | LAB1 z3 2,5 | Manual histogram + statystyki | NOT_STARTED | L1-010..L1-012 | Screenshot, wyliczenie przykładowej skali i mean/median/std |
 | L1-4 | LAB1 z4 2 | Rozciąganie/equalizacja manualna | NOT_STARTED | L1-016;L1-017 | golden img i sprawdzenie zakazu cv2 |
 | L1-5 | LAB1 z5 2 | Negacja/kwantyzacja/dwa progowania, dane testowe | NOT_STARTED | L1-018..L1-022 | 4 operacje z dialogami i histogramem |
-| L2-1 | LAB2 z1 2 | Manual arytmetyka, 2–5 op., saturacja | NOT_STARTED | L2-001..L2-004 | macierze 2/3/5 i walidacja |
+| L2-1 | LAB2 z1 2 | Manual arytmetyka, 2–5 op., saturacja | NOT_STARTED | L2-001..L2-004 | macierze 2/3/5, walidacja i test GUI Lena ×4 z różnicą ze znakiem |
 | L2-2 | LAB2 z2 1 | Bitwise logic + konwersja mask | NOT_STARTED | L2-005;L2-006 | ręczne bitwise + maska |
-| L2-3 | LAB2 z3 5 | Wygładzanie/Laplace/Sobel/Kirsch/border | NOT_STARTED | L2-007..L2-011 | maske UI + test 3 brzegów |
+| L2-3 | LAB2 z3 5 | Wygładzanie/Laplace/Sobel/Kirsch/border | NOT_STARTED | L2-007..L2-011 | testy W2, trzy strategie brzegów i cztery bezpośrednie akcje w menu |
 | L2-4 | LAB2 z4 1 | Mediana 3/5/7/9 | NOT_STARTED | L2-012 | test 4 okien i 3 brzegów |
 | L2-5 | LAB2 z5 0,5 | Canny | NOT_STARTED | L2-013 | jawna konfiguracja/test cv2.Canny dozwolone przez LAB2 |
 | L3-1 | LAB3 z1 1 | p1/p2 → q3/q4 | ACCEPTED | L3-001 | mapowanie 4 parametrów |

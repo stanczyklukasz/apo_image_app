@@ -2,17 +2,20 @@
 
 import hashlib
 from pathlib import Path
+from uuid import UUID
 
 import numpy as np
-from PySide6.QtWidgets import QMessageBox
+import pytest
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QMenu, QMessageBox
 from pytestqt.qtbot import QtBot
 
 from apo.application.open_image import OpenImage
 from apo.application.workspace_service import WorkspaceService
 from apo.infrastructure.image_io.opencv_reader import OpenCvImageReader
 from apo.infrastructure.image_io.qt_writer import QtImageWriter
-from apo.ui.histogram_window import HistogramWindow
 from apo.ui.channel_histogram_window import ChannelHistogramWindow
+from apo.ui.histogram_window import HistogramWindow
 from apo.ui.lab2_window import Lab2Window
 from apo.ui.lut_dialog import LutDialog
 from apo.ui.main_window import MainWindow
@@ -25,6 +28,18 @@ def launcher(qtbot: QtBot) -> MainWindow:
     return main
 
 
+def _trigger_lab2_action(main: MainWindow, document_id: UUID, title: str) -> Lab2Window:
+    image = main.manager.images[document_id]
+    menu = next(
+        action.menu() for action in image.menuBar().actions() if action.text().startswith("LAB 2")
+    )
+    assert isinstance(menu, QMenu)
+    next(action for action in menu.actions() if action.text() == title).trigger()
+    dialog = main.manager.tools[(document_id, "lab2")]
+    assert isinstance(dialog, Lab2Window)
+    return dialog
+
+
 def test_lab2_runs_selected_kirsch_direction_on_source(qtbot: QtBot, tmp_path: Path) -> None:
     main = launcher(qtbot)
     source_path = tmp_path / "kirsch.png"
@@ -34,10 +49,8 @@ def test_lab2_runs_selected_kirsch_direction_on_source(qtbot: QtBot, tmp_path: P
     manager = main.manager
     source = manager.open_path(source_path)
     try:
-        manager.show_lab2(source.document_id)
-        dialog = manager.tools[(source.document_id, "lab2")]
-        assert isinstance(dialog, Lab2Window)
-        dialog.operation.setCurrentIndex(dialog.operation.findData("filter"))
+        dialog = _trigger_lab2_action(main, source.document_id, "Kirsch - detekcja kierunkowa…")
+        assert dialog.operation.currentData() == "kirsch"
         dialog.kernel.setCurrentIndex(dialog.kernel.findData("kirsch_n"))
         dialog.apply.click()
 
@@ -50,7 +63,87 @@ def test_lab2_runs_selected_kirsch_direction_on_source(qtbot: QtBot, tmp_path: P
         manager.close_all()
 
 
-def test_histogram_is_modeless_and_pinned_to_selected_document(qtbot: QtBot, tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("title", "operation", "variant", "expected"),
+    [
+        ("Wygładzanie…", "smooth", "weighted", 53),
+        ("Wyostrzanie…", "sharpen", "laplace_gauss", 165),
+        ("Sobel - detekcja krawędzi…", "sobel", "sobel_y", 120),
+    ],
+)
+def test_lab2_filter_runs_from_its_menu_action(
+    qtbot: QtBot, tmp_path: Path, title: str, operation: str, variant: str, expected: int
+) -> None:
+    main = launcher(qtbot)
+    manager = main.manager
+    pixels = np.zeros((11, 11), dtype=np.uint8)
+    if operation == "smooth":
+        pixels[5, 5] = 160
+    elif operation == "sharpen":
+        pixels.fill(80)
+        pixels[5, 5] = 85
+    else:
+        pixels[5:] = 30
+    path = tmp_path / "source.png"
+    QtImageWriter().write(pixels, path)
+    source = manager.open_path(path)
+    try:
+        dialog = _trigger_lab2_action(main, source.document_id, title)
+        assert dialog.operation.currentData() == operation
+        dialog.kernel.setCurrentIndex(dialog.kernel.findData(variant))
+        if operation == "smooth":
+            dialog.center_weight.setValue(4)
+        dialog.apply.click()
+        qtbot.waitUntil(lambda: len(manager.images) == 2 and not manager.busy, timeout=15000)
+        result = manager.service.workspace.active_document
+        assert result is not None and result.pixels[5, 5] == expected
+        np.testing.assert_array_equal(source.pixels, pixels)
+    finally:
+        manager.close_all()
+
+
+def test_lab2_lena_multiply_and_signed_difference_from_menu(qtbot: QtBot) -> None:
+    main = launcher(qtbot)
+    manager = main.manager
+    workspace = manager.service.workspace
+    lena = Path(__file__).resolve().parents[2] / "resources" / "bmp_bw_lena.bmp"
+    source = manager.open_path(lena)
+    try:
+        dialog = _trigger_lab2_action(main, source.document_id, "Mnożenie przez liczbę…")
+        assert dialog.operation.currentData() == "mul_const"
+        dialog.constant.setValue(4)
+        dialog.apply.click()
+        qtbot.waitUntil(lambda: len(manager.images) == 2 and not manager.busy, timeout=15000)
+        multiplied = workspace.active_document
+        assert multiplied is not None
+        assert dialog.peer.findData(multiplied.document_id) >= 0
+        expected_b = np.clip(source.pixels.astype(np.int16) * 4, 0, 255)
+        np.testing.assert_array_equal(multiplied.pixels, expected_b)
+
+        assert _trigger_lab2_action(main, source.document_id, "Różnica A - B…") is dialog
+        assert dialog.peer.currentData() == multiplied.document_id
+        dialog.apply.click()
+        qtbot.waitUntil(lambda: len(manager.images) == 3 and not manager.busy, timeout=15000)
+        difference = workspace.active_document
+        assert difference is not None and difference.name.endswith("A - B (0 = 128)")
+        expected = (source.pixels.astype(np.int16) - expected_b + 256) // 2
+        np.testing.assert_array_equal(difference.pixels, expected)
+        assert 0 < difference.pixels.min() < difference.pixels.max() < 128
+
+        dialog.difference_order.setCurrentIndex(dialog.difference_order.findData(True))
+        dialog.difference_view.setCurrentIndex(dialog.difference_view.findData(False))
+        dialog.apply.click()
+        qtbot.waitUntil(lambda: len(manager.images) == 4 and not manager.busy, timeout=15000)
+        reverse = workspace.active_document
+        assert reverse is not None and reverse.name.endswith("B - A")
+        np.testing.assert_array_equal(reverse.pixels, expected_b - source.pixels)
+    finally:
+        manager.close_all()
+
+
+def test_histogram_is_modeless_and_pinned_to_selected_document(
+    qtbot: QtBot, tmp_path: Path
+) -> None:
     first = tmp_path / "a.png"
     second = tmp_path / "b.png"
     QtImageWriter().write(np.array([[0, 127, 255]], dtype=np.uint8), first)
@@ -93,7 +186,9 @@ def test_rgba_opens_four_independent_histograms_and_reopens_closed_channel(
     main.manager.show_histogram(document.document_id)
     windows = [main.manager.tools[(document.document_id, f"histogram_{c}")] for c in "RGBA"]
     assert len({id(window) for window in windows}) == 4
-    assert all(isinstance(window, ChannelHistogramWindow) and window.isVisible() for window in windows)
+    assert all(
+        isinstance(window, ChannelHistogramWindow) and window.isVisible() for window in windows
+    )
     assert windows[3].plot._values[0] == 1  # Alfa: jeden całkiem przezroczysty piksel.
     assert windows[3].plot._values[255] == 1
     windows[3].close()
@@ -122,12 +217,19 @@ def test_launcher_is_minimal_and_tools_are_in_image_menu(qtbot: QtBot, tmp_path:
     assert "Analiza" in menu_titles
     assert "Przekształcenia" in menu_titles
     assert "Progowanie" not in menu_titles
-    analysis_menu = next(action.menu() for action in image.menuBar().actions() if action.text() == "Analiza")
+    analysis_menu = next(
+        action.menu() for action in image.menuBar().actions() if action.text() == "Analiza"
+    )
     assert analysis_menu is not None
-    histogram_action = next(action for action in analysis_menu.actions() if "Histogram" in action.text())
+    histogram_action = next(
+        action for action in analysis_menu.actions() if "Histogram" in action.text()
+    )
     assert histogram_action.text() == "Histogram i progowanie…"
     main.manager.show_operations(document.document_id, "requantize")
-    assert main.manager.tools[(document.document_id, "operations")].operation.currentData() == "requantize"
+    assert (
+        main.manager.tools[(document.document_id, "operations")].operation.currentData()
+        == "requantize"
+    )
     main.manager.close_all()
 
 
@@ -141,7 +243,9 @@ def test_threshold_result_opens_new_native_window(qtbot: QtBot, tmp_path: Path) 
     histogram.threshold_spin.setValue(128)
     histogram.binary_button.click()
     qtbot.waitUntil(lambda: len(main.manager.images) == 2, timeout=15000)
-    other = next(d for d in main._service.workspace.documents if d.document_id != source.document_id)
+    other = next(
+        d for d in main._service.workspace.documents if d.document_id != source.document_id
+    )
     np.testing.assert_array_equal(other.pixels, [[0, 0, 255]])
     np.testing.assert_array_equal(source.pixels, [[127, 128, 129]])
     main.manager.close_all()
@@ -150,7 +254,9 @@ def test_threshold_result_opens_new_native_window(qtbot: QtBot, tmp_path: Path) 
 def test_about_dialog_kept_identical_after_gui_migration(qtbot: QtBot, monkeypatch) -> None:
     main = launcher(qtbot)
     observed = []
-    monkeypatch.setattr(QMessageBox, "about", lambda parent, title, text: observed.append((title, text)))
+    monkeypatch.setattr(
+        QMessageBox, "about", lambda parent, title, text: observed.append((title, text))
+    )
     main._show_about()
     assert len(observed) == 1
     assert observed[0][0] == "O programie"
@@ -159,7 +265,9 @@ def test_about_dialog_kept_identical_after_gui_migration(qtbot: QtBot, monkeypat
     )
 
 
-def test_lut_is_independent_window_and_count_changes_do_not_modify_pixels(qtbot: QtBot, tmp_path: Path) -> None:
+def test_lut_is_independent_window_and_count_changes_do_not_modify_pixels(
+    qtbot: QtBot, tmp_path: Path
+) -> None:
     path = tmp_path / "test.png"
     pixels = np.array([[0, 0, 255]], dtype=np.uint8)
     QtImageWriter().write(pixels, path)
@@ -192,3 +300,55 @@ def test_window_link_zoom_and_arrange(qtbot: QtBot, tmp_path: Path) -> None:
     main.manager.arrange("tile")
     assert all(w.isVisible() for w in main.manager.images.values())
     main.manager.close_all()
+
+
+def test_arrange_keeps_native_frames_inside_screen_and_restores_maximized_state(
+    qtbot: QtBot, tmp_path: Path
+) -> None:
+    path = tmp_path / "layout.png"
+    QtImageWriter().write(np.zeros((40, 60), dtype=np.uint8), path)
+    main = launcher(qtbot)
+    manager = main.manager
+    source = manager.open_path(path)
+    window = manager.images[source.document_id]
+    try:
+        area = main.screen().availableGeometry()
+        manager.arrange("tile")
+        qtbot.waitUntil(lambda: area.contains(window.frameGeometry()))
+        assert not window.isMaximized() and not window.isFullScreen()
+
+        window.showMaximized()
+        qtbot.waitUntil(window.isMaximized)
+        view_menu = next(
+            action.menu() for action in window.menuBar().actions() if action.text() == "Widok"
+        )
+        assert isinstance(view_menu, QMenu)
+        next(action for action in view_menu.actions() if action.text() == "Pełny ekran").trigger()
+        qtbot.waitUntil(window.isFullScreen)
+        qtbot.keyClick(window, Qt.Key.Key_Escape)
+        qtbot.waitUntil(lambda: window.isMaximized() and not window.isFullScreen())
+
+        manager.duplicate(source.document_id)
+        manager.arrange("tile")
+        first, second = manager.images.values()
+        qtbot.waitUntil(
+            lambda: area.contains(first.frameGeometry()) and area.contains(second.frameGeometry())
+        )
+        assert not first.frameGeometry().intersects(second.frameGeometry())
+        if area.width() >= 1200:
+            for _ in range(3):
+                manager.duplicate(source.document_id)
+            manager.arrange("tile")
+            frames = [other.frameGeometry() for other in manager.images.values()]
+            assert all(area.contains(frame) for frame in frames)
+            assert all(
+                not frame.intersects(other)
+                for index, frame in enumerate(frames)
+                for other in frames[index + 1 :]
+            )
+        manager.arrange("cascade")
+        qtbot.waitUntil(
+            lambda: all(area.contains(w.frameGeometry()) for w in manager.images.values())
+        )
+    finally:
+        manager.close_all()

@@ -11,12 +11,19 @@ from numpy.typing import NDArray
 
 
 def _gray(pixels: NDArray[np.uint8]) -> NDArray[np.uint8]:
-    if not isinstance(pixels, np.ndarray) or pixels.dtype != np.uint8 or pixels.ndim != 2 or not pixels.size:
+    if (
+        not isinstance(pixels, np.ndarray)
+        or pixels.dtype != np.uint8
+        or pixels.ndim != 2
+        or not pixels.size
+    ):
         raise ValueError("Wymagany jest niepusty, jednokanałowy obraz uint8 (skala szarości).")
     return pixels
 
 
-def _compatible(images: Sequence[NDArray[np.uint8]], min_count: int, max_count: int) -> list[NDArray[np.uint8]]:
+def _compatible(
+    images: Sequence[NDArray[np.uint8]], min_count: int, max_count: int
+) -> list[NDArray[np.uint8]]:
     if not min_count <= len(images) <= max_count:
         raise ValueError(f"Wybierz od {min_count} do {max_count} obrazów wejściowych.")
     verified = [_gray(image) for image in images]
@@ -26,7 +33,9 @@ def _compatible(images: Sequence[NDArray[np.uint8]], min_count: int, max_count: 
     return verified
 
 
-def add_images(images: Sequence[NDArray[np.uint8]], *, saturation: bool = True) -> NDArray[np.uint8]:
+def add_images(
+    images: Sequence[NDArray[np.uint8]], *, saturation: bool = True
+) -> NDArray[np.uint8]:
     """Dodaje od 2 do 5 obrazów. Brak wysycenia = wstępne zawężenie do 0..floor(255/N)."""
     verified = _compatible(images, 2, 5)
     n = len(verified)
@@ -43,7 +52,9 @@ def add_images(images: Sequence[NDArray[np.uint8]], *, saturation: bool = True) 
     return np.clip(result, 0, 255).astype(np.uint8)
 
 
-def add_constant(image: NDArray[np.uint8], constant: int, *, saturation: bool = True) -> NDArray[np.uint8]:
+def add_constant(
+    image: NDArray[np.uint8], constant: int, *, saturation: bool = True
+) -> NDArray[np.uint8]:
     """Dodanie stałej; wariant bez wysycenia najpierw zawęża zakres obrazu."""
     image = _gray(image)
     value = int(constant)
@@ -60,7 +71,9 @@ def add_constant(image: NDArray[np.uint8], constant: int, *, saturation: bool = 
     return result
 
 
-def multiply_constant(image: NDArray[np.uint8], constant: int, *, saturation: bool = True) -> NDArray[np.uint8]:
+def multiply_constant(
+    image: NDArray[np.uint8], constant: int, *, saturation: bool = True
+) -> NDArray[np.uint8]:
     """Mnożenie przez liczbę całkowitą, ze świadomą polityką wartości ujemnych."""
     image = _gray(image)
     value = int(constant)
@@ -77,12 +90,24 @@ def multiply_constant(image: NDArray[np.uint8], constant: int, *, saturation: bo
     return result
 
 
-def difference(first: NDArray[np.uint8], second: NDArray[np.uint8], *, absolute: bool = False) -> NDArray[np.uint8]:
-    """Różnica A-B: ujemne wyniki obcięte do 0; abs(A-B) zachowuje moduł."""
+def difference(
+    first: NDArray[np.uint8],
+    second: NDArray[np.uint8],
+    *,
+    absolute: bool = False,
+    signed_view: bool = False,
+) -> NDArray[np.uint8]:
+    """Różnica A-B lub jej prezentacja w 8 bitach z zerem na poziomie 128."""
+    if absolute and signed_view:
+        raise ValueError("Wybierz moduł lub widok różnicy ze znakiem.")
     first, second = _compatible((first, second), 2, 2)
     result = np.empty_like(first)
     for y in range(first.shape[0]):
         for x in range(first.shape[1]):
             delta = int(first[y, x]) - int(second[y, x])
-            result[y, x] = abs(delta) if absolute else max(delta, 0)
+            if absolute:
+                delta = abs(delta)
+            elif signed_view:
+                delta = (delta + 256) // 2
+            result[y, x] = max(delta, 0)
     return result

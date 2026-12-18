@@ -10,8 +10,7 @@ ROOT = Path(__file__).resolve().parents[1] / "src" / "apo" / "ui"
 def test_lab2_w2_operator_picker_and_window_manager_dispatch() -> None:
     module = ast.parse((ROOT / "lab2_window.py").read_text(encoding="utf-8"))
     dialog = next(
-        node for node in module.body
-        if isinstance(node, ast.ClassDef) and node.name == "Lab2Window"
+        node for node in module.body if isinstance(node, ast.ClassDef) and node.name == "Lab2Window"
     )
     choices = next(
         ast.literal_eval(target.value)
@@ -26,11 +25,22 @@ def test_lab2_w2_operator_picker_and_window_manager_dispatch() -> None:
 
     manager = ast.parse((ROOT / "window_manager.py").read_text(encoding="utf-8"))
     method = next(
-        node for node in ast.walk(manager)
+        node
+        for node in ast.walk(manager)
         if isinstance(node, ast.FunctionDef) and node.name == "_on_lab2_request"
     )
     invoked = {
-        node.func.id for node in ast.walk(method)
+        node.func.id
+        for node in ast.walk(method)
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
     }
+    invoked.update(
+        node.args[0].id
+        for node in ast.walk(method)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "partial"
+        and node.args
+        and isinstance(node.args[0], ast.Name)
+    )
     assert {"smoothing_filter", "sharpen_filter", "kirsch_filter", "sobel_filter"} <= invoked

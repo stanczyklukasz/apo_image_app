@@ -2,7 +2,9 @@
 
 **Źródła nadrzędne:** `docs/LAB2_APOZ2026_2027.pdf`; dla masek i przykładów: `docs/lectures/AlgorytmyPO-Z-2026_2027_2z4_W2.pdf`.
 
-**Stan:** kod algorytmów i interfejsu został dodany, niezależne testy algorytmiczne przechodzą. Pełny GUI smoke/testy na Windows 11 **nie zostały wykonane**, więc **LAB 2 i tag `v0.2.0` nie są zatwierdzone**. LAB 1 uznany przez użytkownika za funkcjonalnie ukończony, ale wcześniej nie zamknięto formalnego Windows QA.
+**Stan:** poprawki W2, porównanie obrazów i układanie okien przeszły
+testy automatyczne, w tym testy natywne Windows. Odbiór LAB2 obejmuje
+jeszcze ręczną checklistę wydania. [Instrukcja pokazu](LAB2_JAK_KORZYSTAC.md)
 
 ## Gdzie jest kod?
 
@@ -38,16 +40,14 @@
 
 ### Weryfikacja Kirscha
 
-`LAB 2 → Konwolucja - wybierz maskę` udostępnia osiem kierunków.
+`LAB 2 → Kirsch - detekcja kierunkowa…` udostępnia osiem kierunków.
 `kirsch_filter` wywołuje wspólny splot z `cv2.filter2D` w trybie `CV_64F`
 i zwraca moduł wyniku obcięty do 0–255. Testy liczbowe sprawdzają każdy
 kierunek i wszystkie trzy strategie brzegów. Natywny test Qt potwierdził
 nowe okno wyniku po wybraniu kierunku N oraz zachowanie źródła.
 
-W pełnym pytest raportowany jest teraz brak `sharpen_filter`.
-Testy W2 oczekują również `smoothing_filter` i `sobel_filter`.
-Statyczny test GUI W2 oczekuje selektora z 17 pozycjami, a bieżące
-okno ma 15. Rozbieżności pozostają w zakresie `L2-015`.
+Pełny pytest obejmuje testy W2, selektor z 17 pozycjami i przepływ
+Lena ×4 → różnica. Testy GUI sprawdzają również położenie ramek Windows.
 
 ## Co dalej?
 

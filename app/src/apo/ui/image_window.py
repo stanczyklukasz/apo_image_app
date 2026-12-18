@@ -17,10 +17,13 @@ class ImageWindow(QMainWindow):
     closed = Signal(object)
     activated = Signal(object)
 
-    def __init__(self, document: ImageDocument, commands: dict[str, Callable[[], None]]) -> None:
+    def __init__(
+        self, document: ImageDocument, commands: dict[str, Callable[..., None]]
+    ) -> None:
         super().__init__(None)
         self.document_id: UUID = document.document_id
         self._is_grayscale = document.pixels.ndim == 2
+        self._restore_maximized = False
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
         self.setWindowTitle(document.name)
         self.resize(690, 530)
@@ -31,7 +34,7 @@ class ImageWindow(QMainWindow):
         self.statusBar().showMessage(f"{document.width} × {document.height} px | 8-bit | {document.name}")
         self.view.scale_changed.connect(self._scale_changed)
 
-    def _build_menu(self, commands: dict[str, Callable[[], None]]) -> None:
+    def _build_menu(self, commands: dict[str, Callable[..., None]]) -> None:
         file_menu = self.menuBar().addMenu("Plik")
         self._action(file_menu, "Otwórz…", "Ctrl+O", commands["open"])
         self._action(file_menu, "Zapisz", "Ctrl+S", commands["save"])
@@ -56,7 +59,26 @@ class ImageWindow(QMainWindow):
         self._action(transformations, "Wszystkie przekształcenia…", None, commands["operations"])
         lab2_menu = self.menuBar().addMenu("LAB 2 - operacje na obrazach")
         lab2_menu.setEnabled(self._is_grayscale)
-        self._action(lab2_menu, "Arytmetyka, logika, filtry i krawędzie…", None, commands["lab2"])
+        self._action(lab2_menu, "Wszystkie operacje…", None, lambda: commands["lab2"]())
+        lab2_menu.addSeparator()
+        for caption, key in (
+            ("Mnożenie przez liczbę…", "mul_const"),
+            ("Różnica A - B…", "diff"),
+            ("Różnica bezwzględna…", "abs_diff"),
+        ):
+            self._action(
+                lab2_menu, caption, None, lambda _checked=False, key=key: commands["lab2"](key)
+            )
+        lab2_menu.addSeparator()
+        for caption, key in (
+            ("Wygładzanie…", "smooth"),
+            ("Wyostrzanie…", "sharpen"),
+            ("Kirsch - detekcja kierunkowa…", "kirsch"),
+            ("Sobel - detekcja krawędzi…", "sobel"),
+        ):
+            self._action(
+                lab2_menu, caption, None, lambda _checked=False, key=key: commands["lab2"](key)
+            )
         lab3_menu = self.menuBar().addMenu("Lab 3")
         for caption, key in (
             ("Rozciąganie histogramu…", "lab3_stretch"),
@@ -100,7 +122,9 @@ class ImageWindow(QMainWindow):
         self._action(toolbar, "Pełny ekran", None, self.toggle_fullscreen)
 
     @staticmethod
-    def _action(menu: QWidget, title: str, shortcut: str | None, callback: Callable[[], None]) -> QAction:
+    def _action(
+        menu: QWidget, title: str, shortcut: str | None, callback: Callable[[], object]
+    ) -> QAction:
         action = QAction(title, menu)
         if shortcut:
             action.setShortcut(QKeySequence(shortcut))
@@ -115,8 +139,12 @@ class ImageWindow(QMainWindow):
 
     def toggle_fullscreen(self) -> None:
         if self.isFullScreen():
-            self.showNormal()
+            if self._restore_maximized:
+                self.showMaximized()
+            else:
+                self.showNormal()
         else:
+            self._restore_maximized = self.isMaximized()
             self.showFullScreen()
 
     def keyPressEvent(self, event) -> None:

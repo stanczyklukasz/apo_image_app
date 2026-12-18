@@ -8,8 +8,17 @@ ponieważ materiały dostarczy prowadząca. Jest to odbiór projektu w
 backlogu. Tag `v0.3.0` nie został utworzony.
 
 Użytkownik zamknął LAB4 zad. 1 2026-12-19 i wybrał transformatę Hougha
-do zad. 2 w `DEC-08`. Rozbieżności W2 opisuje `L2-015`.
+do zad. 2 w `DEC-08`. Po przeglądzie wróciliśmy do poprawek LAB2.
 [Plan LAB4](backlog/lab-04.md)
+
+## Poprawki LAB2 i układania okien po przeglądzie
+
+Układanie wyznacza geometrię całych ramek Windows. LAB2 ma odrębne
+akcje wygładzania, wyostrzania, Kirscha i Sobela oraz automatyczną
+listę zgodnych operandów. Porównanie Leny po mnożeniu ×4 pokazuje
+różnicę ze znakiem, klasyczną lub bezwzględną. Przeszło 328 testów
+pełnego pytest i 26 testów natywnego GUI Windows.
+[Scenariusz pokazu LAB2](docs/LAB2_JAK_KORZYSTAC.md)
 
 ## L4-007–008 — LAB4 zadanie 2
 

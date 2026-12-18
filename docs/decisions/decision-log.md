@@ -6,6 +6,8 @@
 |---|---|---|---|
 | DEC-01 | ACCEPTED | Dwa modele LUT: edytowalna kopia liczników histogramu (obowiązkowa) oraz mapa jasności `p→q` stosowana do nowego obrazu (extra). Edycja histogramu nie zmienia źródła; zmiana wykresu ma jawny napis „dane robocze”. | LAB1 zad.2 + W1 str.4–5,9, decyzja użytkownika o zamknięciu planu |
 | DEC-02 | ACCEPTED | Progowanie odwrotne zachowujące szarości: `p <= t ? p : 0`. Granica `t` włącznie po stronie zachowującej szarość; sterowanie przy widocznym histogramie. | Decyzja użytkownika, PDF nie podaje równania |
+| DEC-04 | ACCEPTED | Różnica LAB2 zachowuje znak w obliczeniach. Domyślna prezentacja w oknie stosuje `(A - B + 256) // 2` z zerem na poziomie 128. Dostępne są też wynik z przycięciem i różnica bezwzględna. | Konwencja prezentacji dla porównania Leny po mnożeniu |
+| DEC-05 | ACCEPTED | Wyostrzanie stosuje trzy maski W2. Odpowiedź Laplasjanu ze znakiem jest dodawana do oryginału, a suma ograniczana do 0..255. | LAB2 zad. 3 i W2 str. 2 |
 | DEC-09 | ACCEPTED (OS/termin) | Windows 11 x64; deadline LAB1 i LAB2: 2026-11-20 23:00 Europe/Warsaw. | Decyzja użytkownika |
 | DEC-06 | ACCEPTED | Segmentację grafową LAB3 realizujemy jako GrabCut według W3. Prostokąt inicjuje pierwszą maskę, a pędzle obiektu i tła pozwalają poprawić cztery klasy przed ponownym obliczeniem. | Informacja użytkownika o dopuszczeniu wariantu, W3 str. 13–14 |
 | DEC-07 | ACCEPTED | LAB4 zad. 1 mierzy jedną 8-spójną składową albo całą maskę. Stosuje momenty OpenCV do rzędu 3, pole pikselowe, obwód po odsłoniętych bokach pikseli i otoczkę wypukłą ich kwadratów. | Konwencja projektu. LAB4 zad. 1, W3 str. 9–12 i W4 str. 4 |
@@ -22,8 +24,6 @@
 ## Wciąż otwarte / celowo nieustalone
 
 - **DEC-03:** dokładne przekształcenie operandów w trybie „bez wysycenia” LAB2. PDF podaje przykład zakresu 1–127, ale nie narzuca jednej uniwersalnej metody dla 2–5 obrazów.
-- **DEC-04:** prezentacja wyników ujemnych różnic (`signed` wewnętrznie, jawne mapowanie do widoku).
-- **DEC-05:** wybór trzech konkretnych macierzy Laplasjanu ze slajdów W2 i sposób prezentacji odpowiedzi ujemnych.
 
 ## Odbiór LAB4 zadanie 1 (2026-12-19)
 

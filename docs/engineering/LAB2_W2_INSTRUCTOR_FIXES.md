@@ -76,13 +76,11 @@ nie zmienia rozmiaru przy zmianie operacji. Wyniki powstają jako nowe
 
 ### Różnica A - B
 
-Zachowano dotychczasową matematykę. Jeśli obraz B został utworzony
-przez pomnożenie A przez 4 z wysyceniem, `A-B` jest czarne,
-ponieważ wartości ujemne są ucinane do zera. Żeby zobaczyć różnicę,
-wybierz jako A większy obraz (B z przykładu) i odejmij oryginalny A
-lub użyj różnicy bezwzględnej. Zamiana kolejności operandów w tym
-widoku jest możliwa przez otwarcie narzędzia na innym oknie obrazu;
-nie dodawano zbędnego kontrolera zamiany.
+Domyślny widok różnicy ma zero na poziomie 128. Przy pomnożeniu
+oryginału A przez 4 z wysyceniem, `A-B` pokazuje różnice jako
+ciemniejsze od 128. W trybie klasycznym ujemne wartości przycinane
+są do zera. Pole **Kolejność** pozwala przełączyć na B - A w tym
+samym oknie. [Próba na Lenie](../LAB2_JAK_KORZYSTAC.md#lena-po-mnożeniu-przez-4)
 
 ## Testy i ograniczenia
 

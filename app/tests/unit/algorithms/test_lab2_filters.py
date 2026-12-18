@@ -1,4 +1,3 @@
-import cv2
 import numpy as np
 import pytest
 
@@ -24,8 +23,8 @@ def test_kernel_catalog_complete():
     assert all(np.sum(k == 5) == 3 for k in KIRSCH.values())
     assert all(np.sum(k == -3) == 5 for k in KIRSCH.values())
     assert all(int(k[1, 1]) == 0 for k in KIRSCH.values())
-    assert abs(SMOOTHING["gaussian"].sum() - 1) < 1e-9
-    assert abs(SMOOTHING["weighted"].sum() - 1) < 1e-9
+    assert SMOOTHING["gaussian"].sum() == 16
+    assert SMOOTHING["weighted"].sum() == 10
     assert get_kernel("laplace4").shape == (3, 3)
 
 

@@ -42,7 +42,7 @@
 | GUI-002 | LauncherWindow — mały panel dokumentów | P1 | GUI-001, L1-008 | NOT_STARTED |
 | GUI-003 | ImageWindow — osobne natywne okno na obraz | P1 | GUI-002, L1-005, L1-006, L1-007 | NOT_STARTED |
 | GUI-004 | ToolWindow — niemodalne histogram, LUT i operacje | P1 | GUI-003, L1-012, L1-014 | NOT_STARTED |
-| UX-001 | Układanie okien obok siebie/kaskadowo i synchronizacja zoom/pan | P2 | GUI-003, GUI-001, L1-005 | NOT_STARTED |
+| UX-001 | Układanie okien obok siebie/kaskadowo i synchronizacja zoom/pan | P2 | GUI-003, GUI-001, L1-005 | TESTED |
 
 `GUI-000` chroni niezmienność „O programie”; `GUI-001..004` migrują do niezależnych systemowych okien, `UX-001` dodaje układanie i synchronizację. To docelowa wizja produktu, **nie obecna implementacja**.
 
@@ -53,14 +53,14 @@
 | L2-001 | Operator picker 2–5 obrazów | P0 | L1-025 | NOT_STARTED |
 | L2-002 | Manualne dodawanie 2–5 obrazów | P0 | L2-001, DEC-03 | NOT_STARTED |
 | L2-003 | Dodawanie/mnożenie przez liczbę | P0 | L2-001, DEC-03 | NOT_STARTED |
-| L2-004 | Różnica i różnica bezwzględna | P0 | L2-001, DEC-04 | NOT_STARTED |
+| L2-004 | Różnica i różnica bezwzględna | P0 | L2-001, DEC-04 | TESTED |
 | L2-005 | NOT/AND/OR/XOR | P0 | L2-001 | NOT_STARTED |
 | L2-006 | Maska 0/1 ↔ 0/255 | P0 | L2-005 | NOT_STARTED |
-| L2-007 | Moduł filtracji i 3 polityki brzegów (OpenCV dopuszczone) | P0 | L1-025 | NOT_STARTED |
-| L2-008 | Trzy warianty wygładzania | P0 | L2-007 | NOT_STARTED |
-| L2-009 | 3 maski Laplasjanu | P0 | L2-007, DEC-05 | NOT_STARTED |
-| L2-010 | Sobel Gx/Gy | P0 | L2-007 | NOT_STARTED |
-| L2-011 | 8 kierunkowych masek Kirscha | P0 | L2-007 | IMPLEMENTED_PENDING_WIN_GUI_QA |
+| L2-007 | Moduł filtracji i 3 polityki brzegów (OpenCV dopuszczone) | P0 | L1-025 | TESTED |
+| L2-008 | Trzy warianty wygładzania | P0 | L2-007 | TESTED |
+| L2-009 | 3 maski Laplasjanu | P0 | L2-007, DEC-05 | TESTED |
+| L2-010 | Sobel Gx/Gy | P0 | L2-007 | TESTED |
+| L2-011 | 8 kierunkowych masek Kirscha | P0 | L2-007 | TESTED |
 | L2-012 | Mediana 3/5/7/9 | P0 | L2-007 | NOT_STARTED |
 | L2-013 | Canny (OpenCV dopuszczone) | P0 | L2-007 | NOT_STARTED |
 | L2-014 | Własne obrazy testowe LAB2 | P0 | L2-002, L2-012 | NOT_STARTED |

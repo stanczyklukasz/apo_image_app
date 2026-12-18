@@ -31,12 +31,11 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from apo.algorithms.filters import KERNELS, get_kernel
+from apo.algorithms.filters import get_kernel
 from apo.domain.image_document import ImageDocument
 
 
 class Lab2Window(QDialog):
-    refresh_requested = Signal()
     requested = Signal(object, str, object)  # document UUID, operator key, params
 
     OPERATIONS = (
@@ -51,38 +50,60 @@ class Lab2Window(QDialog):
         ("Logika - XOR", "xor"),
         ("Maska binarna 0/1 → maska 8-bit 0/255", "mask_8"),
         ("Maska 8-bit 0/255 → maska binarna 0/1", "mask_bin"),
-        ("Konwolucja - wybierz maskę", "filter"),
-        ("Sobel - moduł gradientu Gx/Gy", "sobel_gradient"),
+        ("Wygładzanie", "smooth"),
+        ("Wyostrzanie", "sharpen"),
+        ("Kirsch - detekcja kierunkowa", "kirsch"),
+        ("Sobel - detekcja krawędzi", "sobel"),
         ("Mediana - wybierz rozmiar", "median"),
         ("Canny - detekcja krawędzi", "canny"),
     )
 
-    KERNEL_LABELS = {
-        "mean": "Wygładzanie - uśredniający 3×3",
-        "weighted": "Wygładzanie - uśredniający z wagą 2 w środku",
-        "gaussian": "Wygładzanie - Gauss 3×3",
-        "laplace4": "Laplasjan - 4-sąsiedztwo",
-        "laplace8": "Laplasjan - 8-sąsiedztwo",
-        "laplace_sharp": "Wyostrzanie - Laplasjan z dodanym obrazem (5 w środku)",
-        "sobel_x": "Sobel - maska Gx",
-        "sobel_y": "Sobel - maska Gy",
-        **{
-            key: "Kirsch - kierunek " + key.split("_")[1].upper()
-            for key in KERNELS
-            if key.startswith("kirsch_")
-        },
+    FILTER_VARIANTS = {
+        "smooth": (
+            ("Uśrednianie 3×3", "mean"),
+            ("Uśrednianie ważone 3×3", "weighted"),
+            ("Gauss 3×3", "gaussian"),
+        ),
+        "sharpen": (
+            ("Laplasjan podstawowy 3×3", "laplace4"),
+            ("Laplasjan jedynkowy 3×3", "laplace8"),
+            ("Laplasjan-Gauss 5×5", "laplace_gauss"),
+        ),
+        "kirsch": (
+            ("N - północ ↑", "kirsch_n"),
+            ("NE - północny wschód ↗", "kirsch_ne"),
+            ("E - wschód →", "kirsch_e"),
+            ("SE - południowy wschód ↘", "kirsch_se"),
+            ("S - południe ↓", "kirsch_s"),
+            ("SW - południowy zachód ↙", "kirsch_sw"),
+            ("W - zachód ←", "kirsch_w"),
+            ("NW - północny zachód ↖", "kirsch_nw"),
+        ),
+        "sobel": (
+            ("Moduł Gx i Gy - wszystkie krawędzie", "magnitude"),
+            ("Gx - krawędzie pionowe", "sobel_x"),
+            ("Gy - krawędzie poziome", "sobel_y"),
+        ),
     }
+    PEER_OPERATIONS = ("diff", "abs_diff", "and", "or", "xor")
 
     def __init__(self, source: ImageDocument, documents: Sequence[ImageDocument]) -> None:
         super().__init__(None)
         self.document_id: UUID = source.document_id
         self._source_name = source.name
+        self._source_shape = source.pixels.shape
+        self._filter_operation = ""
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
         self.setWindowTitle(f"LAB 2 - operacje na obrazach - {source.name}")
         self.resize(640, 615)
         self.setMinimumSize(500, 455)
         self._build(source, documents)
         self._refresh()
+
+    def select_operation(self, key: str) -> None:
+        index = self.operation.findData(key)
+        if index >= 0:
+            self.operation.setCurrentIndex(index)
 
     def _build(self, source: ImageDocument, documents: Sequence[ImageDocument]) -> None:
         root = QVBoxLayout(self)
@@ -131,7 +152,6 @@ class Lab2Window(QDialog):
         self.content_scroll.setWidget(content)
 
         self.operand_section = QGroupBox("Dodatkowe obrazy")
-        self.operand_section.setMinimumHeight(185)
         operands = QVBoxLayout(self.operand_section)
         operands.setContentsMargins(12, 12, 12, 10)
         operands.setSpacing(6)
@@ -155,13 +175,12 @@ class Lab2Window(QDialog):
         peer_layout.addRow("Obraz B:", self.peer)
         operands.addWidget(self.peer_box)
 
-        self.refresh_button = QPushButton("Odśwież listę obrazów")
-        self.refresh_button.clicked.connect(lambda *args: self.refresh_requested.emit())
-        operands.addWidget(self.refresh_button, alignment=Qt.AlignmentFlag.AlignRight)
+        self.operand_hint = QLabel("Otwórz drugi obraz szary o takim samym rozmiarze.")
+        self.operand_hint.setWordWrap(True)
+        operands.addWidget(self.operand_hint)
         content_layout.addWidget(self.operand_section)
 
         self.params_section = QGroupBox("Parametry")
-        self.params_section.setMinimumHeight(238)
         parameters = QVBoxLayout(self.params_section)
         parameters.setContentsMargins(12, 12, 12, 12)
         parameters.setSpacing(8)
@@ -179,14 +198,37 @@ class Lab2Window(QDialog):
         self.saturation.setChecked(True)
         parameters.addWidget(self.saturation)
 
+        self.difference_box = QWidget()
+        difference_layout = QFormLayout(self.difference_box)
+        difference_layout.setContentsMargins(0, 0, 0, 0)
+        self.difference_order = QComboBox()
+        self.difference_order.addItem("A - B", False)
+        self.difference_order.addItem("B - A", True)
+        difference_layout.addRow("Kolejność:", self.difference_order)
+        self.difference_view = QComboBox()
+        self.difference_view.addItem("Ze znakiem (0 = szarość 128)", True)
+        self.difference_view.addItem("Klasyczna (ujemne wartości = czarny)", False)
+        self.difference_view.setToolTip(
+            "Ciemniejsze piksele oznaczają różnicę ujemną, a jaśniejsze dodatnią."
+        )
+        difference_layout.addRow("Wynik:", self.difference_view)
+        parameters.addWidget(self.difference_box)
+
         self.kernel_box = QWidget()
         kernel_layout = QVBoxLayout(self.kernel_box)
         kernel_layout.setContentsMargins(0, 0, 0, 0)
         kernel_layout.setSpacing(4)
         self.kernel = QComboBox()
-        for key in KERNELS:
-            self.kernel.addItem(self.KERNEL_LABELS.get(key, key), key)
-        kernel_layout.addWidget(self.kernel)
+        variants = QFormLayout()
+        self.kernel_label = QLabel("Maska:")
+        self.kernel_label.setBuddy(self.kernel)
+        variants.addRow(self.kernel_label, self.kernel)
+        self.center_weight = QSpinBox()
+        self.center_weight.setRange(0, 255)
+        self.center_weight.setValue(2)
+        variants.addRow("Waga środka k:", self.center_weight)
+        self.variant_fields = variants
+        kernel_layout.addLayout(variants)
         self.kernel_preview = QLabel()
         self.kernel_preview.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.kernel_preview.setStyleSheet("font-family: Consolas, monospace; padding: 4px;")
@@ -194,17 +236,18 @@ class Lab2Window(QDialog):
         parameters.addWidget(self.kernel_box)
 
         self.border_box = QWidget()
-        border_layout = QFormLayout(self.border_box)
-        border_layout.setContentsMargins(0, 0, 0, 0)
+        self.border_layout = QFormLayout(self.border_box)
+        self.border_layout.setContentsMargins(0, 0, 0, 0)
         self.border = QComboBox()
         self.border.addItem("Stała wartość na brzegu wejścia", "constant_input")
         self.border.addItem("Stała wartość na brzegu wyniku", "constant_output")
         self.border.addItem("Odbicie lustrzane", "reflect")
         self.border.setCurrentIndex(2)
+        self.border.setToolTip("Uzupełnienie brakujących pikseli lub ramki wyniku.")
         self.border_value = QSpinBox()
         self.border_value.setRange(0, 255)
-        border_layout.addRow("Brzegi:", self.border)
-        border_layout.addRow("Wartość n:", self.border_value)
+        self.border_layout.addRow("Brzegi:", self.border)
+        self.border_layout.addRow("Wartość n:", self.border_value)
         parameters.addWidget(self.border_box)
 
         self.median_box = QWidget()
@@ -254,8 +297,10 @@ class Lab2Window(QDialog):
         self.refresh_documents(documents)
         self.operation.currentIndexChanged.connect(self._refresh)
         self.kernel.currentIndexChanged.connect(self._update_kernel_preview)
+        self.center_weight.valueChanged.connect(self._update_kernel_preview)
         self.border.currentIndexChanged.connect(self._refresh_border_value)
-        self._update_kernel_preview()
+        self.peer.currentIndexChanged.connect(self._refresh_apply)
+        self.others.itemSelectionChanged.connect(self._refresh_apply)
         self._update_source_caption()
 
     def resizeEvent(self, event: QResizeEvent) -> None:
@@ -274,62 +319,111 @@ class Lab2Window(QDialog):
 
     def refresh_documents(self, documents: Sequence[ImageDocument]) -> None:
         """Przeładuj operandy po otwarciu kolejnych obrazów, nie gubiąc wyboru."""
-        selected = {
-            item.data(Qt.ItemDataRole.UserRole) for item in self.others.selectedItems()
-        }
+        selected = {item.data(Qt.ItemDataRole.UserRole) for item in self.others.selectedItems()}
         peer_id = self.peer.currentData()
-        self.others.clear()
-        self.peer.clear()
-        for doc in documents:
-            if doc.document_id == self.document_id:
-                continue
-            caption = f"{doc.name} - {doc.width} × {doc.height}"
-            if doc.pixels.ndim != 2:
-                caption += " (RGB/RGBA: niezgodny)"
-            item = QListWidgetItem(caption)
-            item.setData(Qt.ItemDataRole.UserRole, doc.document_id)
-            self.others.addItem(item)
-            if doc.document_id in selected:
-                item.setSelected(True)
-            self.peer.addItem(caption, doc.document_id)
-            if doc.document_id == peer_id:
-                self.peer.setCurrentIndex(self.peer.count() - 1)
+        peers = (
+            doc
+            for doc in documents
+            if doc.document_id != self.document_id and doc.pixels.shape == self._source_shape
+        )
+        self.others.blockSignals(True)
+        self.peer.blockSignals(True)
+        try:
+            self.others.clear()
+            self.peer.clear()
+            for doc in peers:
+                caption = f"{doc.name} - {doc.width} × {doc.height}"
+                item = QListWidgetItem(caption)
+                item.setData(Qt.ItemDataRole.UserRole, doc.document_id)
+                self.others.addItem(item)
+                if doc.document_id in selected:
+                    item.setSelected(True)
+                self.peer.addItem(caption, doc.document_id)
+                if doc.document_id == peer_id:
+                    self.peer.setCurrentIndex(self.peer.count() - 1)
+        finally:
+            self.others.blockSignals(False)
+            self.peer.blockSignals(False)
+        self._refresh_apply()
+
+    def _refresh_apply(self, *_args: object) -> None:
+        key = self.operation.currentData()
+        has_peer = self.peer.count() > 0
+        self.operand_hint.setVisible(not has_peer)
+        if key == "add_images":
+            valid = 1 <= len(self.others.selectedItems()) <= 4
+        elif key in self.PEER_OPERATIONS:
+            valid = has_peer
+        else:
+            valid = True
+        self.apply.setEnabled(valid)
 
     def _refresh_border_value(self, *args: object) -> None:
         del args
-        self.border_value.setEnabled(self.border.currentData() != "reflect")
+        self.border_layout.setRowVisible(self.border_value, self.border.currentData() != "reflect")
 
     def _update_kernel_preview(self, *args: object) -> None:
         del args
-        matrix = get_kernel(str(self.kernel.currentData()))
-        rendered = []
-        for row in matrix:
-            rendered.append("  ".join(f"{v:6.3g}" for v in row))
-        self.kernel_preview.setText("Maska 3×3:\n" + "\n".join(rendered))
+        variant = self.kernel.currentData()
+        self.variant_fields.setRowVisible(self.center_weight, variant == "weighted")
+        if variant is None:
+            self.kernel_preview.clear()
+            return
+
+        def render(name: str, heading: str) -> str:
+            matrix = get_kernel(name, center_weight=self.center_weight.value())
+            rows = ["  ".join(f"{value:3.0f}" for value in row) for row in matrix]
+            if self._filter_operation == "smooth":
+                rows.append(f"Dzielnik: {int(matrix.sum())}")
+            return "\n".join((heading, *rows))
+
+        if variant == "magnitude":
+            self.kernel_preview.setText(
+                render("sobel_x", "Maska Gx") + "\n\n" + render("sobel_y", "Maska Gy")
+            )
+        else:
+            size = 5 if variant == "laplace_gauss" else 3
+            self.kernel_preview.setText(render(variant, f"Maska {size}×{size}"))
 
     def _refresh(self, *args: object) -> None:
         del args
         key = str(self.operation.currentData())
         multi = key == "add_images"
-        peer = key in ("diff", "abs_diff", "and", "or", "xor")
+        peer = key in self.PEER_OPERATIONS
         self.operand_section.setVisible(multi or peer)
         self.multi_box.setVisible(multi)
         self.peer_box.setVisible(peer)
-        self.refresh_button.setVisible(multi or peer)
 
         self.scalar_box.setVisible(key in ("add_const", "mul_const"))
         self.saturation.setVisible(key in ("add_images", "add_const", "mul_const"))
-        self.kernel_box.setVisible(key == "filter")
-        self.border_box.setVisible(key in ("filter", "sobel_gradient", "median"))
+        self.difference_box.setVisible(key == "diff")
+        variants = self.FILTER_VARIANTS.get(key, ())
+        if key != self._filter_operation:
+            self._filter_operation = key
+            self.kernel.blockSignals(True)
+            self.kernel.clear()
+            for label, variant in variants:
+                self.kernel.addItem(label, variant)
+            self.kernel.blockSignals(False)
+            self.kernel_label.setText("Kierunek:" if key == "kirsch" else "Wariant:")
+            self._update_kernel_preview()
+        self.kernel_box.setVisible(bool(variants))
+        self.border_box.setVisible(bool(variants) or key == "median")
         self.median_box.setVisible(key == "median")
         self.canny_box.setVisible(key == "canny")
         # Sekcja parametrów znika w całości, gdy wybrana operacja ich nie wymaga.
         # Obszar przewijany pozostaje w układzie, żeby nie przesuwać stopki.
-        needs_params = key in (
-            "add_images", "add_const", "mul_const", "filter", "sobel_gradient", "median", "canny"
+        needs_params = bool(variants) or key in (
+            "add_images",
+            "add_const",
+            "mul_const",
+            "diff",
+            "median",
+            "canny",
         )
         self.params_section.setVisible(needs_params)
         self._refresh_border_value()
+        self._refresh_apply()
         self.content_scroll.verticalScrollBar().setValue(0)
 
     def _emit(self) -> None:
@@ -338,6 +432,9 @@ class Lab2Window(QDialog):
             "constant": self.constant.value(),
             "saturation": self.saturation.isChecked(),
             "kernel": self.kernel.currentData(),
+            "center_weight": self.center_weight.value(),
+            "signed_view": self.difference_view.currentData(),
+            "reverse": self.difference_order.currentData(),
             "border": self.border.currentData(),
             "border_value": self.border_value.value(),
             "median_size": self.median_size.currentData(),
@@ -354,7 +451,7 @@ class Lab2Window(QDialog):
                 )
                 return
             params["others"] = identifiers
-        if key in ("diff", "abs_diff", "and", "or", "xor"):
+        if key in self.PEER_OPERATIONS:
             if self.peer.count() == 0:
                 QMessageBox.warning(
                     self, "Wybór operandów", "Otwórz drugi obraz przed wykonaniem operacji."

@@ -14,12 +14,19 @@ from uuid import UUID
 
 import numpy as np
 from numpy.typing import NDArray
-from PySide6.QtCore import QObject, Qt, QThreadPool, QTimer, Signal, Slot
+from PySide6.QtCore import QObject, QRect, Qt, QThreadPool, QTimer, Signal, Slot
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox, QWidget
 
 from apo.algorithms.arithmetic import add_constant, add_images, difference, multiply_constant
 from apo.algorithms.components import BinaryComponents
-from apo.algorithms.filters import canny, convolution, kirsch_filter, median_filter, sobel_gradient
+from apo.algorithms.filters import (
+    canny,
+    kirsch_filter,
+    median_filter,
+    sharpen_filter,
+    smoothing_filter,
+    sobel_filter,
+)
 from apo.algorithms.grabcut import GrabCutRectangle, GrabCutResult, grabcut
 from apo.algorithms.histogram import count_histogram
 from apo.algorithms.hough import HoughResult
@@ -102,7 +109,7 @@ class WindowManager(QObject):
 
     def _add_image(self, document: ImageDocument) -> None:
         doc_id = document.document_id
-        callbacks: dict[str, Callable[[], None]] = {
+        callbacks: dict[str, Callable[..., None]] = {
             "open": self.open_dialog,
             "save": lambda *_, key=doc_id: self.save(key),
             "save_as": lambda *_, key=doc_id: self.save_as(key),
@@ -110,7 +117,7 @@ class WindowManager(QObject):
             "lut": lambda *_, key=doc_id: self.show_lut(key),
             "histogram": lambda *_, key=doc_id: self.show_histogram(key),
             "operations": lambda *_, key=doc_id: self.show_operations(key),
-            "lab2": lambda *_, key=doc_id: self.show_lab2(key),
+            "lab2": partial(self.show_lab2, doc_id),
             "lab3": lambda *_, key=doc_id: self.show_lab3(key),
             "lab3_stretch": lambda *_, key=doc_id: self.show_operations(key, manual_stretch=True),
             "threshold_range": lambda *_, key=doc_id: self.show_threshold_range(key),
@@ -136,6 +143,7 @@ class WindowManager(QObject):
         window.show()
         QTimer.singleShot(0, window.view.fit)
         self.service.select(doc_id)
+        self._refresh_lab2_operands()
         self.changed.emit()
 
     def activate_context(self, document_id: UUID) -> None:
@@ -161,6 +169,7 @@ class WindowManager(QObject):
                 tool = self.tools.pop(key)
                 tool.close()
         self.service.close(document_id)
+        self._refresh_lab2_operands()
         self.changed.emit()
 
     def close_image(self, document_id: UUID) -> None:
@@ -218,6 +227,7 @@ class WindowManager(QObject):
             return
         doc = self.service.workspace.get(document_id)
         self.images[document_id].setWindowTitle(doc.name)
+        self._refresh_lab2_operands()
         self.changed.emit()
 
     def _show_tool(self, document_id: UUID, kind: str, factory: Callable[[], QWidget]) -> QWidget | None:
@@ -355,7 +365,13 @@ class WindowManager(QObject):
             dest_lo, dest_hi = int(params["target_min"]), int(params["target_max"])
             self.run_algorithm(document_id, "rozciąganie liniowe", lambda pix: stretch_linear(pix, lo, hi, dest_lo, dest_hi))
 
-    def show_lab2(self, document_id: UUID) -> None:
+    def _refresh_lab2_operands(self) -> None:
+        documents = self.service.workspace.documents
+        for tool in self.tools.values():
+            if isinstance(tool, Lab2Window):
+                tool.refresh_documents(documents)
+
+    def show_lab2(self, document_id: UUID, operation: str | None = None) -> None:
         """LAB 2: narzędzie dla konkretnego obrazu A, z jawną listą operandów."""
         if document_id not in self.images:
             return
@@ -364,14 +380,11 @@ class WindowManager(QObject):
             source = self.service.workspace.get(document_id)
             tool = Lab2Window(source, self.service.workspace.documents)
             tool.requested.connect(self._on_lab2_request)
-            tool.refresh_requested.connect(
-                lambda: tool.refresh_documents(self.service.workspace.documents)
-            )
             return tool
 
         tool = self._show_tool(document_id, "lab2", build)
-        if isinstance(tool, Lab2Window):
-            tool.refresh_documents(self.service.workspace.documents)
+        if isinstance(tool, Lab2Window) and operation is not None:
+            tool.select_operation(operation)
 
     def _on_lab2_request(self, source_id: UUID, key: str, params: object) -> None:
         """Wiąże wybrane obrazy z czystymi funkcjami LAB2; obliczenia wykonuje worker."""
@@ -392,53 +405,88 @@ class WindowManager(QObject):
                     )
                 return image.copy()
 
-            label = next((text for text, identifier in Lab2Window.OPERATIONS if identifier == key), key)
+            label = next(
+                (text for text, identifier in Lab2Window.OPERATIONS if identifier == key), key
+            )
             sat = bool(params["saturation"])
             constant = int(params["constant"])
+            operation: ImageAlgorithm
             if key == "add_images":
                 ids = params["others"]
                 if not isinstance(ids, list) or not 1 <= len(ids) <= 4 or len(set(ids)) != len(ids):
                     raise ValueError("Wybierz 1-4 różne dodatkowe obrazy.")
                 others = [other_image(doc_id) for doc_id in ids]
-                operation = lambda pix: add_images([pix, *others], saturation=sat)
+
+                def add_operands(pix: NDArray[np.uint8]) -> NDArray[np.uint8]:
+                    return add_images([pix, *others], saturation=sat)
+
+                operation = add_operands
             elif key == "add_const":
-                operation = lambda pix: add_constant(pix, constant, saturation=sat)
+                operation = partial(add_constant, constant=constant, saturation=sat)
             elif key == "mul_const":
-                operation = lambda pix: multiply_constant(pix, constant, saturation=sat)
+                label = f"Mnożenie ×{constant}" + ("" if sat else " bez wysycenia")
+                operation = partial(multiply_constant, constant=constant, saturation=sat)
             elif key in ("diff", "abs_diff", "and", "or", "xor"):
                 peer = other_image(params["other"])
-                if key in ("diff", "abs_diff"):
-                    operation = lambda pix: difference(pix, peer, absolute=key == "abs_diff")
+                if key == "diff":
+                    signed_view = bool(params["signed_view"])
+                    reverse = bool(params["reverse"])
+                    order = "B - A" if reverse else "A - B"
+                    label = f"Różnica {order}" + (" (0 = 128)" if signed_view else "")
+
+                    operation = (
+                        partial(difference, peer, signed_view=signed_view)
+                        if reverse else partial(difference, second=peer, signed_view=signed_view)
+                    )
+                elif key == "abs_diff":
+                    operation = partial(difference, second=peer, absolute=True)
                 else:
-                    operation = lambda pix: bitwise_pair(pix, peer, key)
+                    operation = partial(bitwise_pair, second=peer, operator=key)
             elif key == "not":
                 operation = bitwise_not
             elif key == "mask_8":
                 operation = mask_to_8bit
             elif key == "mask_bin":
                 operation = mask_to_binary
-            elif key in ("filter", "sobel_gradient", "median"):
+            elif key in ("smooth", "sharpen", "kirsch", "sobel", "median"):
                 border, border_value = str(params["border"]), int(params["border_value"])
-                if key == "filter":
-                    kernel = str(params["kernel"])
-                    if kernel.startswith("kirsch_"):
-                        direction = kernel.removeprefix("kirsch_")
-                        label = f"Kirsch - kierunek {direction.upper()}"
-                        operation = partial(
-                            kirsch_filter, direction=direction, border=border, value=border_value
-                        )
-                    else:
-                        operation = partial(
-                            convolution, kernel_name=kernel, border=border, value=border_value
-                        )
-                elif key == "sobel_gradient":
-                    operation = lambda pix: sobel_gradient(pix, border=border, value=border_value)
+                kernel = str(params["kernel"])
+                variant = next(
+                    (caption for caption, name in Lab2Window.FILTER_VARIANTS.get(key, ())
+                     if name == kernel),
+                    kernel,
+                )
+                if key == "smooth":
+                    weight = int(params["center_weight"])
+                    label = f"Wygładzanie - {variant}"
+                    if kernel == "weighted":
+                        label += f", k={weight}"
+                    operation = partial(
+                        smoothing_filter, kernel_name=kernel, center_weight=weight,
+                        border=border, value=border_value,
+                    )
+                elif key == "sharpen":
+                    label = f"Wyostrzanie - {variant}"
+                    operation = partial(
+                        sharpen_filter, kernel_name=kernel, border=border, value=border_value
+                    )
+                elif key == "kirsch":
+                    direction = kernel.removeprefix("kirsch_")
+                    label = f"Kirsch - kierunek {direction.upper()}"
+                    operation = partial(
+                        kirsch_filter, direction=direction, border=border, value=border_value
+                    )
+                elif key == "sobel":
+                    label = f"Sobel - {variant}"
+                    operation = partial(
+                        sobel_filter, variant=kernel, border=border, value=border_value
+                    )
                 else:
                     size = int(params["median_size"])
-                    operation = lambda pix: median_filter(pix, size, border=border, value=border_value)
+                    operation = partial(median_filter, size=size, border=border, value=border_value)
             elif key == "canny":
                 low, high = int(params["low"]), int(params["high"])
-                operation = lambda pix: canny(pix, low, high)
+                operation = partial(canny, threshold_low=low, threshold_high=high)
             else:
                 raise ValueError(f"Nieznana operacja LAB 2: {key}")
 
@@ -754,13 +802,21 @@ class WindowManager(QObject):
         area = screen.availableGeometry()
         windows = list(self.images.values())
         count = len(windows)
+
+        def place_frame(window: ImageWindow, frame: QRect) -> None:
+            window.showNormal()
+            handle = window.windowHandle()
+            if handle is None:
+                return
+            window.setGeometry(frame.marginsRemoved(handle.frameMargins()))
+
         if mode == "cascade":
-            w = max(400, round(area.width() * 0.60))
-            h = max(300, round(area.height() * 0.65))
+            w = min(area.width(), max(400, round(area.width() * 0.60)))
+            h = min(area.height(), max(300, round(area.height() * 0.65)))
+            offset_limit = min(250, area.width() - w, area.height() - h)
             for index, window in enumerate(windows):
-                offset = (index * 34) % max(35, min(250, area.width() - w + 1, area.height() - h + 1))
-                window.showNormal()
-                window.setGeometry(area.x() + offset, area.y() + offset, w, h)
+                offset = (index * 34) % (offset_limit + 1)
+                place_frame(window, QRect(area.x() + offset, area.y() + offset, w, h))
                 window.raise_()
         else:
             cols = 2 if count == 2 else math.ceil(math.sqrt(count))
@@ -768,9 +824,11 @@ class WindowManager(QObject):
             tile_width, tile_height = area.width() // cols, area.height() // rows
             for index, window in enumerate(windows):
                 col, row = index % cols, index // cols
-                window.showNormal()
-                window.setGeometry(
-                    area.x() + col * tile_width, area.y() + row * tile_height,
-                    tile_width, tile_height,
+                place_frame(
+                    window,
+                    QRect(
+                        area.x() + col * tile_width, area.y() + row * tile_height,
+                        tile_width, tile_height,
+                    ),
                 )
         self.changed.emit()

@@ -22,13 +22,13 @@ uv run pyright
 
 ## Operacje i oczekiwane wyniki
 
-- [ ] Otwórz `lab2_arytmetyka_A.png` i `lab2_arytmetyka_B.png`, zobacz dwa niezależne okna i menu **LAB 2 — operacje na obrazach → Arytmetyka, logika, filtry i krawędzie…**.
+- [ ] Otwórz `lab2_arytmetyka_A.png` i `lab2_arytmetyka_B.png`, zobacz dwa niezależne okna i menu **LAB 2 → Wszystkie operacje…**.
 - [ ] Dodaj A + B z wysyceniem. Sprawdź, że piksele o sumie ponad 255 mają wartość 255, a oryginały pozostają bez zmian.
 - [ ] Dodaj A + B bez wysycenia, porównaj obraz wynikowy. W tej wersji **każdy operand jest uprzednio liniowo zawężany do zakresu 0..floor(255/N)**.
 - [ ] Otwórz łącznie pięć monochromatycznych obrazów, wybierz cztery dodatkowe i sprawdź sumę pięciu.
 - [ ] Dodaj i pomnóż przez stałą. Sprawdź wysycenie i wariant bez wysycenia; sprawdź ujemną stałą.
-- [ ] Sprawdź różnicę A−B (ujemne wartości obcięte do 0) i różnicę bezwzględną |A−B|.
-- [ ] Wczytaj obraz o innym wymiarze lub RGB jako operand. Sprawdź czytelną walidację i brak obrazu wynikowego.
+- [ ] Sprawdź oba tryby różnicy oraz przełączenie kolejności A - B / B - A po pomnożeniu Leny przez 4. [Kroki pokazu](../LAB2_JAK_KORZYSTAC.md#lena-po-mnożeniu-przez-4)
+- [ ] Wczytaj obraz o innym wymiarze lub RGB. Upewnij się, że nie pojawia się na liście zgodnych operandów.
 - [ ] Sprawdź NOT/AND/OR/XOR dla obrazów monochromatycznych. Załaduj `lab2_maska_01.png` i `lab2_maska_0255.png`, przetestuj konwersję 0/1↔0/255 oraz czytelność maski 0/1 (widok 1=biały, dane nadal 1).
 - [ ] Filtry: sprawdź maski uśredniające, ważone i Gaussa; trzy warianty Laplasjanu; Sobel Gx i Gy; gradient Sobela oraz wszystkie osiem kierunków Kirscha. Upewnij się, że w dialogu widoczna jest macierz maski.
 - [ ] Zmień strategię brzegów: stała ramka wejściowa, stała ramka wyniku, odbicie `BORDER_REFLECT`. Dla obu opcji stałej ustaw wartość np. 37 i sprawdź różnicę w narożnikach.
@@ -45,11 +45,11 @@ Do protokołu odbioru dopisz: data, Windows 11 build, Python/uv, testy PASS/FAIL
 ## Odbiór nowego układu dialogu LAB 2
 
 - [ ] Uruchom `Arytmetyka - dodaj 2-5 obrazów`. Na górze widać wybór operacji, niżej jednowierszowy `Obraz A`, potem listę dodatkowych obrazów, na końcu parametry.
-- [ ] Wybierz `NOT`, `Dodaj liczbę całkowitą`, `Konwolucja`, `Mediana` i `Canny`. Rozmiar okna dialogu nie zmienia się samoczynnie, `Obraz A` pozostaje w tym samym miejscu i nie zmienia wysokości.
-- [ ] Przycisk `Odśwież listę obrazów` jest widoczny tylko dla `Dodaj 2-5 obrazów`, `Różnica`, `Różnica bezwzględna`, `AND`, `OR`, `XOR`.
+- [ ] Wybierz `NOT`, `Dodaj liczbę całkowitą`, `Wygładzanie`, `Mediana` i `Canny`. Nie zmienia się wysokość dialogu ani położenie `Obraz A`.
+- [ ] Otwórz lub utwórz zgodny obraz przy otwartym formularzu. Lista operandów ma zaktualizować się od razu i zachować poprzedni wybór.
 - [ ] `Wykonaj - nowy obraz` i `Zamknij` pozostają w dolnej stopce niezależnie od operacji. Po zmniejszeniu wysokości okna można przewijać środkową zawartość, ale nie stopkę.
 - [ ] Przy długiej nazwie obrazu A pasek nagłówka nie rośnie. Pełną nazwę można odczytać w podpowiedzi.
-- [ ] Parametry filtra i podgląd macierzy 3×3 są nadal widoczne. Wykonanie operacji tworzy nowy obraz, a ustawienia pozostają poprawne.
+- [ ] Podgląd pokazuje macierz 3×3 lub 5×5. Sprawdź dzielnik filtra ważonego po zmianie `k`, oba kierunki Sobela i ukrycie `n` przy odbiciu lustrzanym.
 - [ ] Zastosuj `Odśwież listę obrazów` po otwarciu kolejnego pliku; odświeżanie nie usuwa wybranych wcześniej dokumentów, jeśli nadal są otwarte.
 - [ ] `O programie` jest identyczne z oryginałem. Progowanie i LUT działają jak w LAB 1.
 

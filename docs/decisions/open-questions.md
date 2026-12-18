@@ -7,8 +7,8 @@
 | DEC-01 | ZAMKNIĘTY | Co ma oznaczać „edycja tablicy LUT” z LAB1 z2: edycja liczników histogramu, edycja mapy poziomów, czy edycja ma modyfikować obraz? PDF wymaga edycji, ale nie opisuje skutku. | Przyjęte: histogram draft obowiązkowy; mapa jasności dodatkowo, osobny ticket. | brak |
 | DEC-02 | ZAMKNIĘTY | Co dokładnie znaczy „progowanie odwrotne z zachowaniem poziomów szarości” (LAB1 z5)? Materiały omawiają kilka interpretacji i nierówność w punkcie progu. | Zatwierdzono jako wariant projektu: `p<=t → p`, `p>t → 0`. | brak |
 | DEC-03 | WYSOKI | Jakiej polityki „bez wysycenia” oczekuje LAB2 z1 przy sumie 2–5 i mnożeniu? PDF wymaga wcześniejszego zawężenia operandów, podaje przykład 1–127 dla 2 operandów. | Podział zakresu na N źródeł: ręczna liniowa kompresja tak, aby `sum<=255`; opisać i pokazać nowe poziomy operandów. | L2-002, L2-003 |
-| DEC-04 | ŚREDNI | Jak wizualizować ujemną różnicę dwóch obrazów, skoro dokument wynikowy jest `uint8`? | Osobna metryka signed pośrednio; dla obrazu wyświetlanego jawnie przycięcie albo liniowa normalizacja; dla abs difference klasyczne 0–255. | L2-004 |
-| DEC-05 | WYSOKI | Które dokładnie trzy maski Laplasjanu z W2 mają być zaimplementowane i jak mapować wyniki ujemne do 8 bitów? | Przepisać trzy macierze z W2 pod okiem prowadzącej, przetestować jawnie; gotowa `cv2.Laplacian` jest dopuszczona w LAB2 zad.3, ale trzy konkretne maski mają być zgodne z W2. | L2-009 |
+| DEC-04 | ZAMKNIĘTY | Jak wizualizować ujemną różnicę dwóch obrazów w `uint8`? | Stałe mapowanie znaku z zerem na poziomie 128. Dostępne również przycięcie do 0 oraz różnica bezwzględna. | brak |
+| DEC-05 | ZAMKNIĘTY | Które maski Laplasjanu i jak uwzględnić znak? | Podstawowy, jedynkowy i Laplasjan-Gauss 5×5 z W2. Odpowiedź ze znakiem dodajemy do wejścia przed ograniczeniem wyniku. | brak |
 | DEC-06 | ZAMKNIĘTY | Czy LAB3 „GraphCut” dopuszcza GrabCut pokazany we W3? | Projekt stosuje `cv2.grabCut` z prostokątem i maską poprawek. | brak |
 | DEC-07 | ZAMKNIĘTY | Jakie rzędy momentów i jaką konwencję obwodu przyjąć? PDF pozostawia wybór definicji pomiaru. | Momenty zwykłe, centralne i znormalizowane do rzędu 3. Pole jako liczba pikseli, obwód po ich odsłoniętych bokach i wypukła otoczka ich kwadratów. Wybór pojedynczej składowej lub całej maski. | brak |
 | DEC-08 | ZAMKNIĘTY | Czy wybór Hougha w LAB4 zad. 2 jest zatwierdzony? | Użytkownik wybrał Hougha. Jedna akcja przygotowuje Canny, przyjmuje próg głosów i pokazuje proste. | brak |
@@ -33,4 +33,4 @@
 
 ## Jak odpowiadać
 
-Pytania DEC-01, DEC-02, DEC-06, DEC-07, DEC-08, DEC-09, DEC-10 i DEC-11 są zamknięte. Pozostałe wymagają odpowiedzi przed implementacją funkcji zależnej. Wszelkie uzgodnienia przenieść do ADR i testów zanim powstanie algorytm.
+Pytania DEC-01, DEC-02 i DEC-04–DEC-11 są zamknięte. Pozostałe wymagają odpowiedzi przed implementacją funkcji zależnej. Wszelkie uzgodnienia przenieść do ADR i testów zanim powstanie algorytm.

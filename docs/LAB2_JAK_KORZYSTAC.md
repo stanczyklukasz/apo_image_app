@@ -5,8 +5,8 @@ Materiał pomocniczy dla autora aplikacji. Źródło wymagań: `docs/LAB2_APOZ20
 ## Obsługa wspólna
 
 1. Otwórz w launcherze obraz szary 8-bitowy. Dla działania na dwóch lub większej liczbie obrazów otwórz także pozostałe, o tym samym rozmiarze.
-2. W **oknie obrazu** wybierz `LAB 2 - operacje na obrazach` i polecenie otwarcia narzędzia. Obraz, z którego uruchomiono narzędzie, to **A**.
-3. Wybierz operację z listy, ustaw parametry, kliknij **Wykonaj**. Wynik otwiera się jako nowy dokument, oryginał nie jest zmieniany.
+2. W **oknie obrazu** wybierz `LAB 2 - operacje na obrazach` i akcję z menu albo **Wszystkie operacje…**. Obraz, z którego uruchomiono narzędzie, to **A**.
+3. Ustaw parametry i kliknij **Wykonaj - nowy obraz**. Nowe zgodne obrazy pojawiają się automatycznie na liście operandów.
 
 ## Zadanie 1 - arytmetyka bez OpenCV
 
@@ -15,12 +15,20 @@ Materiał pomocniczy dla autora aplikacji. Źródło wymagań: `docs/LAB2_APOZ20
 | Dodaj 2-5 obrazów | Dodaje odpowiadające sobie piksele od 2 do 5 obrazów. | PDF wymaga sumowania kilku operandów z wysyceniem i bez. | Otwórz 2-5 zgodnych obrazów. Wybierz od 1 do 4 dodatkowych z listy, ustaw wysycenie i wykonaj. |
 | Dodaj liczbę całkowitą | Dodaje tę samą stałą do każdego piksela obrazu A. | PDF wymaga dodawania obrazu i liczby całkowitej. | Wpisz liczbę (może być ujemna), wybierz wysycenie i wykonaj. |
 | Pomnóż przez liczbę całkowitą | Mnoży każdy piksel obrazu A przez podaną liczbę. | PDF wymaga mnożenia przez stałą. | Wpisz mnożnik i wybierz wysycenie. Przy wyłączonym wysyceniu mnożnik musi być nieujemny. |
-| Różnica A - B | Odejmuje piksel obrazu B od odpowiedniego piksela A; wyniki ujemne obcina do zera. | PDF wymaga zwykłej różnicy. | Wybierz obraz B o tej samej wielkości i wykonaj. |
+| Różnica A - B | Odejmuje piksel obrazu B od odpowiedniego piksela A. W trybie ze znakiem szarość 128 oznacza zero, w trybie klasycznym wyniki ujemne są obcinane do zera. | PDF wymaga zwykłej różnicy. | Wybierz B i sposób pokazania wyniku. Pole **Kolejność** pozwala przełączyć na B - A. |
 | Różnica bezwzględna \|A - B\| | Oblicza odległość wartości jasności bez znaku, np. \|80 - 160\| = 80. | PDF wymaga różnicy bezwzględnej jako osobnego wariantu. | Wybierz B i wykonaj; kolejność A/B nie wpływa na wynik. |
 
 **Wysycenie (0-255)** jest widoczne tylko przy dodawaniu obrazów, dodawaniu stałej i mnożeniu przez stałą. Zaznaczone: wartości poniżej 0 ustawiamy na 0, powyżej 255 na 255. Odznaczone: program **przed działaniem** zawęża zakres operandów tak, aby suma lub iloczyn pozostały w granicach formatu 8-bitowego, zgodnie z uwagą do zadania 1. To nie jest niezabezpieczone przepełnienie uint8.
 
 Przykład dla dodawania dwóch obrazów: przy A=200, B=100, z wysyceniem wynik to 255. Bez wysycenia kod redukuje operand A do 99 i B do 49, dając wynik 148 (`app/src/apo/algorithms/arithmetic.py`, `add_images`).
+
+### Lena po mnożeniu przez 4
+
+1. Otwórz [bmp_bw_lena.bmp](../resources/bmp_bw_lena.bmp). W oknie Leny wybierz **LAB 2 → Mnożenie przez liczbę…**, ustaw **4**, zostaw zaznaczone **Wysycenie** i wykonaj operację.
+2. Wróć do okna oryginalnej Leny i wybierz **LAB 2 → Różnica A - B…**. Jako **Obraz B** wskaż wynik `Mnożenie ×4`. W trybie **Ze znakiem (0 = szarość 128)** widać różnice poniżej 128, bo B jest jaśniejszy od A.
+3. Przełącz na **Klasyczna**. Dla A - B cały wynik będzie czarny. Zmień **Kolejność** na **B - A**, a różnice staną się jasne. **Różnica bezwzględna…** pokaże ich wielkość przy dowolnej kolejności.
+
+Do porównania okien wybierz w launcherze **Okna → Ułóż obok siebie / siatka** albo **Ułóż kaskadowo**. Okna po ułożeniu działają w trybie zwykłym i dają się przesuwać za pasek tytułu.
 
 ## Zadanie 2 - operacje logiczne
 
@@ -37,10 +45,10 @@ Przykład dla dodawania dwóch obrazów: przy A=200, B=100, z wysyceniem wynik t
 
 | Opcja | Co robi? | Dlaczego jest? | Jak użyć? |
 |---|---|---|---|
-| Konwolucja - wybierz maskę | Przekształca piksele na podstawie sąsiedztwa 3x3 i wybranych wag. | PDF wymaga wygładzania, trzech masek Laplasjanu, dwóch Sobela i ośmiu kierunków Kirscha. | Wybierz **Konwolucja**, potem maskę oraz sposób traktowania brzegu i wykonaj. Macierz maski jest widoczna pod listą. |
-| Sobel - moduł gradientu Gx/Gy | Łączy reakcje na krawędzie w dwóch prostopadłych kierunkach, licząc `sqrt(Gx^2 + Gy^2)`. | Jest użytecznym rozszerzeniem dwóch wymaganych masek Sobela. | Wybierz opcję i sposób obsługi brzegów. |
-
-**Maski konwolucji (16 pozycji):** 3 wygładzające (średnia, średnia ważona, Gauss), 3 Laplasjana (4-sąsiedztwo, 8-sąsiedztwo, wyostrzanie), 2 Sobela (Gx, Gy), 8 Kirscha (NW, N, NE, E, SE, S, SW, W). To nie są 16 dodatkowych tematów laboratoryjnych, lecz wymagane warianty jednego zadania.
+| Wygładzanie… | Liczy sumę ważoną i dzieli przez sumę wag. | PDF wymaga trzech masek wygładzających. | Wybierz uśrednianie, filtr ważony albo Gaussa. Przy filtrze ważonym ustaw wagę środka `k`. Podgląd pokazuje całkowite wagi i dzielnik. |
+| Wyostrzanie… | Dodaje odpowiedź Laplasjanu ze znakiem do obrazu wejściowego. | PDF wymaga trzech masek z W2. | Wybierz Laplasjan podstawowy, jedynkowy albo Laplasjan-Gauss 5×5. Jednolity fragment zachowuje jasność przy odbiciu. |
+| Kirsch - detekcja kierunkowa… | Wykrywa krawędzie z użyciem jednej z ośmiu masek. | PDF wymaga ośmiu podstawowych kierunków. | Wybierz kierunek opisany nazwą i strzałką. Macierz pod listą pokazuje położenie dodatnich wag. |
+| Sobel - detekcja krawędzi… | Pokazuje moduł składowej Gx, Gy albo moduł gradientu `sqrt(Gx^2 + Gy^2)`. | PDF wymaga dwóch prostopadłych masek. | Wybierz **Gx** dla krawędzi pionowych, **Gy** dla poziomych albo **Moduł Gx i Gy** dla obu. |
 
 **Obsługa brzegów (3 sposoby):**
 
@@ -64,7 +72,7 @@ Parametr **Wartość n** dotyczy tylko wariantów stałych. Te trzy sposoby są 
 
 ## Dlaczego lista jest długa?
 
-Łącznie 15 pozycji to 5 wariantów arytmetyki, 4 operacje logiczne, 2 konwersje masek, konwolucja z 16 maskami, moduł gradientu Sobela, mediana oraz Canny. Część jest wymagana bezpośrednio w PDF, a dwa dodatkowe elementy wynikają z opcjonalnej konwersji masek i wygodnego łączenia masek Sobela.
+Pełna lista ma 17 pozycji. Najważniejsze operacje porównawcze oraz cztery filtry z zadania 3 są dostępne bezpośrednio w menu LAB 2.
 
 ## Ważna uwaga o OpenCV
 

@@ -37,14 +37,14 @@ Canny.
 | L2-001 | Operator picker 2–5 obrazów | Różne wymiary lub RGB wywołują poprawny komunikat | IMPLEMENTED_PENDING_WIN_GUI_QA |
 | L2-002 | Manualne dodawanie 2–5 obrazów | Test 2/3/5 operandów; brak overflow uint8 | IMPLEMENTED_PENDING_WIN_GUI_QA |
 | L2-003 | Dodawanie/mnożenie przez liczbę | Granice 0/255, stała ujemna i 0 obsłużone zgodnie z polityką | IMPLEMENTED_PENDING_WIN_GUI_QA |
-| L2-004 | Różnica i różnica bezwzględna | Test ujemnej różnicy i abs, sposób wyświetlania jawny | IMPLEMENTED_PENDING_WIN_GUI_QA |
+| L2-004 | Różnica i różnica bezwzględna | Test ujemnej różnicy i abs, sposób wyświetlania jawny | TESTED |
 | L2-005 | NOT/AND/OR/XOR | Zgodność kanałów/wymiarów, testy z 0,127,255 | IMPLEMENTED_PENDING_WIN_GUI_QA |
 | L2-006 | Maska 0/1 ↔ 0/255 | Wynik poprawny i odwracalny dla danych binarnych | IMPLEMENTED_PENDING_WIN_GUI_QA |
-| L2-007 | Moduł filtracji i 3 polityki brzegów (OpenCV dopuszczone) | Trzy polityki i narożniki przetestowane; dobór maski, borderType i mapowania signed jawny. | IMPLEMENTED_PENDING_WIN_GUI_QA |
-| L2-008 | Trzy warianty wygładzania | Macierze wyświetlane, poprawny wynik testu ze slajdów | IMPLEMENTED_PENDING_WIN_GUI_QA |
-| L2-009 | 3 maski Laplasjanu | Maski opisane i przetestowane; poprawne przetworzenie signed | IMPLEMENTED_PENDING_WIN_GUI_QA |
-| L2-010 | Sobel Gx/Gy | Test gradientu pionowego/poziomego, obrzeża | IMPLEMENTED_PENDING_WIN_GUI_QA |
-| L2-011 | 8 kierunkowych masek Kirscha | 8 nazwanych kierunków; test każdej maski; nie Prewitt | IMPLEMENTED_PENDING_WIN_GUI_QA |
+| L2-007 | Moduł filtracji i 3 polityki brzegów (OpenCV dopuszczone) | Trzy polityki i narożniki przetestowane; dobór maski, borderType i mapowania signed jawny. | TESTED |
+| L2-008 | Trzy warianty wygładzania | Macierze wyświetlane, poprawny wynik testu ze slajdów | TESTED |
+| L2-009 | 3 maski Laplasjanu | Maski opisane i przetestowane; poprawne przetworzenie signed | TESTED |
+| L2-010 | Sobel Gx/Gy | Test gradientu pionowego/poziomego, obrzeża | TESTED |
+| L2-011 | 8 kierunkowych masek Kirscha | 8 nazwanych kierunków; test każdej maski; nie Prewitt | TESTED |
 | L2-012 | Mediana 3/5/7/9 | Wyniki 4 okien i 3 polityk brzegu, narożniki, stała n, ziarno impulsowe; GUI wybiera opcję. | IMPLEMENTED_PENDING_WIN_GUI_QA |
 | L2-013 | Canny (OpenCV dopuszczone) | Dwa progi użytkownika, test znanej krawędzi i parametrów; odnotowane API cv2.Canny. | IMPLEMENTED_PENDING_WIN_GUI_QA |
 | L2-014 | Własne obrazy testowe LAB2 | Dane wejścia + expected + porównanie zdjęć | IMPLEMENTED_PENDING_WIN_GUI_QA |
