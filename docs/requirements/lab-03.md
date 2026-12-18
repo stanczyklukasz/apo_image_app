@@ -26,7 +26,7 @@ Szkieletyzacja obiektu na masce binarnej.
 |---|---|---|---|
 | L3-001 | Przekształcenie p1-p2 → q3-q4 | Cztery granice, walidacja, histogramy źródła i wyniku, zapis | ACCEPTED |
 | L3-002 | Progowanie w dwóch progach | Test t1-1/t1/t2/t2+1, walidacja t1<=t2, histogram i zapis maski | ACCEPTED |
-| L3-003 | Otsu | Test bimodalny, stały i remis progów, próg w nazwie wyniku i zapis maski | IMPLEMENTED_PENDING_WIN_GUI_QA |
+| L3-003 | Otsu | Test bimodalny, stały i remis progów, próg w nazwie wyniku i zapis maski | ACCEPTED |
 | L3-004 | Adaptacyjne progowanie | Średnia i Gauss, nieparzyste okno, parametr C, polaryzacja, maska PNG, test nierównego oświetlenia | ACCEPTED |
 | L3-005 | Specyfikacja segmentacji grafowej | GrabCut według W3, wejście, znaczniki i wynik ustalone w DEC-06 | ACCEPTED |
 | L3-006 | GrabCut przez OpenCV | Inicjalizacja prostokątem i maską, walidacja klas, wynik 0/255 | ACCEPTED |
@@ -34,11 +34,14 @@ Szkieletyzacja obiektu na masce binarnej.
 | L3-008 | Maski krzyż i prostokąt 5×5 | 5×5, punkt centralny, podgląd maski | ACCEPTED |
 | L3-009 | Erozja i dylacja | Test figury przy brzegu, test elementu strukturalnego | ACCEPTED |
 | L3-010 | Otwarcie i zamknięcie | Test wyspy i dziury, wejściowy obraz niezmieniony | ACCEPTED |
-| L3-011 | Szkieletyzacja | Test linii, prostokąta i rozwidlenia; kończy się | NOT_STARTED |
-| L3-012 | Obrazy testowe LAB3 | Dane i wyniki demonstracyjne + parametry, opis ograniczeń | NOT_STARTED |
-| L3-013 | Odbiór i tag LAB3 | Wszystkie 4 zadania LAB3; regresja LAB1/2; tag v0.3.0 | NOT_STARTED |
+| L3-011 | Szkieletyzacja | Dwie fazy Zhanga–Suena, zakończenie i testy linii, rozwidlenia, otworu oraz bloku 2×2 | ACCEPTED |
+| L3-012 | Materiały demonstracyjne LAB3 | Materiały dostarczy prowadząca | ACCEPTED |
+| L3-013 | Odbiór LAB3 i przejście do LAB4 | Akceptacja użytkownika i zgoda na LAB4 | ACCEPTED |
 
-## Gate wydania
+## Odbiór funkcjonalny i kryteria wydania
+
+Użytkownik zamknął odbiór LAB3 i polecił przejść do LAB4.
+Poniższa checklista dotyczy osobnego wydania oznaczonego tagiem.
 
 Zadanie 3 zostało zaimplementowane na jawne polecenie użytkownika przed formalnym
 odbiorem LAB2. Morfologia używa OpenCV. Zakres stosowania biblioteki i plan

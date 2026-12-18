@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from PySide6.QtCore import QPointF, Qt
-from PySide6.QtWidgets import QFileDialog, QMenu, QWidget
+from PySide6.QtWidgets import QFileDialog, QMenu, QMessageBox, QWidget
 from pytestqt.qtbot import QtBot
 
 from apo.application.open_image import OpenImage
@@ -384,6 +384,44 @@ def test_lab3_grabcut_draws_rectangle_refines_mask_and_saves_png(
     qtbot.waitUntil(lambda: not manager.busy, timeout=15000)
     assert (source.document_id, "grabcut") not in manager.tools
     assert len(manager.images) == 3
+
+
+def test_lab3_skeletonization_validates_source_and_saves_mask(
+    qtbot: QtBot, tmp_path: Path, launcher: MainWindow, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manager = launcher.manager
+    source_path, gray_path = tmp_path / "binary.png", tmp_path / "gray.png"
+    pixels = np.full((4, 4), 255, dtype=np.uint8)
+    writer = QtImageWriter()
+    writer.write(pixels, source_path)
+    writer.write(np.full_like(pixels, 100), gray_path)
+    source = manager.open_path(source_path)
+    gray = manager.open_path(gray_path)
+
+    warnings: list[str] = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda _owner, _title, text: warnings.append(text))
+    for document_id in (gray.document_id, source.document_id):
+        image = manager.images[document_id]
+        menu = next(
+            action.menu() for action in image.menuBar().actions() if action.text() == "Lab 3"
+        )
+        assert isinstance(menu, QMenu)
+        next(action for action in menu.actions() if action.text() == "Szkieletyzacja").trigger()
+        qtbot.waitUntil(lambda: not manager.busy, timeout=15000)
+
+    assert len(warnings) == 1 and "Najpierw wykonaj progowanie" in warnings[0]
+    assert len(manager.images) == 3 and not manager.tools
+    result = manager.service.workspace.active_document
+    assert result is not None and result.name == "binary.png - szkieletyzacja"
+    expected = np.zeros_like(pixels)
+    expected[1, 1] = 255
+    np.testing.assert_array_equal(result.pixels, expected)
+    np.testing.assert_array_equal(source.pixels, pixels)
+
+    output = tmp_path / "skeleton.png"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (str(output), "PNG (*.png)"))
+    manager.save_as(result.document_id)
+    np.testing.assert_array_equal(OpenCvImageReader().read(output), expected)
 
 
 def test_escape_cancels_without_creating_result(

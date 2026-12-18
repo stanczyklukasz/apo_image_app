@@ -62,7 +62,7 @@ oraz dla obrazu 1×1. Dotychczasowy odbiór funkcjonalny zapisano w `L3-002`.
 | `L3-004` · adaptacyjne | `cv2.adaptiveThreshold` z metodą średniej lub Gaussa, `maxValue=255`, nieparzystym oknem od 3, parametrem C i polaryzacją. Jeden formularz. | Testy liczbowe i automatyczny smoke Windows przeszły. Użytkownik zaakceptował zadanie. [Wynik wdrożenia](lab-03.md#l3-004--próg-adaptacyjny) |
 | `L3-005–007` · segmentacja grafowa | `DEC-06` przyjmuje wariant GrabCut z W3. `cv2.grabCut` wykonuje pierwszy przebieg z prostokąta, a kolejne przebiegi z maski poprawek. Dwa pędzle oznaczają obiekt i tło. | Zachowanie znaczników, walidacja obu klas i maska 0/255 w osobnym oknie. Cztery klasy są zachowane pomiędzy przebiegami. |
 | `L3-008–010` · morfologia | Istniejące OpenCV i odebrany dialog z operacjami na krzyżu lub prostokącie 5×5. | Do regresji zachować neutralny brzeg, format maski, wynik w nowym oknie. |
-| `L3-011` · szkielet | Bieżące `opencv-python` nie udostępnia `cv2.ximgproc.thinning`. Bazowy plan używa Zhanga–Suena opisanego w W2. Biblioteczny wariant można zastosować po decyzji o zastąpieniu pakietu wariantem contrib i sprawdzeniu wersji wykonywalnej. | Pętla, rozwidlenie, cienka linia, brzeg, obiekt 2×2 i kodowanie 0/1 lub 0/255. |
+| `L3-011` · szkielet | Wdrożono ręcznego Zhanga–Suena wskazanego w W2. Bieżące `opencv-python` nie udostępnia `cv2.ximgproc.thinning`. | Użytkownik zaakceptował zadanie. Testy pętli, rozwidlenia, cienkiej linii, brzegu, obiektu 2×2 i obu kodowań przeszły. [Wynik wdrożenia](lab-03.md#l3-011--szkielet-z-maski-binarnej) |
 
 Próba z pętlą erozji i otwarcia w stylu legacy zostawiła blok 2×2 w środku
 szkieletu pełnego kwadratu 4×4. Wybór takiego szkieletu wymagałby osobnych
@@ -102,4 +102,4 @@ kryteriów demonstracyjnych dla Z4.
   sprawdzać istniejące przetwarzanie i wymagania W2 w `L2-015`. Filtry,
   mediana i Canny już korzystają z OpenCV, a krótkie operacje bitowe mogą
   pozostać przy obecnych operatorach NumPy.
-- Ręczny odbiór funkcji `L3-003` wpisujemy w ramach odbioru LAB3.
+- Użytkownik zaakceptował `L3-003` i zamknął odbiór LAB3.

@@ -1,4 +1,11 @@
-# Handoff - LAB2 i morfologia LAB3 (2026-11-21)
+# Handoff - LAB4
+
+Użytkownik zamknął odbiór LAB3, w tym Otsu. Materiały demonstracyjne
+LAB3 dostarczy prowadząca. Aktywny zakres to [LAB4](../../backlog/lab-04.md).
+Zaczynamy od `L4-001`, wyboru obiektu binarnego, zgodnie z
+[checkpointem](../../CHECKPOINT.md).
+
+## Kontekst odbioru LAB2 i morfologii LAB3
 
 Użytkownik potwierdził akceptację prowadzącej dla zadania 3 LAB3.
 Tickety `L3-008`–`L3-010` są zamknięte. Zaakceptowana funkcjonalność

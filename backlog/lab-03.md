@@ -66,7 +66,7 @@ podajemy przyczynę w menu lub w krótkim komunikacie, np. „Najpierw utwórz m
 
 ### L3-003 — automatyczny próg Otsu
 
-- **Stan.** `IMPLEMENTED_PENDING_WIN_GUI_QA`. Akcja `Lab 3 → Progowanie Otsu`
+- **Stan.** `ACCEPTED` przez użytkownika. Akcja `Lab 3 → Progowanie Otsu`
   tworzy maskę w osobnym oknie, np. `obraz.png - progowanie Otsu t=20`.
 - **Algorytm.** `cv2.threshold` z `THRESH_BINARY | THRESH_OTSU` wyznacza próg
   i maskę. Przy remisie obowiązuje optymalny próg wybrany przez OpenCV.
@@ -160,29 +160,37 @@ brzegu i zapisem wyniku można wykorzystać w regresji LAB3.
 
 ### L3-011 — szkielet z maski binarnej
 
-- **Algorytm.** Ręczne iteracyjne pocienianie Zhanga–Suena jako wariant
-  opisany w W2, str. 14. Zainstalowany pakiet nie zawiera
-  `cv2.ximgproc.thinning`. Pracować na kopii maski z pierścieniem tła,
-  sprawdzać ośmiu sąsiadów, oznaczać usunięcia przed ich zastosowaniem
-  w każdej z dwóch faz i zakończyć po przebiegu bez zmian. Zwrócić maskę
-  w wymiarach źródła i w tym samym kodowaniu `0/1` albo `0/255`.
-- **Obsługa.** Polecenie bez parametrów. Przy obrazie z poziomami pośrednimi
-  wskazać, że funkcja działa na masce uzyskanej np. przez Otsu lub dwa progi.
-- **Odbiór.** Pusta maska, pojedynczy punkt, cienka linia, prostokąt,
-  rozwidlenie, pętla z otworem oraz obiekt dotykający brzegu. Sprawdzić
-  zakończenie, przynależność pikseli szkieletu do źródła, idempotencję oraz
-  zachowanie spójności na wzorcach. Osobno ustalić i przetestować zachowanie
-  bardzo małych figur, w tym pełnego bloku 2×2.
-  [W2, str. 13–14](../docs/lectures/AlgorytmyPO-Z-2026_2027_2z4_W2.pdf#page=13)
+- **Stan.** `ACCEPTED` przez użytkownika. Test natywnych okien
+  Windows sprawdza wykonanie z menu, komunikat dla wejścia z odcieniami
+  szarości, powiązanie ze źródłem i zapis maski PNG.
+- **Obsługa.** `Lab 3 → Szkieletyzacja` działa bez parametrów. Worker
+  przyjmuje maskę 0/1 albo 0/255 i tworzy osobny dokument w tym samym
+  kodowaniu i rozmiarze. Komunikat dla obrazu z poziomami pośrednimi
+  wskazuje, że trzeba najpierw wykonać progowanie.
+- **Pocienianie.** Kopia maski ma ramkę tła. Dla punktu brzegowego liczymy
+  osiem sąsiadów zgodnie z ruchem wskazówek zegara od północy.
+  Można usunąć punkt, gdy ma od dwóch do sześciu sąsiadów obiektu
+  i dokładnie jedno przejście 0→1 w cyklu, włącznie z powrotem do pierwszego
+  sąsiada. Warunek przejścia sprawdza, czy sąsiedzi tworzą jeden ciąg.
+- **Dwie fazy.** W pierwszej co najmniej jedno tło musi wystąpić w każdej
+  z trójek N/E/S oraz E/S/W. W drugiej sprawdzamy N/E/W oraz N/S/W.
+  Każda faza najpierw zapisuje kandydatów, potem usuwa ich jednocześnie.
+  Obliczenia kończą się, gdy pełna para faz nie usunęła żadnego piksela.
+- **Małe obiekty i testy.** Izolowany blok 2×2 zachowuje lewy górny piksel,
+  żeby mała składowa nie zniknęła w fazie równoległej. Sprawdzono cienkie
+  linie, punkt, pełną i pustą maskę, rozwidlenie, pierścień i brzegi.
+  W próbie wszystkich 65 536 masek 4×4 zachowano liczbę składowych
+  i otworów, źródło pozostało niezmienione w testach, a drugie uruchomienie
+  zwracało tę samą maskę.
+  [W2, str. 13–14](../docs/lectures/AlgorytmyPO-Z-2026_2027_2z4_W2.pdf#page=13) · [Publikacja Zhanga i Suena](https://teaching.vda.univie.ac.at/ipa/18w/Lab3/Zhan-Suen_algorithm.pdf) · [Kod](../app/src/apo/algorithms/skeleton.py)
 
 ## L3-012 i L3-013 — materiały i odbiór
 
-Zebrać obraz wejściowy, maskę wzorcową, parametry i wynik dla każdej metody
-segmentacji. Dla morfologii i szkieletu przygotować kontrolowane figury i
-opisać wpływ wybranego elementu albo sąsiedztwa. Dodać scenariusz demo
-`Obraz szary → Otsu → Otwarcie → Szkieletyzacja` oraz osobny przykład GraphCut.
-Po regresji LAB1/2, testach repozytorium i ręcznym smoke Windows uaktualnić
-backlog i macierz wymagań. Wydanie `v0.3.0` jest etapem odbioru.
+- `L3-012` jest zamknięte zgodnie z decyzją użytkownika. Materiały
+  demonstracyjne dostarczy prowadząca.
+- `L3-013` jest zaakceptowane przez użytkownika. Zaczynamy
+  [LAB4](lab-04.md) od wyboru obiektu binarnego. Informacja o tagu
+  `v0.3.0` jest w [planie wydań](../docs/releases/release-plan.md).
 
 **Planowane miejsca zmian.** Implementacje Z2 w modułach algorytmów
 segmentacji, Z4 w osobnym module algorytmu, orkiestracja w `apo.application`.

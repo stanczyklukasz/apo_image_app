@@ -32,6 +32,7 @@ from apo.algorithms.point import (
     threshold_inverse_gray,
 )
 from apo.algorithms.segmentation import threshold_adaptive, threshold_otsu, threshold_range
+from apo.algorithms.skeleton import skeletonize
 from apo.application.morphology import apply_morphology
 from apo.application.operation_service import OperationService
 from apo.application.ports.image_io import ImageReadError, ImageWriteError
@@ -103,6 +104,9 @@ class WindowManager(QObject):
             "otsu": lambda *_, key=doc_id: self.run_otsu(key),
             "adaptive_threshold": lambda *_, key=doc_id: self.show_adaptive_threshold(key),
             "grabcut": lambda *_, key=doc_id: self.show_grabcut(key),
+            "skeletonize": lambda *_, key=doc_id: self.run_algorithm(
+                key, "szkieletyzacja", skeletonize
+            ),
             "negate": lambda *_, key=doc_id: self.show_operations(key, "negate"),
             "requantize": lambda *_, key=doc_id: self.show_operations(key, "requantize"),
             "stretch": lambda *_, key=doc_id: self.show_operations(key, "stretch"),

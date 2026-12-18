@@ -1,9 +1,32 @@
-# APO Studio - checkpoint LAB 2 + morfologia LAB 3 (2026-11-21)
+# APO Studio - checkpoint LAB4
+
+## Przejście z LAB3 do LAB4
+
+Użytkownik zaakceptował Otsu (`L3-003`) i zamknął odbiór LAB3
+(`L3-013`). Zadanie materiałów demonstracyjnych (`L3-012`) zamknięto,
+ponieważ materiały dostarczy prowadząca. Jest to odbiór projektu w
+backlogu. Tag `v0.3.0` nie został utworzony.
+
+LAB4 zaczyna się od `L4-001`, wyboru obiektu z maski binarnej. Plan zawiera
+metodę, parametry i testy dla każdego ticketu oraz rekomendacje do DEC-07
+i DEC-08. Rozbieżności W2 pozostają w otwartym `L2-015`.
+[Plan LAB4](backlog/lab-04.md)
+
+## L3-011 — szkieletyzacja Zhanga–Suena
+
+Użytkownik zaakceptował `L3-011`.
+
+`Lab 3 / Szkieletyzacja` tworzy osobny szkielet maski 0/1 lub 0/255.
+Dwie ręczne fazy usuwają piksele brzegowe grupowo. Izolowany blok 2×2
+zachowuje jeden piksel. Natywny smoke Windows zaliczył 19 testów,
+a regresja Qt offscreen zaliczyła 255 testów po pominięciu dwóch plików W2.
+W sprawdzeniu wszystkich 65 536 masek 4×4 zachowała się liczba składowych
+i otworów, a drugie wywołanie dawało tę samą maskę.
+[Opis i kryteria odbioru](backlog/lab-03.md#l3-011--szkielet-z-maski-binarnej)
 
 ## L3-005–007 — segmentacja GrabCut
 
-Użytkownik zaakceptował `L3-006` i `L3-007`. Następna funkcja LAB3
-to szkieletyzacja (`L3-011`).
+Użytkownik zaakceptował `L3-006` i `L3-007`.
 
 Wariant GrabCut przyjęto zgodnie z DEC-06 i przykładem z W3, str. 14.
 `Lab 3 / Segmentacja GrabCut…` prowadzi od prostokąta do maski, którą
@@ -40,8 +63,8 @@ porównaniu masek i automatycznym smoke Qt na natywnej platformie Windows.
 Na polecenie użytkownika wdrożono `L3-003` przed formalnym odbiorem LAB2.
 `Lab 3 / Progowanie Otsu` tworzy maskę 0/255 przez `cv2.threshold` z
 `THRESH_OTSU` i umieszcza próg w nazwie wyniku. Automatyczny smoke
-Windows potwierdził progi dla dwóch obrazów i zapis PNG. Ręczny odbiór
-funkcji `L3-003` ma status `IMPLEMENTED_PENDING_WIN_GUI_QA`.
+Windows potwierdził progi dla dwóch obrazów i zapis PNG. Użytkownik
+zaakceptował funkcję `L3-003`.
 [Warunki odbioru](backlog/lab-03.md).
 
 ## L3-002 — progowanie dwoma progami
@@ -94,7 +117,7 @@ nieśledzonego testu W2 `test_lab2_w2_ui_contract_static.py`: **169 PASS**.
 Te pliki LAB2 nie były zmieniane. Ruff/format zmienionego modułu i testów: PASS.
 Kontrole całego bieżącego repo: Ruff 91, format 29 plików, Pyright 32 błędy.
 
-**Aktualny etap:** LAB 2 — kod algorytmów oraz narzędzie GUI są zaimplementowane, ale **niezatwierdzone na Windows**. To nie jest formalny tag `v0.2.0`. LAB 1 użytkownik uznał za funkcjonalnie ukończony i wyraził zgodę na przejście do LAB 2; brak pełnego Windows GUI QA LAB 1 należy zachować jako otwarty warunek formalny.
+**Historyczny stan wydań LAB1 i LAB2.** LAB2 ma zaimplementowane algorytmy i narzędzie GUI. Odbiór Windows i tag `v0.2.0` pozostają otwarte. LAB1 został funkcjonalnie zaakceptowany przez użytkownika, a jego pełny Windows GUI QA pozostaje otwarty.
 
 ## Zacznij tutaj (ChatGPT / Codex CLI)
 

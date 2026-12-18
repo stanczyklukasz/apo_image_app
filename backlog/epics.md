@@ -74,7 +74,7 @@
 |---|---|---|---|---|
 | L3-001 | Rozciąganie i bezpośrednia akcja w menu | P0 | — | ACCEPTED |
 | L3-002 | Progowanie dwoma progami | P0 | — | ACCEPTED |
-| L3-003 | Otsu | P0 | — | IMPLEMENTED_PENDING_WIN_GUI_QA |
+| L3-003 | Otsu | P0 | — | ACCEPTED |
 | L3-004 | Adaptacyjne progowanie | P0 | L2-015 | ACCEPTED |
 | L3-005 | Kontrakt segmentacji grafowej i DEC-06 | P0 | L2-015 | ACCEPTED |
 | L3-006 | GrabCut przez OpenCV | P0 | L3-005 | ACCEPTED |
@@ -82,9 +82,9 @@
 | L3-008 | Maski krzyż i prostokąt 5×5 | P0 | — | ACCEPTED |
 | L3-009 | Erozja i dylacja | P0 | L3-008 | ACCEPTED |
 | L3-010 | Otwarcie i zamknięcie | P0 | L3-008 | ACCEPTED |
-| L3-011 | Szkieletyzacja | P0 | L2-015 | NOT_STARTED |
-| L3-012 | Obrazy testowe i maski wzorcowe LAB3 | P0 | L3-001, L3-002, L3-003, L3-004, L3-007, L3-009, L3-010, L3-011 | NOT_STARTED |
-| L3-013 | Odbiór i tag LAB3 | P0 | L3-001, L3-002, L3-003, L3-004, L3-007, L3-010, L3-011, L3-012 | NOT_STARTED |
+| L3-011 | Szkieletyzacja | P0 | L2-015 | ACCEPTED |
+| L3-012 | Materiały demonstracyjne LAB3 od prowadzącej | P0 | L3-001, L3-002, L3-003, L3-004, L3-007, L3-009, L3-010, L3-011 | ACCEPTED |
+| L3-013 | Odbiór LAB3 i przejście do LAB4 | P0 | L3-001, L3-002, L3-003, L3-004, L3-007, L3-010, L3-011, L3-012 | ACCEPTED |
 | L3-014 | Dwa progi przez OpenCV | P1 | L3-002 | ACCEPTED |
 | L3-015 | Otsu przez OpenCV | P1 | L3-003, L3-014 | ACCEPTED |
 
@@ -94,7 +94,7 @@
 
 | Ticket | Zakres | Priorytet | Zależności | Status |
 |---|---|---|---|---|
-| L4-001 | Wybór obiektu binarnego | P0 | L3-013, DEC-07 | NOT_STARTED |
+| L4-001 | Wybór obiektu binarnego | P0 | L3-013 | NOT_STARTED |
 | L4-002 | Momenty geometryczne | P0 | L4-001, DEC-07 | NOT_STARTED |
 | L4-003 | Pole i obwód | P0 | L4-001, DEC-07 | NOT_STARTED |
 | L4-004 | Współczynniki kształtu i tabela wyników | P0 | L4-002, L4-003 | NOT_STARTED |

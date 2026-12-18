@@ -64,4 +64,7 @@ Wdrożono akcję `Lab 3 / Progowanie Otsu`. Testy celowane dały 65 PASS.
 Regresja Qt offscreen na Windows dała 194 PASS po wyłączeniu dwóch znanych
 testów LAB2 W2. Pełny pytest zatrzymuje się na brakującym imporcie
 `kirsch_filter`. Repozytorium nadal zgłasza dotychczasowe problemy Ruff,
-formatu i Pyright. Status `IMPLEMENTED_PENDING_WIN_GUI_QA`.
+formatu i Pyright. Powyżej zapisano wyniki pierwotnego wdrożenia.
+
+Po migracji na OpenCV w `L3-015` użytkownik zaakceptował `L3-003`
+i odbiór LAB3. [Stan bieżący](../../CHECKPOINT.md)

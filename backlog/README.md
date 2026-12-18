@@ -55,27 +55,20 @@ w tym w LAB3 i LAB4. Chronione algorytmy LAB1 i LAB2 zad. 1 są ręczne.
 
 ## Kolejność realizacji
 
-1. **Stan bazowy.** W `L2-015` rozstrzygnąć rozbieżności W2 między kodem
-   i śledzonymi testami, przywrócić pełną kolekcję pytest oraz wykonać
-   oczekujący smoke Windows. Po dodaniu `kirsch_filter` brakuje jeszcze
-   wariantów W2 dla wyostrzania, wygładzania i Sobela oraz jest rozbieżność
-   15/17 pozycji w selektorze. Użytkownik zlecił także `L3-004`
-   przed formalnym odbiorem LAB2.
-   [Checkpoint](../CHECKPOINT.md) · [Plan wydań](../docs/releases/release-plan.md)
-2. **LAB3 Z1 — zamknięte.** Bezpośrednia akcja w menu `Lab 3` przeszła test
-   integracyjny, a użytkownik zaakceptował zadanie.
-3. **LAB3 Z2.** Migracje dwóch progów i Otsu na OpenCV zostały zamknięte
-   jako `L3-014` i `L3-015`. Użytkownik zaakceptował progowanie adaptacyjne
-   (`L3-004`) oraz GrabCut zgodny z W3 (`L3-005`–`L3-007`).
-   [Plan i wyniki odbioru](opencv-refactor.md)
-4. **LAB3 Z4.** Dodać szkieletyzację. Morfologia (Z3) ma już akceptację
-   prowadzącej. W `L3-012` i `L3-013` zebrać materiały demonstracyjne
-   i wyniki regresji całego LAB3. [Odbiór morfologii](../docs/LAB3_MORFOLOGIA.md)
-5. **LAB4 Z1.** Ustalić definicje pomiarów i wybór obiektu, policzyć cechy,
-   dodać okno wyników i eksport, sprawdzić figury oraz znaki.
-6. **LAB4 Z2.** Potwierdzić wybór w `DEC-08`. Proponowany Hough łączy się
-   z istniejącą mapą krawędzi z Canny z LAB2. Po wybranej funkcji wykonać
-   regresję i odbiór LAB4.
+1. **LAB3 jest zamknięte.** Użytkownik zaakceptował Otsu i odbiór LAB3.
+   Materiały demonstracyjne dostarczy prowadząca.
+   [Zapis odbioru](lab-03.md#l3-012-i-l3-013--materiały-i-odbiór)
+2. **LAB4 Z1.** Zacząć od `L4-001`, wyboru obiektu z maski binarnej.
+   Następnie obliczyć momenty, pole, obwód i współczynniki, uzupełnić
+   jedno okno wyników o eksport do Excela i sprawdzić figury oraz znaki.
+   [Plan LAB4](lab-04.md)
+3. **LAB4 Z2.** Potwierdzić wybór w `DEC-08`. Proponowany Hough
+   wykorzysta mapę krawędzi z Canny. Po wdrożeniu wybranej funkcji
+   wykonać regresję i odbiór LAB4.
+
+`L2-015` pozostaje odrębnym zadaniem. W2 wymaga uzgodnienia wariantów
+wyostrzania, wygładzania i Sobela oraz selektora operacji. Pełny pytest
+zatrzymuje się na brakującym `sharpen_filter`. [Checkpoint](../CHECKPOINT.md)
 
 ## Testy, prezentacja i oddanie według W4
 

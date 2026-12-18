@@ -6,11 +6,31 @@ LAB4 bierze maskę binarną i zwraca wektor cech wybranego obiektu. Wynik można
 obejrzeć w aplikacji oraz zaimportować do Excela. Drugie zadanie dostarcza
 jedną zaawansowaną operację obrazową. Kod obu zadań jest do napisania.
 
+## Kolejność prac
+
+1. **`L4-001`** udostępnia wybór obiektu i podświetlenie w oknie źródła.
+   Po tym kroku można przejść z maski LAB3 do wyboru składowych w LAB4.
+2. **`L4-002`–`L4-004`** dodają momenty, pole, obwód i cztery
+   współczynniki w jednej tabeli. Do `DEC-07` proponujemy momenty
+   do rzędu 3, pole pikselowe i obwód po krawędziach pikseli.
+3. **`L4-005`–`L4-006`** dodają eksport CSV i próby na figurach oraz
+   znakach wskazanych w PDF.
+4. **`L4-007`–`L4-008`** dostarczają jedną funkcję z zad. 2.
+   W `DEC-08` proponujemy Hougha, ponieważ korzysta z istniejącej
+   mapy krawędzi Canny i ma prosty scenariusz odbioru.
+5. **`L4-009`** kończy odbiór obu zadań i sprawdza cały przepływ od
+   maski LAB3 do pliku otwartego w Excelu.
+
+W3, str. 9–12, daje definicje cech i przykłady OpenCV. W4, str. 4,
+łączy etykietowanie obiektów z pomiarem, a str. 7–10 odróżnia kontrolę
+liczb od sprawdzenia działania na danych użytkownika.
+[W3](../docs/lectures/AlgorytmyPO-Z-2026_2027_3z4_W3seg_anal_grabcut_impating.pdf#page=9) · [W4](../docs/lectures/AlgorytmyPO-Z-2026_2027_4z4rozp%20AI.pdf#page=4)
+
 ## Menu `Lab 4` w oknie obrazu
 
 | Polecenie | Ścieżka użytkownika |
 |---|---|
-| Cechy obiektu… | Otwórz maskę → wybierz akcję → sprawdź zaznaczenie i pomiary → `Zapisz CSV…`. Przy jednej składowej zaznaczenie jest automatyczne. |
+| Cechy obiektu… | Otwórz maskę → wybierz akcję → sprawdź zaznaczenie i pomiary → `Zapisz CSV…`. Domyślny wybór pozwala od razu obejrzeć wynik. |
 | Detekcja linii (Hough)… | Otwórz mapę krawędzi lub użyj wyniku Canny z LAB2 → wybierz akcję → ustaw próg głosów → `Wykonaj - nowy obraz`. |
 
 Druga pozycja jest propozycją dla `DEC-08`. Po wybraniu inpaintingu w tym
@@ -31,11 +51,16 @@ widoczne obok.
   tło. Statystyki dostarczają liczbę pikseli i prostokąt każdej składowej.
   Lista obiektów odwołuje się do etykiet wyznaczonych dla aktualnej maski.
 - **Obsługa.** Jedną składową mierzymy od razu. Przy wielu składowych
-  użytkownik wskazuje obiekt z krótkiej listy i widzi podświetlenie w oknie
-  źródła. Opcja `Cała maska` mierzy wszystkie piksele obiektu razem.
-  Jest przeznaczona np. dla dwukropka i wykrzyknika, gdy na masce jest
-  jeden znak złożony z kilku części. Próbki do demo zawierają po jednym
-  takim znaku na plik i osobny plik do testowania wyboru składowej.
+  proponowany wybór początkowy to `Cała maska`, widoczny nad pomiarami.
+  Listę można przełączyć na pojedynczy obiekt. `Cała maska` pozwala
+  zmierzyć dwukropek i wykrzyknik jako pojedyncze znaki składające się z
+  kilku części. Podświetlenie w oknie źródła obejmuje dokładnie wybrane
+  piksele i znika po zamknięciu narzędzia. Wynik i lista są związane
+  z `document_id` źródła, także po zmianie aktywnego okna i zoomie.
+- **Granica ticketu.** Pierwszy krok dostarcza walidację, polaryzację,
+  wybór składowej i podświetlenie. Statystyki etykiet udostępniają
+  liczbę pikseli i prostokąt dla następnych ticketów. Wspólna tabela
+  i eksport dołączają w `L4-004` i `L4-005`.
 - **Odbiór.** Dwa oddzielne obiekty, dwukropek, piksele po przekątnej,
   maska bez obiektu oraz odwrócona polaryzacja. Podświetlenie musi
   odpowiadać pikselom faktycznie uwzględnionym w tabeli.
@@ -61,13 +86,19 @@ widoczne obok.
 
 - **Pole** to liczba pikseli obiektu w `px²`, zgodnie z opisem W3 i W4.
   Użyć statystyki składowej albo `cv2.countNonZero` dla całej maski.
+  Pomiar kontrolny dla prostokąta 3×2 daje 6 pikseli, podczas gdy
+  `cv2.contourArea` liczy 2 dla konturu przechodzącego przez środki
+  skrajnych pikseli. W raporcie przyjmujemy liczbę pikseli.
 - **Obwód** w `px` proponujemy liczyć po odsłoniętych krawędziach
   jednostkowych kwadratów pikseli. Od `4 * pole` odjąć po dwa za każdą
   parę pikseli obiektu stykających się bokiem, np. licząc wspólne niezera
   sąsiednich wierszy i kolumn. Wynik obejmuje krawędzie przy tle, kontury
   otworów i brzegi obrazu. To jawna konwencja dyskretna do `DEC-07`.
   Obwód kształtu skośnego może różnić się od długości konturu euklidesowego
-  z przykładu `arcLength` w W3. Konwencję trzeba podać w dokumentacji wyników.
+  z przykładu `arcLength` w W3. Dla tego samego prostokąta obwód po
+  krawędziach pikseli wynosi 10, a `arcLength` na konturze z
+  `findContours` daje 6. Wybór metody wpiszemy do `DEC-07` przed implementacją
+  pomiaru i podamy go w tabeli lub opisie eksportu.
 - **Odbiór.** Prostokąt 3×2 ma pole 6 i obwód 10. Pierścień z ramki 3×3
   ma pole 8 i obwód 16. Jeden piksel ma pole 1 i obwód 4. Powtórzyć
   przypadek przy granicy obrazu i sprawdzić otwór.
@@ -90,6 +121,8 @@ widoczne obok.
   i zaznaczenia. Na górze widać źródło i obiekt, w tabeli nazwę pomiaru,
   wartość i jednostkę. Wiersze momentów są w tej samej przewijanej tabeli.
   Zmiana zaznaczenia odświeża tabelę, a eksport dotyczy widocznego pomiaru.
+  Dla całej maski pole obejmuje wszystkie piksele obiektu, a otoczka
+  obejmuje także przerwy między częściami znaku.
 - **Odbiór.** Prostokąt 3×2 daje `aspectRatio=1,5` oraz `extent=solidity=1`.
   Wklęsła figura ma `solidity<1`. Sprawdzić piksel, linię szerokości
   jednego piksela i dokładność równoważnej średnicy.

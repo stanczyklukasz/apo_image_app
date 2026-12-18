@@ -14,10 +14,10 @@ Stan bazowy `feat_apo1` przed implementacją LAB1_NATIVE (kolumna „Stan bazowy
 | L2-3 | LAB2 z3 5 | Wygładzanie/Laplace/Sobel/Kirsch/border | NOT_STARTED | L2-007..L2-011 | maske UI + test 3 brzegów |
 | L2-4 | LAB2 z4 1 | Mediana 3/5/7/9 | NOT_STARTED | L2-012 | test 4 okien i 3 brzegów |
 | L2-5 | LAB2 z5 0,5 | Canny | NOT_STARTED | L2-013 | jawna konfiguracja/test cv2.Canny dozwolone przez LAB2 |
-| L3-1 | LAB3 z1 1 | p1/p2 → q3/q4 | NOT_STARTED | L3-001 | mapowanie 4 parametrów |
-| L3-2 | LAB3 z2 4 | 2 progi/Otsu/adaptive/GraphCut | PARTIAL | L3-002..L3-007; L3-014..L3-015 | 4 demonstracje, w tym GraphCut |
-| L3-3 | LAB3 z3 2 | 4 morfologie x 2 maski | NOT_STARTED | L3-008..L3-010 | 8 kombinacji |
-| L3-4 | LAB3 z4 1 | Szkieletyzacja | NOT_STARTED | L3-011 | thin check + topologia |
+| L3-1 | LAB3 z1 1 | p1/p2 → q3/q4 | ACCEPTED | L3-001 | mapowanie 4 parametrów |
+| L3-2 | LAB3 z2 4 | 2 progi/Otsu/adaptive/GraphCut | ACCEPTED | L3-002..L3-007; L3-014..L3-015 | 4 segmentacje, w tym GrabCut |
+| L3-3 | LAB3 z3 2 | 4 morfologie x 2 maski | ACCEPTED | L3-008..L3-010 | 8 kombinacji |
+| L3-4 | LAB3 z4 1 | Szkieletyzacja | ACCEPTED | L3-011 | Spójność, otwór, blok 2×2 i osobna maska PNG |
 | L4-1 | LAB4 z1 3 | momenty/obwód/cechy/eksport/figury | NOT_STARTED | L4-001..L4-006 | CSV + symbole |
 | L4-2 | LAB4 z2 2 | Hough albo inpainting | NOT_STARTED | L4-007;L4-008 | Hough screenshot + wynik testów |
 | L5-1 | LAB5 pkt1 | testy wzajemne max12 | NOT_STARTED | L5-001..L5-003 | protokół testów i poprawki |
@@ -63,7 +63,7 @@ przedziału na histogramie, dokument źródłowy i zapis maski PNG.
 
 ## LAB3 zadanie 2 — Otsu
 
-`L3-003`: **IMPLEMENTED_PENDING_WIN_GUI_QA**. W refaktorze `L3-015` Otsu
+`L3-003`: **ACCEPTED** przez użytkownika. W refaktorze `L3-015` Otsu
 korzysta z `cv2.threshold` i podaje próg w nazwie wyniku. Testy liczbowe
 sprawdzają wybór progu, remis i obrazy stałe. Test Qt sprawdza wyniki dla dwóch
 obrazów oraz zapis i ponowny odczyt PNG. [Warunki odbioru](../../backlog/lab-03.md).
@@ -95,3 +95,11 @@ kombinacji operacja/element porównane z niezależnym ręcznym wzorcem w testach
 Integracja obejmuje menu, modalność, podgląd elementu, nowy wynik, anulowanie
 i zamknięcie źródła przed odebraniem wyniku workera.
 [Dokumentacja i dowody odbioru](../LAB3_MORFOLOGIA.md).
+
+## LAB3 zadanie 4 — szkieletyzacja
+
+`L3-011` jest **ACCEPTED** przez użytkownika. Realizuje obie fazy Zhanga–Suena, zachowuje kodowanie maski
+i uruchamia się bez parametrów z menu okna obrazu. Testy liczbowe
+sprawdzają zachowanie spójności, otworu i izolowanego bloku 2×2.
+Natywny test Qt obejmuje walidację, nowy wynik i zapis PNG.
+[Opis implementacji](../../backlog/lab-03.md#l3-011--szkielet-z-maski-binarnej)

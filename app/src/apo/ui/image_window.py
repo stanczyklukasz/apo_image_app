@@ -68,6 +68,8 @@ class ImageWindow(QMainWindow):
         self._action(lab3_menu, "Segmentacja GrabCut…", None, commands["grabcut"])
         morphology = self._action(lab3_menu, "Morfologia…", None, commands["lab3"])
         morphology.setEnabled(self._is_grayscale)
+        skeleton = self._action(lab3_menu, "Szkieletyzacja", None, commands["skeletonize"])
+        skeleton.setEnabled(self._is_grayscale)
         view = self.menuBar().addMenu("Widok")
         self._action(view, "Dopasuj do okna", "Ctrl+0", self.view.fit)
         self._action(view, "Oryginalny rozmiar 100%", "Ctrl+1", self.view.original)
