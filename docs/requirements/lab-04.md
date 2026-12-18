@@ -22,7 +22,7 @@ JEDNA z dwóch funkcji: transformata Hougha do detekcji krawędzi/linii ALBO inp
 | L4-004 | 4 współczynniki kształtu | Test porównywalny z obliczeniem ręcznym, brak dzielenia przez zero | NOT_STARTED |
 | L4-005 | Tekstowy eksport do Excela | Excel odczytuje, wartości i jednostki zgadzają się | NOT_STARTED |
 | L4-006 | Znaki i figury binarne | Co najmniej wskazane figury i raport testu cech | NOT_STARTED |
-| L4-007 | Ręczny Hough linii | Detekcja linii poziomej, pionowej i skośnej; nie cv2.HoughLines | NOT_STARTED |
+| L4-007 | Hough lub inpainting według DEC-08 | Detekcja linii poziomej, pionowej i skośnej dla Hougha. Rekonstrukcja ubytku z maski dla inpaintingu. | NOT_STARTED |
 | L4-008 | Panel parametrów i nakładka wyniku | Użytkownik rozumie położenie wykrytych linii i może zapisać wynik | NOT_STARTED |
 | L4-009 | Odbiór i tag LAB4 | 2 zadania LAB4; komplet testów; tag v0.4.0 | NOT_STARTED |
 

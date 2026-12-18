@@ -29,8 +29,8 @@ from apo.algorithms.point import (
     stretch_linear,
     threshold_binary,
     threshold_inverse_gray,
-    threshold_range,
 )
+from apo.algorithms.segmentation import threshold_otsu, threshold_range
 from apo.application.morphology import apply_morphology
 from apo.application.operation_service import OperationService
 from apo.application.ports.image_io import ImageReadError, ImageWriteError
@@ -42,7 +42,7 @@ from apo.ui.image_window import ImageWindow
 from apo.ui.lab2_window import Lab2Window
 from apo.ui.lab3_window import Lab3Window
 from apo.ui.lut_dialog import LutDialog
-from apo.ui.operation_worker import ImageOperationJob
+from apo.ui.operation_worker import ImageAlgorithm, ImageOperationJob, LabeledImageResult
 from apo.ui.operations_window import OperationsWindow
 from apo.ui.threshold_range_window import ThresholdRangeWindow
 
@@ -97,6 +97,7 @@ class WindowManager(QObject):
             "lab3": lambda *_, key=doc_id: self.show_lab3(key),
             "lab3_stretch": lambda *_, key=doc_id: self.show_operations(key, manual_stretch=True),
             "threshold_range": lambda *_, key=doc_id: self.show_threshold_range(key),
+            "otsu": lambda *_, key=doc_id: self.run_otsu(key),
             "negate": lambda *_, key=doc_id: self.show_operations(key, "negate"),
             "requantize": lambda *_, key=doc_id: self.show_operations(key, "requantize"),
             "stretch": lambda *_, key=doc_id: self.show_operations(key, "stretch"),
@@ -467,10 +468,14 @@ class WindowManager(QObject):
         label = f"progowanie dwoma progami {lower}-{upper}"
         self.run_algorithm(document_id, label, partial(threshold_range, lower=lower, upper=upper))
 
-    def run_algorithm(
-        self, source_id: UUID, label: str,
-        algorithm: Callable[[NDArray[np.uint8]], NDArray[np.uint8]],
-    ) -> None:
+    def run_otsu(self, document_id: UUID) -> None:
+        def segment(pixels: NDArray[np.uint8]) -> LabeledImageResult:
+            threshold, mask = threshold_otsu(pixels)
+            return LabeledImageResult(label=f"progowanie Otsu t={threshold}", pixels=mask)
+
+        self.run_algorithm(document_id, "progowanie Otsu", segment)
+
+    def run_algorithm(self, source_id: UUID, label: str, algorithm: ImageAlgorithm) -> None:
         if source_id not in self.images:
             return
         document = self.service.workspace.get(source_id)

@@ -15,7 +15,7 @@ Stan bazowy `feat_apo1` przed implementacją LAB1_NATIVE (kolumna „Stan bazowy
 | L2-4 | LAB2 z4 1 | Mediana 3/5/7/9 | NOT_STARTED | L2-012 | test 4 okien i 3 brzegów |
 | L2-5 | LAB2 z5 0,5 | Canny | NOT_STARTED | L2-013 | jawna konfiguracja/test cv2.Canny dozwolone przez LAB2 |
 | L3-1 | LAB3 z1 1 | p1/p2 → q3/q4 | NOT_STARTED | L3-001 | mapowanie 4 parametrów |
-| L3-2 | LAB3 z2 4 | 2 progi/Otsu/adaptive/GraphCut | NOT_STARTED | L3-002..L3-007 | 4 demonstracje, w tym GraphCut |
+| L3-2 | LAB3 z2 4 | 2 progi/Otsu/adaptive/GraphCut | PARTIAL | L3-002..L3-007; L3-014..L3-015 | 4 demonstracje, w tym GraphCut |
 | L3-3 | LAB3 z3 2 | 4 morfologie x 2 maski | NOT_STARTED | L3-008..L3-010 | 8 kombinacji |
 | L3-4 | LAB3 z4 1 | Szkieletyzacja | NOT_STARTED | L3-011 | thin check + topologia |
 | L4-1 | LAB4 z1 3 | momenty/obwód/cechy/eksport/figury | NOT_STARTED | L4-001..L4-006 | CSV + symbole |
@@ -55,11 +55,18 @@ i ponowny odczyt PNG. [Zapis odbioru](../../backlog/lab-03.md).
 
 ## LAB3 zadanie 2 — progowanie dwoma progami
 
-`L3-002`: **ACCEPTED** przez użytkownika. Ręczna LUT wybiera piksele
-z przedziału domkniętego. Testy liczbowe sprawdzają wartości graniczne.
-Test integracyjny Qt offscreen sprawdza działanie polecenia w menu, oznaczenie
+`L3-002`: **ACCEPTED** przez użytkownika. `L3-014` migruje algorytm do
+`cv2.inRange`. Testy liczbowe sprawdzają wartości graniczne. Test
+integracyjny Qt sprawdza działanie polecenia w menu, oznaczenie
 przedziału na histogramie, dokument źródłowy i zapis maski PNG.
 [Zapis odbioru](../../backlog/lab-03.md).
+
+## LAB3 zadanie 2 — Otsu
+
+`L3-003`: **IMPLEMENTED_PENDING_WIN_GUI_QA**. W refaktorze `L3-015` Otsu
+korzysta z `cv2.threshold` i podaje próg w nazwie wyniku. Testy liczbowe
+sprawdzają wybór progu, remis i obrazy stałe. Test Qt sprawdza wyniki dla dwóch
+obrazów oraz zapis i ponowny odczyt PNG. [Warunki odbioru](../../backlog/lab-03.md).
 
 ## LAB3 zadanie 3 — wdrożenie i odbiór
 

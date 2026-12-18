@@ -9,7 +9,7 @@ Treat this file as the default contract for every coding task in the repository.
 
 1. The user's explicit task is the highest-priority task instruction.
 2. Course requirements in `docs/requirements/` define what the application must do.
-3. The manual-algorithm rule may be relaxed **only for specific tasks allowed in the current PDF** and accepted in `docs/decisions/decision-log.md`: LAB2 task 2–5 currently allow OpenCV; LAB1 processing/histogram and LAB2 task 1 do not.
+3. Follow the OpenCV scope in `docs/decisions/decision-log.md` (DEC-10). LAB1 processing and LAB2 task 1 are manual. The instruction to use OpenCV starts at LAB2 task 2 and also applies to LAB3 and LAB4, as clarified by the user.
 4. Architecture rules in `docs/architecture/` define module boundaries.
 5. Repo-scoped Codex skills under `.codex/skills/` provide reusable workflows.
 
@@ -73,7 +73,7 @@ Read `docs/architecture/overview.md` before significant structural changes.
 
 ## Manual course algorithms — critical rule
 
-Algorithms that the course **requires to be manual** must be implemented explicitly, step by step. For LAB2 task 2–5, OpenCV calls are allowed by the PDF instruction preceding task 2; keep documented inputs/parameters and tests. Do not apply this exception to LAB1 or LAB2 task 1.
+Algorithms that the course **requires to be manual** must be implemented explicitly, step by step. LAB2 tasks 2–5, LAB3 and LAB4 permit OpenCV. Document the API, inputs, parameters and tests. LAB1 and LAB2 task 1 require manual algorithms.
 
 For those implementations:
 
@@ -90,7 +90,7 @@ Examples of forbidden shortcuts for a manual histogram task include `cv2.calcHis
 Examples of forbidden shortcuts for a manual equalization task include `cv2.equalizeHist` or
 using a ready-made library equalization operation as the production implementation.
 
-OpenCV/reference implementations may be used as a test oracle for manual tasks when suitable; production OpenCV algorithms are allowed only in LAB2 tasks 2–5 at this checkpoint, with documented evidence. Detailed source precedence and open decisions live in CHECKPOINT.md.
+OpenCV/reference implementations may be used as a test oracle for manual tasks when suitable. Detailed source precedence and open decisions live in CHECKPOINT.md.
 
 The detailed policy is in `docs/requirements/algorithm-policy.md`.
 

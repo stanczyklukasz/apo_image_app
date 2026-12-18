@@ -8,6 +8,7 @@ LAB3 i LAB4 oraz przygotowanie ich do testów i oddania na LAB5 i LAB6.
 |---|---|
 | [LAB3](lab-03.md) | Rozciąganie histogramu, cztery metody segmentacji, morfologia, szkieletyzacja |
 | [LAB4](lab-04.md) | Analiza obiektu binarnego, eksport i wybór drugiej funkcji |
+| [Refaktoryzacja OpenCV](opencv-refactor.md) | Dwa progi i Otsu oraz dobór gotowych funkcji do pozostałych zadań |
 | [Backlog CSV](backlog.csv) | Identyfikatory, zależności, priorytety i statusy ticketów |
 | [Epiki](epics.md) | Indeks pozostałego zakresu projektu |
 
@@ -27,14 +28,13 @@ LAB3 i LAB4 oraz przygotowanie ich do testów i oddania na LAB5 i LAB6.
 |---|---|---|
 | Okna i akcje | Menu w górze okna, krótkie formularze i od razu widoczny wynik | Bezpośrednie akcje w menu konkretnego obrazu. Operacje bez parametrów uruchamiane z menu, pozostałe mają jeden formularz. |
 | Wybór źródła i błędy | Operacje jednoargumentowe zwykle biorą najnowszy plik, błędy trafiają do konsoli | Akcja używa `document_id` okna, z którego ją wywołano. Błędy w formularzu lub w komunikacie aplikacji. |
-| Progowanie | Cztery pola rozciągania, dwa pola progu z zachowaniem szarości, adaptacyjne i Otsu przez OpenCV | Istniejące rozciąganie z czterema polami, binarne progowanie przedziałowe według W3, własne Otsu i progowanie adaptacyjne. [Podręcznik, str. 8 i 14–15](../docs/legacy/Dokumentacja.pdf#page=8) |
-| Morfologia i szkielet | Romb/kwadrat, a szkielet przez pętlę morfologiczną z maską 3×3 | Krzyż/prostokąt 5×5 według bieżącej instrukcji. Bezpośrednia akcja szkieletu z ręcznym pocienianiem maski. [Kod morfologii](../docs/legacy/StudentProject.py#L1905) · [Kod szkieletu](../docs/legacy/StudentProject.py#L2087) |
+| Progowanie | Cztery pola rozciągania, dwa pola progu z zachowaniem szarości, adaptacyjne i Otsu przez OpenCV | Rozciąganie z czterema polami, binarny przedział przez `inRange` według W3 oraz Otsu przez OpenCV. Adaptacyjne jest w planie. [Podręcznik, str. 8 i 14–15](../docs/legacy/Dokumentacja.pdf#page=8) |
+| Morfologia i szkielet | Romb/kwadrat, a szkielet przez pętlę morfologiczną z maską 3×3 | Krzyż/prostokąt 5×5 z OpenCV. Bezpośrednia akcja szkieletyzacji. [Kod morfologii](../docs/legacy/StudentProject.py#L1905) · [Kod szkieletu](../docs/legacy/StudentProject.py#L2087) |
 | Zakres kursu | Przykład zawiera m.in. wododział i płaszczyzny bitowe | Instrukcje tegoroczne wyznaczają zakres. Projekt studencki służy jako wzorzec obsługi i dokumentacji. Implementacje tworzymy w obecnych modułach PySide6 i NumPy. |
 
-Nowe algorytmy planujemy jako jawne obliczenia w `apo.algorithms`. Przykłady
-OpenCV w W3 i legacy służą do objaśnienia pojęć lub jako wzorce w testach.
-Morfologia LAB3 ma już udokumentowany wyjątek wprowadzony na polecenie
-użytkownika. [Polityka algorytmów](../docs/requirements/algorithm-policy.md) · [Dziennik decyzji](../docs/decisions/decision-log.md)
+Algorytmy w `apo.algorithms` mogą korzystać z OpenCV od LAB2 zad. 2,
+w tym w LAB3 i LAB4. Chronione algorytmy LAB1 i LAB2 zad. 1 są ręczne.
+[Polityka algorytmów](../docs/requirements/algorithm-policy.md) · [Plan refaktoryzacji](opencv-refactor.md)
 
 ## Zasady obsługi
 
@@ -59,14 +59,14 @@ użytkownika. [Polityka algorytmów](../docs/requirements/algorithm-policy.md) �
    i śledzonymi testami, przywrócić pełną kolekcję pytest oraz wykonać
    oczekujący smoke Windows. Brak `kirsch_filter` i różnica 15/17 pozycji
    selektora to stan odnotowany przy ostatnim przeglądzie. Użytkownik zezwolił
-   przed odbiorem LAB2 na morfologię, `L3-001` i `L3-002`.
+   przed odbiorem LAB2 na morfologię oraz `L3-001`, `L3-002` i `L3-003`.
    [Checkpoint](../CHECKPOINT.md) · [Plan wydań](../docs/releases/release-plan.md)
 2. **LAB3 Z1 — zamknięte.** Bezpośrednia akcja w menu `Lab 3` przeszła test
    integracyjny, a użytkownik zaakceptował zadanie.
-3. **LAB3 Z2.** Użytkownik zaakceptował progowanie dwoma progami.
-   Kolejna metoda to Otsu (`L3-003`), po niej progowanie adaptacyjne
-   i GraphCut. Domknąć opis GraphCut w `L3-005`.
-   Każda kończy się działającym wpisem menu i własnym przykładem testowym.
+3. **LAB3 Z2.** Migracje dwóch progów i Otsu na OpenCV zostały zamknięte
+   jako `L3-014` i `L3-015`. Kolejne zadania to progowanie adaptacyjne
+   i rozstrzygnięcie wariantu GraphCut w `L3-005`.
+   [Plan i wyniki odbioru](opencv-refactor.md)
 4. **LAB3 Z4.** Dodać szkieletyzację. Morfologia (Z3) ma już akceptację
    prowadzącej. W `L3-012` i `L3-013` zebrać materiały demonstracyjne
    i wyniki regresji całego LAB3. [Odbiór morfologii](../docs/LAB3_MORFOLOGIA.md)

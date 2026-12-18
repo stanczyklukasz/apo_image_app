@@ -7,7 +7,7 @@
 | DEC-01 | ACCEPTED | Dwa modele LUT: edytowalna kopia liczników histogramu (obowiązkowa) oraz mapa jasności `p→q` stosowana do nowego obrazu (extra). Edycja histogramu nie zmienia źródła; zmiana wykresu ma jawny napis „dane robocze”. | LAB1 zad.2 + W1 str.4–5,9, decyzja użytkownika o zamknięciu planu |
 | DEC-02 | ACCEPTED | Progowanie odwrotne zachowujące szarości: `p <= t ? p : 0`. Granica `t` włącznie po stronie zachowującej szarość; sterowanie przy widocznym histogramie. | Decyzja użytkownika, PDF nie podaje równania |
 | DEC-09 | ACCEPTED (OS/termin) | Windows 11 x64; deadline LAB1 i LAB2: 2026-11-20 23:00 Europe/Warsaw. | Decyzja użytkownika |
-| DEC-10 | ACCEPTED | OpenCV: odczyt plików dozwolony; LAB1 algorytmy manualne; LAB2 zad.1 bez OpenCV, zad.2–5 dopuszczają OpenCV zgodnie z instrukcją po zad.1. Zakres LAB3–4 według PDF, bez domniemania globalnej zgody. | LAB1, LAB2 (str.1), decyzja użytkownika |
+| DEC-10 | ACCEPTED | Algorytmy LAB1 i LAB2 zad. 1 są ręczne. OpenCV dopuszczone od LAB2 zad. 2, w tym w LAB3 i LAB4. Integracja przy odczycie plików jest dozwolona. | PDF LAB1 i LAB2 (str. 1), doprecyzowanie użytkownika |
 | DEC-11 | ACCEPTED | Domyślny dark mode; light mode jako extra, nie blokuje releasu. | Decyzja użytkownika |
 | UX-01 | ACCEPTED | Fit, 100%, fullscreen, przyciski i skróty +/- , dowolna skala %, Ctrl+wheel, samo wheel = scroll; wiele widocznych obrazów obowiązkowe. Dla pary okien systemowych synchronizacja zoom/pan jest dodatkiem UX-001. | LAB1 zad.1 + rozszerzenia użytkownika |
 | UX-02 | ACCEPTED (TARGET, nie wdrożone) | Docelowy UI: mały launcher, niezależne top-level ImageWindow per dokument, niemodalne ToolWindow i WindowManager. Porównanie/siatka przez ustawienie okien na pulpicie. Bez jednego dużego QSplitter/QTabWidget/dock workspace. Przejściowo obecne MDI może zapewniać LAB1 minimum. | Jawna decyzja użytkownika, ADR-0005 |
@@ -44,8 +44,15 @@ korzystac z cv”. Ta zgoda zastępuje wcześniejszą decyzję o ręcznej implem
 wyłącznie dla LAB3 zad.3. Używane API: `cv2.getStructuringElement`, `cv2.erode`,
 `cv2.dilate`; otwarcie i zamknięcie są ich złożeniami. Zachowano maski 5x5,
 anchor (2, 2), pojedynczą iterację oraz neutralny brzeg 255/0. Testy porównują
-wyniki z niezależnym ręcznym wzorcem. Nie przypisujemy tej zgody do treści PDF
-i nie rozszerzamy jej na LAB1, LAB2 zad.1 ani inne zadania LAB3/4.
+wyniki z niezależnym ręcznym wzorcem.
+
+### Zakres OpenCV od LAB2 zad. 2
+
+Użytkownik doprecyzował, że polecenie „Użyć OpenCV” z PDF LAB2 obejmuje
+zadania od LAB2 zad. 2 oraz całe LAB3 i LAB4. LAB1 i LAB2 zad. 1
+zachowują ręczne algorytmy. Decyzja o bibliotece pozwala uprościć kod
+progowania oraz przyszłą analizę obiektów. Wariant GraphCut/GrabCut jest
+nadal przedmiotem DEC-06. [Plan prac](../../backlog/opencv-refactor.md)
 
 ### Odbiór morfologii
 

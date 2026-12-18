@@ -4,7 +4,8 @@ Użytkownik potwierdził akceptację prowadzącej dla zadania 3 LAB3.
 Tickety `L3-008`–`L3-010` są zamknięte. Zaakceptowana funkcjonalność
 obejmuje menu `Lab 3`, modalny dialog morfologii i implementację OpenCV.
 Przeczytaj `docs/LAB3_MORFOLOGIA.md` oraz `backlog/lab-03.md`.
-Zakres wyjątku OpenCV i API opisuje dziennik decyzji.
+OpenCV jest dopuszczone od LAB2 zad. 2, w tym w LAB3 i LAB4.
+[DEC-10](../decisions/decision-log.md) · [Plan refaktoryzacji](../../backlog/opencv-refactor.md)
 Poniższa checklista LAB2 pozostaje aktualna dla zaległej weryfikacji tego etapu.
 
 ```text

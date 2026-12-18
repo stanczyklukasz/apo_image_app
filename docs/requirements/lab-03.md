@@ -26,10 +26,10 @@ Szkieletyzacja obiektu na masce binarnej.
 |---|---|---|---|
 | L3-001 | Przekształcenie p1-p2 → q3-q4 | Cztery granice, walidacja, histogramy źródła i wyniku, zapis | ACCEPTED |
 | L3-002 | Progowanie w dwóch progach | Test t1-1/t1/t2/t2+1, walidacja t1<=t2, histogram i zapis maski | ACCEPTED |
-| L3-003 | Otsu | Test bimodalny, stały i remis progów | NOT_STARTED |
+| L3-003 | Otsu | Test bimodalny, stały i remis progów, próg w nazwie wyniku i zapis maski | IMPLEMENTED_PENDING_WIN_GUI_QA |
 | L3-004 | Adaptacyjne progowanie | Odd size, parametr C, test nierównego oświetlenia | NOT_STARTED |
-| L3-005 | Specyfikacja segmentacji grafowej | Opis grafu, t-links i n-links, wynik i ograniczenia zatwierdzone | NOT_STARTED |
-| L3-006 | Ręczny solver min-cut/max-flow | Tiny graph test, poprawność przekroju, brak cv2.grabCut | NOT_STARTED |
+| L3-005 | Specyfikacja segmentacji grafowej | Wariant, wejście, znaczniki, wynik i ograniczenia ustalone w DEC-06 | NOT_STARTED |
+| L3-006 | Algorytm wybrany w DEC-06 | Poprawny przekrój dla klasycznego GraphCut albo poprawna segmentacja przez `cv2.grabCut` w dopuszczonym wariancie | NOT_STARTED |
 | L3-007 | GraphCut GUI/ROI/seed + wynik | Poprawna segmentacja na minimum 2 obrazach, praca w tle, braki seed walidowane | NOT_STARTED |
 | L3-008 | Maski krzyż i prostokąt 5×5 | 5×5, punkt centralny, podgląd maski | ACCEPTED |
 | L3-009 | Erozja i dylacja | Test figury przy brzegu, test elementu strukturalnego | ACCEPTED |
@@ -41,8 +41,9 @@ Szkieletyzacja obiektu na masce binarnej.
 ## Gate wydania
 
 Zadanie 3 zostało zaimplementowane na jawne polecenie użytkownika przed formalnym
-odbiorem LAB2. Na późniejsze jawne polecenie użytkownika morfologia używa OpenCV
-(wyjątek zapisany w dzienniku decyzji). Menu `Lab 3 / Morfologia…` otwiera modalny
+odbiorem LAB2. Morfologia używa OpenCV. Zakres stosowania biblioteki i plan
+pozostałych zmian są w [DEC-10](../decisions/decision-log.md)
+i [backlogu](../../backlog/opencv-refactor.md). Menu `Lab 3 / Morfologia…` otwiera modalny
 dialog. Użytkownik potwierdził akceptację zadania 3 przez prowadzącą.
 Kontrakt, odbiór i scenariusze regresji opisuje [dokumentacja morfologii](../LAB3_MORFOLOGIA.md).
 

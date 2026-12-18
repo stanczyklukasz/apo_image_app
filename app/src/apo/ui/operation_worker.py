@@ -4,11 +4,21 @@ QThreadPool wpływa na responsywność, nie gwarantuje przyspieszenia Pythona.
 """
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from uuid import UUID, uuid4
 
 import numpy as np
 from numpy.typing import NDArray
 from PySide6.QtCore import QObject, QRunnable, Signal
+
+
+@dataclass(frozen=True, slots=True)
+class LabeledImageResult:
+    label: str
+    pixels: NDArray[np.uint8]
+
+
+type ImageAlgorithm = Callable[[NDArray[np.uint8]], NDArray[np.uint8] | LabeledImageResult]
 
 
 class OperationSignals(QObject):
@@ -22,7 +32,7 @@ class ImageOperationJob(QRunnable):
         source_id: UUID,
         label: str,
         pixels: NDArray[np.uint8],
-        algorithm: Callable[[NDArray[np.uint8]], NDArray[np.uint8]],
+        algorithm: ImageAlgorithm,
     ) -> None:
         super().__init__()
         self.setAutoDelete(False)
@@ -36,6 +46,10 @@ class ImageOperationJob(QRunnable):
     def run(self) -> None:
         try:
             result = self.algorithm(self.pixels)
-            self.signals.completed.emit((self.token, self.source_id, self.label, result))
+            if isinstance(result, LabeledImageResult):
+                label, pixels = result.label, result.pixels
+            else:
+                label, pixels = self.label, result
+            self.signals.completed.emit((self.token, self.source_id, label, pixels))
         except Exception as error:
             self.signals.failed.emit((self.token, str(error)))

@@ -62,6 +62,7 @@ class ImageWindow(QMainWindow):
         lab3_menu.setToolTip("Operacje LAB 3 dostępne dla obrazów w skali szarości")
         self._action(lab3_menu, "Rozciąganie histogramu…", None, commands["lab3_stretch"])
         self._action(lab3_menu, "Progowanie dwoma progami…", None, commands["threshold_range"])
+        self._action(lab3_menu, "Progowanie Otsu", None, commands["otsu"])
         self._action(lab3_menu, "Morfologia…", None, commands["lab3"])
         view = self.menuBar().addMenu("Widok")
         self._action(view, "Dopasuj do okna", "Ctrl+0", self.view.fit)

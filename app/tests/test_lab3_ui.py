@@ -148,6 +148,44 @@ def test_lab3_threshold_range_updates_histogram_and_saves_source_bound_mask(
     np.testing.assert_array_equal(OpenCvImageReader().read(output), expected)
 
 
+def test_lab3_otsu_keeps_each_threshold_with_its_source_and_saved_mask(
+    qtbot: QtBot, tmp_path: Path, launcher: MainWindow, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manager = launcher.manager
+    writer = QtImageWriter()
+    first_path, second_path = tmp_path / "first.png", tmp_path / "second.png"
+    first_pixels = np.array([[20, 20, 200, 200]], dtype=np.uint8)
+    second_pixels = np.array([[210, 30, 210, 30]], dtype=np.uint8)
+    writer.write(first_pixels, first_path)
+    writer.write(second_pixels, second_path)
+    first = manager.open_path(first_path)
+    second = manager.open_path(second_path)
+
+    for source, other in ((first, second), (second, first)):
+        manager.activate_context(other.document_id)
+        image = manager.images[source.document_id]
+        menu = next(
+            action.menu() for action in image.menuBar().actions() if action.text() == "Lab 3"
+        )
+        assert isinstance(menu, QMenu)
+        next(action for action in menu.actions() if action.text() == "Progowanie Otsu").trigger()
+
+    assert not manager.tools
+    qtbot.waitUntil(lambda: len(manager.images) == 4 and not manager.busy, timeout=15000)
+    documents = {doc.name: doc for doc in manager.service.workspace.documents}
+    first_mask = documents["first.png - progowanie Otsu t=20"]
+    second_mask = documents["second.png - progowanie Otsu t=30"]
+    np.testing.assert_array_equal(first_mask.pixels, [[0, 0, 255, 255]])
+    np.testing.assert_array_equal(second_mask.pixels, [[255, 0, 255, 0]])
+    np.testing.assert_array_equal(first.pixels, first_pixels)
+    np.testing.assert_array_equal(second.pixels, second_pixels)
+
+    output = tmp_path / "otsu.png"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (str(output), "PNG (*.png)"))
+    manager.save_as(first_mask.document_id)
+    np.testing.assert_array_equal(OpenCvImageReader().read(output), [[0, 0, 255, 255]])
+
+
 def test_lab3_menu_runs_morphology_on_its_source(
     qtbot: QtBot, tmp_path: Path, launcher: MainWindow
 ) -> None:

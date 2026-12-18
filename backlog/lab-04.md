@@ -1,6 +1,6 @@
 # LAB4 — plan realizacji
 
-[Plan główny](README.md) · [PDF LAB4, str. 1](../docs/Lab4_APOZ2026_2027.pdf) · [Specyfikacja repozytorium](../docs/requirements/lab-04.md)
+[Plan główny](README.md) · [PDF LAB4, str. 1](../docs/Lab4_APOZ2026_2027.pdf) · [Specyfikacja repozytorium](../docs/requirements/lab-04.md) · [Plan OpenCV](opencv-refactor.md#4-lab4-od-razu-z-opencv)
 
 LAB4 bierze maskę binarną i zwraca wektor cech wybranego obiektu. Wynik można
 obejrzeć w aplikacji oraz zaimportować do Excela. Drugie zadanie dostarcza
@@ -26,10 +26,10 @@ widoczne obok.
   `0/255`, domyślnie obiekt jasny. Użytkownik może zmienić polaryzację
   dla czarnego znaku na białym tle. Brak obiektu i obecność pośrednich
   odcieni po walidacji oznaczają komunikat w narzędziu.
-- **Algorytm.** Etykietować składowe przez przejście BFS po ośmiu sąsiadach.
-  Początek w lewym górnym rogu i stała kolejność przejścia dają powtarzalne
-  numery. Zwrócić etykiety, liczbę pikseli i prostokąt ograniczający każdej
-  składowej. Z UI przekazujemy identyfikator wybranego obiektu oraz polaryzację.
+- **Algorytm.** Użyć `cv2.connectedComponentsWithStats` z
+  `connectivity=8` dla maski aktualnej polaryzacji. Etykieta 0 oznacza
+  tło. Statystyki dostarczają liczbę pikseli i prostokąt każdej składowej.
+  Lista obiektów odwołuje się do etykiet wyznaczonych dla aktualnej maski.
 - **Obsługa.** Jedną składową mierzymy od razu. Przy wielu składowych
   użytkownik wskazuje obiekt z krótkiej listy i widzi podświetlenie w oknie
   źródła. Opcja `Cała maska` mierzy wszystkie piksele obiektu razem.
@@ -43,15 +43,15 @@ widoczne obok.
 
 ### L4-002 — momenty geometryczne
 
-- **Propozycja do `DEC-07`.** Ręczne momenty zwykłe i centralne do rzędu 3,
+- **Propozycja do `DEC-07`.** Momenty zwykłe i centralne do rzędu 3,
   oraz znormalizowane centralne dla rzędu 2 i 3. W3 na str. 11–12 podaje
   definicje, normalizację i przykład API liczącego do rzędu 3. PDF wymaga
   momentów, pozostawiając wybór rzędu. Niezmienniki momentowe są w wykładzie
   osobną pochodną momentów i obecny plan kończy się na momentach.
-- **Algorytm.** Dla obiektu każdy piksel ma wagę 1. Przy `x` rosnącym
-  w prawo i `y` w dół policzyć `m[p,q] = sum(x**p * y**q)`,
-  środek `(m10/m00, m01/m00)`, następnie sumy względem środka i ich
-  normalizację. Zachować współrzędne obrazu również przy pomiarze składowej.
+- **Algorytm.** Wywołać `cv2.moments(mask, binaryImage=True)` dla maski
+  zachowującej współrzędne obrazu. Każdy piksel obiektu ma wagę 1 w obu
+  kodowaniach maski. Środek to `(m10/m00, m01/m00)` dla `m00 > 0`.
+  [Dokumentacja analizy kształtów](https://docs.opencv.org/4.x/d3/dc0/group__imgproc__shape.html)
 - **Odbiór.** Dla prostokąta 3×2 z lewym górnym pikselem w `(0,0)` uzyskać
   `m00=6`, `m10=6`, `m01=3`, środek `(1, 0.5)`. Przesunąć figurę
   i sprawdzić, że zmieniają się momenty zwykłe zależne od pozycji, a
@@ -60,8 +60,11 @@ widoczne obok.
 ### L4-003 — pole powierzchni i obwód
 
 - **Pole** to liczba pikseli obiektu w `px²`, zgodnie z opisem W3 i W4.
+  Użyć statystyki składowej albo `cv2.countNonZero` dla całej maski.
 - **Obwód** w `px` proponujemy liczyć po odsłoniętych krawędziach
-  jednostkowych kwadratów pikseli. Obejmuje krawędzie przy tle, kontury
+  jednostkowych kwadratów pikseli. Od `4 * pole` odjąć po dwa za każdą
+  parę pikseli obiektu stykających się bokiem, np. licząc wspólne niezera
+  sąsiednich wierszy i kolumn. Wynik obejmuje krawędzie przy tle, kontury
   otworów i brzegi obrazu. To jawna konwencja dyskretna do `DEC-07`.
   Obwód kształtu skośnego może różnić się od długości konturu euklidesowego
   z przykładu `arcLength` w W3. Konwencję trzeba podać w dokumentacji wyników.
@@ -76,7 +79,7 @@ widoczne obok.
 |---|---|
 | `aspectRatio` | Szerokość podzielona przez wysokość prostokąta ograniczającego równoległego do osi obrazu. |
 | `extent` | Pole obiektu podzielone przez pole prostokąta ograniczającego. |
-| `solidity` | Pole obiektu podzielone przez pole jego wypukłej otoczki. Wyznaczyć otoczkę z narożników kwadratów pikseli np. algorytmem monotone chain i policzyć pole wzorem Gaussa. W obu polach użyć tej samej geometrii `px²`. |
+| `solidity` | Pole obiektu podzielone przez pole wypukłej otoczki. Użyć `cv2.convexHull` na narożnikach kwadratów pikseli i `cv2.contourArea` dla tej otoczki. Oba pola są w `px²`. |
 | `equivalentDiameter` | `sqrt(4*A/pi)`, średnica koła o polu równym polu obiektu, w `px`. |
 
 - W3 na str. 10–11 podaje też inne współczynniki cyrkularności, część
@@ -125,19 +128,18 @@ położeniu i na już dostępnej mapie krawędzi Canny. W4 wymienia
 transformatę Hougha także jako temat mini-projektu. Zakres tego ticketu
 wynika z instrukcji LAB4 i obejmuje detekcję prostych.
 
-1. Przyjąć mapę krawędzi `0/1` lub `0/255`. Dla każdego piksela krawędzi
-   oddać głosy do akumulatora `(rho, theta)` według
-   `rho = x*cos(theta) + y*sin(theta)`. Domyślnie krok kąta 1°,
-   krok `rho` 1 px, kąt z `[0°, 180°)`, a podpisana odległość
-   z zakresu wyliczonego z przekątnej obrazu.
-2. Wybrać maksima powyżej albo równe liczbie głosów podanej przez użytkownika.
-   Tłumić sąsiadujące piki i uwzględnić równoważne reprezentacje przy
-   przejściu przez 0°/180°. Zwrócić parametry, liczbę głosów i odcinki
-   przycięte do granic obrazu.
-3. Porównać wynik na poziomie linii z pozycjami wzorcowymi, z tolerancją
-   wynikającą z rozdzielczości akumulatora. Sprawdzić linie poziome,
-   pionowe, skośne i przecinające się, puste wejście i próg, który odrzuca
-   wszystkie linie.
+1. Przyjąć mapę krawędzi `uint8` w kodowaniu `0/1` lub `0/255`.
+   Wywołać `cv2.HoughLines` na jej kopii z krokiem `rho=1` px,
+   krokiem kąta `theta=pi/180` i przedziałem `[0, pi)`.
+2. Przekazać próg o jeden mniejszy od minimalnej liczby głosów z formularza,
+   aby zachować regułę „co najmniej”. W próbie z ośmioma jasnymi pikselami
+   w wierszu wywołanie z progiem 7 zwróciło linię, a z progiem 8 jej
+   nie zwróciło. Przeliczyć wykryte pary `(rho, theta)` na odcinki
+   przycięte do obrazu. [Dokumentacja HoughLines](https://docs.opencv.org/5.0/js_tutorials/js_imgproc/js_houghlines/js_houghlines.html)
+3. Porównać wykryte linie z pozycjami wzorcowymi. Na dłuższych odcinkach
+   kontrolnych zapisać tolerancję kąta i odległości zależną od
+   rozdzielczości akumulatora. Sprawdzić linie poziome, pionowe, skośne
+   i przecinające się, pustą mapę i próg, który odrzuca wszystkie linie.
 
 ### L4-008 — formularz i zapis wyniku
 
@@ -152,12 +154,13 @@ wynika z instrukcji LAB4 i obejmuje detekcję prostych.
   i pozwolić zmienić próg w tym samym formularzu.
 
 **Jeżeli wybrany zostanie inpainting**, odpowiednio zmienić zakres
-`L4-007` i `L4-008`. Zaplanować własne uzupełnianie zaznaczonej maski
-od brzegu do środka z użyciem znanych sąsiadów. W3 na str. 14–15
+`L4-007` i `L4-008`. Użyć `cv2.inpaint` z maską ubytku 0/255,
+dodatnim promieniem i wybraną metodą, np. `INPAINT_TELEA`. W3 na str. 14–15
 opisuje metody i biblioteczne przykłady. Jedno narzędzie ma pozwolić
 zaznaczyć ubytek, wyczyścić zaznaczenie i utworzyć nowy obraz.
 Odbiór na syntetycznej rysie z dostępnym oryginałem i na zdjęciu,
 ze sprawdzeniem pikseli poza maską i odrzucenia maski całkowitej.
+[Dokumentacja inpaint](https://docs.opencv.org/5.0.0-alpha/d7/d8b/group__photo__inpaint.html)
 
 ## L4-009 — odbiór LAB4
 

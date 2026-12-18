@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from numpy.typing import NDArray
 
-from apo.algorithms.point import threshold_range
+from apo.algorithms.segmentation import threshold_range
 
 
 def test_threshold_range_includes_both_bounds_and_preserves_input() -> None:
@@ -32,6 +32,13 @@ def test_threshold_range_supports_full_range_and_equal_bounds(
     source = np.array([[0, 128, 255]], dtype=np.uint8)
 
     np.testing.assert_array_equal(threshold_range(source, lower, upper), [expected])
+
+
+@pytest.mark.parametrize(("value", "expected"), [(79, 0), (80, 255), (120, 255), (121, 0)])
+def test_threshold_range_supports_single_pixel(value: int, expected: int) -> None:
+    source = np.array([[value]], dtype=np.uint8)
+
+    np.testing.assert_array_equal(threshold_range(source, 80, 120), [[expected]])
 
 
 @pytest.mark.parametrize(("lower", "upper"), [(-1, 120), (80, 256), (121, 120), (80.5, 120)])

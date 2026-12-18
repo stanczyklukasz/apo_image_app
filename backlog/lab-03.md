@@ -1,6 +1,6 @@
 # LAB3 — plan realizacji
 
-[Plan główny](README.md) · [PDF LAB3, str. 1](../docs/Lab3_APOZ2026_2027.pdf) · [Specyfikacja repozytorium](../docs/requirements/lab-03.md)
+[Plan główny](README.md) · [PDF LAB3, str. 1](../docs/Lab3_APOZ2026_2027.pdf) · [Specyfikacja repozytorium](../docs/requirements/lab-03.md) · [Refaktoryzacja OpenCV](opencv-refactor.md)
 
 Po LAB3 użytkownik może otworzyć obraz, zastosować cztery metody segmentacji
 i użyć otrzymanej maski np. do morfologii, szkieletyzacji lub analizy w LAB4.
@@ -51,10 +51,11 @@ podajemy przyczynę w menu lub w krótkim komunikacie, np. „Najpierw utwórz m
 - **Stan.** `ACCEPTED` na podstawie akceptacji użytkownika. Akcja
   `Lab 3 → Progowanie dwoma progami…` otwiera niemodalne narzędzie z dwoma
   polami, znacznikami i podświetleniem zakresu na ręcznym histogramie.
-- **Algorytm.** Wariant binarny ze str. 5 wykładu W3. Ręczna LUT przypisuje
+- **Algorytm.** Wariant binarny ze str. 5 wykładu W3. `cv2.inRange` przypisuje
   255 dla `t1 ≤ piksel ≤ t2` i 0 poza przedziałem. Progi spełniają
   `0 ≤ t1 ≤ t2 ≤ 255`, a równe progi wybierają jeden poziom jasności.
   Wynik to nowa maska `uint8` o wymiarach źródła.
+  [Odbiór L3-014](opencv-refactor.md#1-l3-014--dwa-progi-przez-cv2inrange)
 - **Weryfikacja.** Dla progów `80` i `120` przypadek
   `[79,80,120,121]` daje `[0,255,255,0]`. Testy obejmują wartości
   skrajne, równe i odwrócone progi oraz błędne wejście. Test Qt offscreen
@@ -64,35 +65,36 @@ podajemy przyczynę w menu lub w krótkim komunikacie, np. „Najpierw utwórz m
 
 ### L3-003 — automatyczny próg Otsu
 
-- **Algorytm.** Ponownie wykorzystać ręczny histogram 256 poziomów.
-  Przejść po progach `0–254`, aktualizując liczebność i sumę ważoną
-  obu klas. Pominąć progi z pustą klasą i wybrać maksimum wariancji
-  międzyklasowej. Przy równych wynikach wybrać najmniejszy próg. Dla obrazu
-  o stałej jasności zwrócić próg równy tej jasności i pustą maskę. Wartości
-  większe od progu oznaczają obiekt, zgodnie z konwencją progowania LAB1.
-- **Obsługa.** Akcja bez formularza. Obliczyć próg oraz maskę w jednym
-  przebiegu operacji w tle. Dodać próg do etykiety wyniku z tej samej pracy
-  workera, tak aby użytkownik mógł zapisać parametry demonstracji.
-- **Odbiór.** Maska dla obrazu o dwóch poziomach, przypadek remisu, obrazy stałe
-  z jasnością 0 i 255 oraz demonstracja na obrazie dwumodalnym. Instrukcja LAB3
-  wymaga jednego progu Otsu. [W3, str. 5–6](../docs/lectures/AlgorytmyPO-Z-2026_2027_3z4_W3seg_anal_grabcut_impating.pdf#page=5)
+- **Stan.** `IMPLEMENTED_PENDING_WIN_GUI_QA`. Akcja `Lab 3 → Progowanie Otsu`
+  tworzy maskę w osobnym oknie, np. `obraz.png - progowanie Otsu t=20`.
+- **Algorytm.** `cv2.threshold` z `THRESH_BINARY | THRESH_OTSU` wyznacza próg
+  i maskę. Przy remisie obowiązuje optymalny próg wybrany przez OpenCV.
+  Dla obrazu stałego próg jest równy jego jasności, a maska jest czarna.
+  Wartości większe od progu dostają 255, a reszta dostaje 0.
+  [W3, str. 5–6](../docs/lectures/AlgorytmyPO-Z-2026_2027_3z4_W3seg_anal_grabcut_impating.pdf#page=5)
+- **Refaktoryzacja.** Przypadki brzegowe i wyniki weryfikacji są w
+  [odbiorze L3-015](opencv-refactor.md#2-l3-015--otsu-przez-cv2threshold).
+- **Weryfikacja.** Testy obejmują obraz dwumodalny, stały, remis dwóch
+  różnych podziałów i granicę `254/255`. Test Qt offscreen uruchamia akcję
+  dla dwóch obrazów i sprawdza każdą nazwę, piksele i zapis maski PNG.
+- **Odbiór na pulpicie Windows.** Uruchomić Otsu na obrazie dwumodalnym,
+  porównać maskę ze źródłem i zapisać wynik.
 
 ### L3-004 — próg adaptacyjny
 
-- **Algorytm.** Liczyć `T = średnia lokalna - C` w wycentrowanym oknie
-  o nieparzystym boku co najmniej 3. W3 pokazuje zwykłą średnią oraz średnią
-  ważoną Gaussowsko. Implementować je jawnie w tej kolejności, z normalizacją
-  wag Gaussa i powieleniem skrajnego piksela na brzegu. Porównywać jasność
-  z lokalnym progiem przed zaokrąglaniem. Przy zwykłej polaryzacji
-  `piksel > T` daje 255, a przy odwróceniu etykiety zamieniają się miejscami.
+- **Algorytm.** Wywołać `cv2.adaptiveThreshold` z maksymalną wartością 255,
+  średnią zwykłą lub Gaussa, nieparzystym bokiem okna co najmniej 3
+  i parametrem C. Dwie polaryzacje odpowiadają `THRESH_BINARY` oraz
+  `THRESH_BINARY_INV`. Konwencję zaokrąglania i powielanie pikseli przy
+  brzegu przyjąć z tej funkcji.
+  [Dokumentacja adaptiveThreshold](https://docs.opencv.org/4.x/d7/d1b/group__imgproc__misc.html)
 - **Obsługa.** Mały formularz, robocze wartości domyślne `Średnia, 11×11,
   C = 5, jasny obiekt`. Pole rozmiaru oferuje tylko nieparzyste wartości.
   Obliczenia po kliknięciu `Wykonaj - nowy obraz`.
 - **Odbiór.** Przeliczyć środek i narożnik macierzy 3×3, sprawdzić obie metody,
   obie polaryzacje oraz niepoprawne parametry. Pokazać na obrazie z cieniem,
-  dlaczego lokalny próg daje inny wynik od globalnego. Zmierzyć czas
-  na typowym zdjęciu i ewentualnie przyspieszyć liczenie średniej za pomocą
-  jawnych sum skumulowanych. [W3, str. 4–6](../docs/lectures/AlgorytmyPO-Z-2026_2027_3z4_W3seg_anal_grabcut_impating.pdf#page=4)
+  dlaczego lokalny próg daje inny wynik od globalnego.
+  [W3, str. 4–6](../docs/lectures/AlgorytmyPO-Z-2026_2027_3z4_W3seg_anal_grabcut_impating.pdf#page=4)
 
 ### L3-005 — kontrakt GraphCut
 
@@ -101,7 +103,7 @@ podajemy przyczynę w menu lub w krótkim komunikacie, np. „Najpierw utwórz m
   jako jego modyfikacja dla obrazu kolorowego. Dlatego dla `DEC-06`
   proponujemy klasyczny GraphCut z przekrojem źródło–ujście, zgodnie
   z nazwą zadania w PDF. [W3, str. 13–14](../docs/lectures/AlgorytmyPO-Z-2026_2027_3z4_W3seg_anal_grabcut_impating.pdf#page=13)
-- **Kontrakt.** Wejście to szary obraz oraz rozłączne znaczniki obiektu i tła,
+- **Kontrakt klasycznego GraphCut.** Wejście to szary obraz oraz rozłączne znaczniki obiektu i tła,
   przynajmniej jeden piksel każdej klasy. Na wyjściu jest maska o wymiarach
   obrazu. Propozycja kosztu przypisania to `-log((licznik[jasność]+1)/(N+256))`
   oddzielnie dla każdej klasy, gdzie `N` jest liczbą pikseli jej znacznika.
@@ -112,6 +114,10 @@ podajemy przyczynę w menu lub w krótkim komunikacie, np. „Najpierw utwórz m
 
 ### L3-006 — graf i solver przekroju
 
+- Jeżeli `DEC-06` dopuści GrabCut, użyć `cv2.grabCut` inicjowanego maską
+  znaczników. Ten wariant zwraca maskę binarną z etykiet obiektu i
+  prawdopodobnego obiektu. Poniższe kroki opisują klasyczny GraphCut.
+  [Kontrakt GrabCut](opencv-refactor.md#3-pozostałe-zadania-lab3)
 - Wierzchołek odpowiada pikselowi, a dwie krawędzie terminalne kodują koszty
   obiektu i tła. Sąsiedztwo koduje karę za różne etykiety. Koszt sprzeczny ze
   znacznikiem ma przewyższać sumę skończonych kosztów danego grafu.
@@ -154,7 +160,8 @@ brzegu i zapisem wyniku można wykorzystać w regresji LAB3.
 ### L3-011 — szkielet z maski binarnej
 
 - **Algorytm.** Ręczne iteracyjne pocienianie Zhanga–Suena jako wariant
-  opisany w W2, str. 14. Pracować na kopii maski z pierścieniem tła,
+  opisany w W2, str. 14. Zainstalowany pakiet nie zawiera
+  `cv2.ximgproc.thinning`. Pracować na kopii maski z pierścieniem tła,
   sprawdzać ośmiu sąsiadów, oznaczać usunięcia przed ich zastosowaniem
   w każdej z dwóch faz i zakończyć po przebiegu bez zmian. Zwrócić maskę
   w wymiarach źródła i w tym samym kodowaniu `0/1` albo `0/255`.

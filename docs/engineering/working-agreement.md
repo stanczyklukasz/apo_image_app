@@ -64,7 +64,9 @@ Dokończenie: testy, ruff/pyright, screenshot (jeśli dostępny), dokumentacja,
 - Jeden ticket/PR, chyba że małe powiązane zmiany; bez LAB2 w gałęzi LAB1.
 - Testy tiny arrays muszą być widoczne przed implementacją UI.
 - Nie dopisywać rzekomo „zrobione” w README bez testu.
-- W `algorithms/` zabroniony import Qt, filesystem i UI; gotowe `cv2` tylko dla LAB2 zad.2–5 z udokumentowaną zgodą z PDF, a nie dla LAB1 ani LAB2 zad.1.
+- W `algorithms/` obowiązuje rozdzielenie obliczeń od Qt, plików i UI.
+  OpenCV jest dopuszczone od LAB2 zad. 2, w tym w LAB3 i LAB4.
+  LAB1 i LAB2 zad. 1 zachowują ręczne algorytmy. [DEC-10](../decisions/decision-log.md)
 - Kiedy nowy kod ma więcej niż dwie interpretacje parametru, zaktualizować `docs/decisions/open-questions.md` lub ADR.
 - Nie kopiować kodu referencyjnych projektów w miejsce własnego algorytmu.
 - Po releasie LAB przyjmujemy tylko bugfixy do poprzednich LAB; nowy zakres przechodzi do kolejnego LAB.

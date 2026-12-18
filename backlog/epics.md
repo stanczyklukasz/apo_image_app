@@ -1,6 +1,6 @@
 # Epiki i backlog — GUI checkpoint UX-02 / 2026-11-20
 
-**Kanoniczne źródło:** `backlog/backlog.csv` (**81 ticketów**). `CHECKPOINT.md` zawiera ustalone decyzje, PDF-y LAB obowiązują nadrzędnie. Zadania `EXTRA-UX` **nie blokują** wydania LAB1–6, o ile funkcje PDF są spełnione.
+**Kanoniczne źródło:** `backlog/backlog.csv` (**85 ticketów**). `CHECKPOINT.md` zawiera ustalone decyzje, PDF-y LAB obowiązują nadrzędnie. Zadania `EXTRA-UX` **nie blokują** wydania LAB1–6, o ile funkcje PDF są spełnione.
 
 ## LAB1 — 26 zadań
 
@@ -33,7 +33,7 @@
 | L1-026 | Dodatkowa LUT mapowania jasności p→q | P2 | L1-014, L1-023 | NOT_STARTED |
 | L1-025 | Odbiór i tag LAB1 | P0 | L1-005, L1-006, L1-007, L1-008, L1-010, L1-011, L1-012, L1-014, L1-015, L1-016, L1-017, L1-018, L1-019, L1-020, L1-021, L1-022, L1-023 | NOT_STARTED |
 
-## EXTRA-UX — 6 zadań
+## EXTRA-UX — zadania UX-02
 
 | Ticket | Zakres | Priorytet | Zależności | Status |
 |---|---|---|---|---|
@@ -66,18 +66,18 @@
 | L2-014 | Własne obrazy testowe LAB2 | P0 | L2-002, L2-012 | NOT_STARTED |
 | L2-015 | Odbiór i tag LAB2 | P0 | L2-002, L2-003, L2-004, L2-005, L2-006, L2-008, L2-009, L2-010, L2-011, L2-012, L2-013, L2-014 | NOT_STARTED |
 
-## LAB3 — 13 zadań
+## LAB3 — 15 ticketów
 
-[Szczegółowy plan LAB3](lab-03.md) · [Plan menu i odbioru](README.md)
+[Szczegółowy plan LAB3](lab-03.md) · [Plan menu i odbioru](README.md) · [Refaktoryzacja OpenCV](opencv-refactor.md)
 
 | Ticket | Zakres | Priorytet | Zależności | Status |
 |---|---|---|---|---|
 | L3-001 | Rozciąganie i bezpośrednia akcja w menu | P0 | — | ACCEPTED |
 | L3-002 | Progowanie dwoma progami | P0 | — | ACCEPTED |
-| L3-003 | Otsu | P0 | L1-009, L2-015 | NOT_STARTED |
+| L3-003 | Otsu | P0 | — | IMPLEMENTED_PENDING_WIN_GUI_QA |
 | L3-004 | Adaptacyjne progowanie | P0 | L2-015 | NOT_STARTED |
 | L3-005 | Kontrakt GraphCut i rozstrzygnięcie DEC-06 | P0 | L2-015 | NOT_STARTED |
-| L3-006 | Graf i ręczny solver min-cut/max-flow | P0 | L3-005 | NOT_STARTED |
+| L3-006 | Algorytm segmentacji grafowej według DEC-06 | P0 | L3-005 | NOT_STARTED |
 | L3-007 | GraphCut w oknie obrazu | P0 | L3-006, L1-024 | NOT_STARTED |
 | L3-008 | Maski krzyż i prostokąt 5×5 | P0 | — | ACCEPTED |
 | L3-009 | Erozja i dylacja | P0 | L3-008 | ACCEPTED |
@@ -85,6 +85,8 @@
 | L3-011 | Szkieletyzacja | P0 | L2-015 | NOT_STARTED |
 | L3-012 | Obrazy testowe i maski wzorcowe LAB3 | P0 | L3-001, L3-002, L3-003, L3-004, L3-007, L3-009, L3-010, L3-011 | NOT_STARTED |
 | L3-013 | Odbiór i tag LAB3 | P0 | L3-001, L3-002, L3-003, L3-004, L3-007, L3-010, L3-011, L3-012 | NOT_STARTED |
+| L3-014 | Dwa progi przez OpenCV | P1 | L3-002 | ACCEPTED |
+| L3-015 | Otsu przez OpenCV | P1 | L3-003, L3-014 | ACCEPTED |
 
 ## LAB4 — 9 zadań
 

@@ -1,10 +1,27 @@
 # APO Studio - checkpoint LAB 2 + morfologia LAB 3 (2026-11-21)
 
+## Zakres OpenCV i plan refaktoryzacji
+
+Użytkownik potwierdził, że OpenCV jest dopuszczone od LAB2 zad. 2, w tym
+w LAB3 i LAB4. Ręczne algorytmy obowiązują w LAB1 i LAB2 zad. 1.
+Migracje dwóch progów (`L3-014`) i Otsu (`L3-015`) są zamknięte po
+porównaniu masek i automatycznym smoke Qt na natywnej platformie Windows.
+[DEC-10](docs/decisions/decision-log.md) · [Wyniki odbioru](backlog/opencv-refactor.md)
+
+## L3-003 — automatyczny próg Otsu
+
+Na polecenie użytkownika wdrożono `L3-003` przed formalnym odbiorem LAB2.
+`Lab 3 / Progowanie Otsu` tworzy maskę 0/255 przez `cv2.threshold` z
+`THRESH_OTSU` i umieszcza próg w nazwie wyniku. Automatyczny smoke
+Windows potwierdził progi dla dwóch obrazów i zapis PNG. Ręczny odbiór
+funkcji `L3-003` ma status `IMPLEMENTED_PENDING_WIN_GUI_QA`.
+[Warunki odbioru](backlog/lab-03.md).
+
 ## L3-002 — progowanie dwoma progami
 
 Na polecenie użytkownika wdrożono `L3-002` przed formalnym odbiorem LAB2.
-`Lab 3 / Progowanie dwoma progami…` otwiera histogram i dwa pola. Ręczna
-LUT tworzy maskę 0/255 z przedziału domkniętego. Test Qt offscreen potwierdził
+`Lab 3 / Progowanie dwoma progami…` otwiera histogram i dwa pola.
+`cv2.inRange` tworzy maskę 0/255 z przedziału domkniętego. Test Qt potwierdził
 oznaczenia zakresu, walidację, powiązanie ze źródłem i zapis maski PNG.
 Użytkownik zaakceptował zadanie. Status `ACCEPTED`.
 [Zapis odbioru](backlog/lab-03.md).
@@ -30,8 +47,7 @@ Użytkownik jawnie polecił dodać morfologię LAB3 pomimo niezakończonego form
 QA LAB2. Dodano `Lab 3 / Morfologia…` w ImageWindow i modalny dialog parametrów.
 Na późniejsze jawne polecenie użytkownika erozja, dylacja, otwarcie i zamknięcie
 używają OpenCV (`getStructuringElement`, `erode`, `dilate`), z krzyżem/prostokątem 5x5.
-Jest to wyjątek dla LAB3 zad.3, zapisany w dzienniku decyzji. Testy używają
-niezależnego ręcznego wzorca zamiast OpenCV jako wzorca referencyjnego.
+Testy używają niezależnego ręcznego wzorca.
 Obsługiwane są szarości uint8 i maski 0/1 lub 0/255; źródło nie jest zmieniane,
 wynik powstaje w nowym dokumencie przez istniejący worker i OperationService.
 Sąsiedzi poza obrazem są pomijani (neutralny brzeg). Stan prac LAB3
