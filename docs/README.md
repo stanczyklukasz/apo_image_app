@@ -1,6 +1,6 @@
 # Instrukcja obsługi APO Studio
 
-[Uruchomienie](../README.md#uruchomienie) · [Próby LAB5](LAB5_PROTOKOL_TESTOW.md) · [Wymagania](requirements/README.md) · [Architektura](architecture/overview.md)
+[Uruchomienie](../README.md#uruchomienie) · [Docker i dostęp z przeglądarki](docker.md) · [Próby LAB5](LAB5_PROTOKOL_TESTOW.md) · [Wymagania](requirements/README.md) · [Architektura](architecture/overview.md)
 
 ## Otwieranie, zapis i porównanie obrazów
 

@@ -1,0 +1,15 @@
+**
+!Dockerfile
+!.python-version
+!pyproject.toml
+!uv.lock
+!README.md
+!app/
+!app/src/
+!app/src/**
+!resources/
+!resources/**
+!docker/
+!docker/start.sh
+**/__pycache__/
+**/*.pyc

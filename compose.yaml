@@ -1,0 +1,15 @@
+services:
+  apo:
+    build: .
+    image: apo-studio:local
+    init: true
+    ports:
+      - "${APO_BIND_ADDRESS:-127.0.0.1}:${APO_WEB_PORT:-6080}:6080"
+    environment:
+      APO_BIND_ADDRESS: "${APO_BIND_ADDRESS:-127.0.0.1}"
+      APO_VNC_PASSWORD: "${APO_VNC_PASSWORD:-}"
+    volumes:
+      - apo-files:/shared
+
+volumes:
+  apo-files:
