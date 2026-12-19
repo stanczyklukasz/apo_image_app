@@ -28,7 +28,7 @@ def test_lab2_dialog_exposes_all_five_tasks(qtbot):
     assert "Maska 3×3" in dlg.kernel_preview.text()
     assert not hasattr(dlg, "help")
     assert dlg.saturation.text() == "Wysycenie (0-255)"
-    assert "OpenCV" not in dlg.windowTitle()
+    assert dlg.windowTitle() == "Operacje na obrazie - A"
     assert "cv2." not in " ".join(dlg.operation.itemText(i) for i in range(dlg.operation.count()))
 
 

@@ -31,7 +31,9 @@ def launcher(qtbot: QtBot) -> MainWindow:
 def _trigger_lab2_action(main: MainWindow, document_id: UUID, title: str) -> Lab2Window:
     image = main.manager.images[document_id]
     menu = next(
-        action.menu() for action in image.menuBar().actions() if action.text().startswith("LAB 2")
+        action.menu()
+        for action in image.menuBar().actions()
+        if action.text() == "Arytmetyka i filtry"
     )
     assert isinstance(menu, QMenu)
     next(action for action in menu.actions() if action.text() == title).trigger()

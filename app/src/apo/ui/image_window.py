@@ -50,14 +50,14 @@ class ImageWindow(QMainWindow):
         self._action(analysis, "Tablica LUT…", "Ctrl+L", commands["lut"])
         transformations = self.menuBar().addMenu("Przekształcenia")
         transformations.setEnabled(self._is_grayscale)
-        transformations.setToolTip("Operacje LAB 1 dostępne dla obrazów w skali szarości")
+        transformations.setToolTip("Przekształcenia są dostępne dla obrazów w skali szarości.")
         self._action(transformations, "Negacja…", None, commands["negate"])
         self._action(transformations, "Redukcja poziomów szarości…", None, commands["requantize"])
         self._action(transformations, "Rozciąganie histogramu…", None, commands["stretch"])
         self._action(transformations, "Wyrównywanie histogramu…", None, commands["equalize"])
         transformations.addSeparator()
         self._action(transformations, "Wszystkie przekształcenia…", None, commands["operations"])
-        lab2_menu = self.menuBar().addMenu("LAB 2 - operacje na obrazach")
+        lab2_menu = self.menuBar().addMenu("Arytmetyka i filtry")
         lab2_menu.setEnabled(self._is_grayscale)
         self._action(lab2_menu, "Wszystkie operacje…", None, lambda: commands["lab2"]())
         lab2_menu.addSeparator()
@@ -79,9 +79,9 @@ class ImageWindow(QMainWindow):
             self._action(
                 lab2_menu, caption, None, lambda _checked=False, key=key: commands["lab2"](key)
             )
-        lab3_menu = self.menuBar().addMenu("Lab 3")
+        lab3_menu = self.menuBar().addMenu("Segmentacja")
         for caption, key in (
-            ("Rozciąganie histogramu…", "lab3_stretch"),
+            ("Rozciąganie między zakresami…", "lab3_stretch"),
             ("Progowanie dwoma progami…", "threshold_range"),
             ("Progowanie Otsu", "otsu"),
             ("Progowanie adaptacyjne…", "adaptive_threshold"),
@@ -92,7 +92,7 @@ class ImageWindow(QMainWindow):
         morphology.setEnabled(self._is_grayscale)
         skeleton = self._action(lab3_menu, "Szkieletyzacja", None, commands["skeletonize"])
         skeleton.setEnabled(self._is_grayscale)
-        lab4_menu = self.menuBar().addMenu("Lab 4")
+        lab4_menu = self.menuBar().addMenu("Analiza kształtu")
         self._action(lab4_menu, "Cechy obiektu…", None, commands["object_features"])
         self._action(lab4_menu, "Detekcja prostych (Hough)…", None, commands["hough"])
         view = self.menuBar().addMenu("Widok")

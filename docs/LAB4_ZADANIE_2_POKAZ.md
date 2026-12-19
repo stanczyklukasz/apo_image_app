@@ -3,7 +3,7 @@
 ## Pokaz w aplikacji
 
 1. Uruchom `uv run apo` i otwórz [hough_proste.png](../resources/lab4/hough_proste.png).
-2. W oknie obrazu wybierz **Lab 4 → Detekcja prostych (Hough)…**. Zostaw **Minimalną liczbę głosów** na 100 i kliknij **Wykonaj - nowy obraz**.
+2. W oknie obrazu wybierz **Analiza kształtu → Detekcja prostych (Hough)…**. Zostaw **Minimalną liczbę głosów** na 100 i kliknij **Wykonaj - nowy obraz**.
 3. Na wyniku wskaż prostą poziomą, pionową i skośną. Szare piksele to krawędzie Canny, białe linie to proste Hougha. Każda kreska na obrazie wzorcowym ma dwie krawędzie, więc wynik pokazuje po dwie równoległe proste. W oknie narzędzia widać liczbę wykryć.
 4. Ustaw próg 400 i uruchom ponownie. Narzędzie zgłosi **Brak wykrytych prostych**. Wróć do 100, a wynik zapisz poleceniem **Plik → Zapisz jako…** w oknie obrazu wynikowego.
 

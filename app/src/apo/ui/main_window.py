@@ -163,6 +163,3 @@ class MainWindow(QMainWindow):
 
 
 LauncherWindow = MainWindow
-
-
-LauncherWindow = MainWindow

@@ -1,4 +1,4 @@
-"""LAB 2 / zadanie 2: logiczne operacje na bitach odpowiadających sobie pikseli."""
+"""Logiczne operacje bitowe na odpowiadających sobie pikselach."""
 
 import numpy as np
 from numpy.typing import NDArray

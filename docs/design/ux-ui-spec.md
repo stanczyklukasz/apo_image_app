@@ -1,6 +1,6 @@
 # Specyfikacja UX/UI — APO Studio (PySide6, niezależne okna systemowe)
 
-**Status:** `ACCEPTED / TARGET DESIGN`, **nie wdrożone w obecnym GUI**. Decyzja `UX-02` zastępuje wcześniejszą koncepcję dużego okna z `QSplitter`, zakładkami, centralnym układem `single/compare/grid` i dockami. Zobacz `docs/architecture/adr/0005-launcher-native-windows.md`.
+**Status:** bieżący interfejs korzysta z niezależnych okien. Nazwy akcji opisuje [mapa menu](../README.md#mapa-menu-okna-obrazu), a decyzję o układzie okien opisuje [ADR-0005](../architecture/adr/0005-launcher-native-windows.md).
 
 ## Założenia nadrzędne
 

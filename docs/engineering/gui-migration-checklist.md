@@ -3,7 +3,7 @@
 ## Podstawa
 
 - Status: **wstępnie zaimplementowane w kodzie; Windows 11 x64 GUI QA nieuruchomione.** PDF-y LAB1–6 pozostają nadrzędne.
-- Start: `CHECKPOINT.md`, `AGENTS.md`, ADR-0005 i `docs/engineering/about-dialog-immutable.md`.
+- Źródła: `AGENTS.md`, ADR-0005, [instrukcja użytkownika](../README.md) i kontrakt `O programie`.
 - Bootstrap przełączono na launcher i natywne okna; legacy `DocumentWindow(QMdiSubWindow)` nie jest już używany. Jeśli regresja wystąpi, napraw nowy kod zamiast ukrywać problem.
 
 ## Kolejne tickety

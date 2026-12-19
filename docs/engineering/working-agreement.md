@@ -7,7 +7,7 @@ Ten plik uzupełnia, ale nie zastępuje istniejącego `AGENTS.md` w repo.
 1. Otwórz `AGENTS.md`, właściwy `docs/requirements/lab-NN.md`, `docs/requirements/traceability.md`, `docs/engineering/algorithm-policy-strict.md` oraz powiązany PDF.
 2. Zweryfikuj, że jest to **aktywny LAB** i release poprzedniego LAB został zatwierdzony.
 3. Sprawdź `backlog/backlog.csv` dla ticketu, jego zależności i kryteriów odbioru.
-4. Przeczytaj `CHECKPOINT.md` oraz `docs/decisions/decision-log.md`; otwarte `DEC-xx` weryfikuj przed pracą nad zależnym ticketem.
+4. Przeczytaj `docs/README.md` oraz `docs/decisions/decision-log.md` i sprawdź otwarte decyzje związane z ticketem.
 5. Zaplanuj zmiany małymi krokami, zachowaj warstwy.
 
 ## Zatwierdzona wizja GUI (UX-02) i zabezpieczenie „O programie”

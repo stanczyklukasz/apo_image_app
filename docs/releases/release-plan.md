@@ -6,14 +6,14 @@ Użytkownik uznał LAB1 za funkcjonalnie zakończony i wyraźnie polecił przej�
 W praktyce stan LAB1 pozostał **formalnie zależny od Windows GUI QA**. Rozpoczęcie LAB2
 jest **świadomym wyjątkiem** od twardej reguły bram release, a nie automatycznym
 zalogowaniem tagu v0.1.0. LAB2 ma kod i testy algorytmów, ale wymaga swojego Windows QA
-przed v0.2.0. Aktualne dane: `CHECKPOINT.md` i `docs/LAB2_IMPLEMENTATION_STATUS.md`.
+przed v0.2.0. Aktualne dane: [indeks dokumentacji](../README.md) i `docs/LAB2_IMPLEMENTATION_STATUS.md`.
 
 ## Zmiana zaakceptowana przez użytkownika (LAB3 → LAB4)
 
 Użytkownik zamknął odbiór funkcjonalny LAB3 i polecił rozpocząć LAB4.
 Materiały demonstracyjne LAB3 dostarczy prowadząca. Zamknięcie
 `L3-013` odnotowano w backlogu. Tag `v0.3.0` pozostaje osobną
-czynnością wydawniczą. [Checkpoint](../../CHECKPOINT.md)
+czynnością wydawniczą. [Protokół LAB5](../LAB5_PROTOKOL_TESTOW.md)
 
 ## Twarda reguła kolejności
 

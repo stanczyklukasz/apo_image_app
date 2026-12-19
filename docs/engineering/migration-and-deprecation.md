@@ -3,7 +3,7 @@
 Ten pakiet nie usuwa historii i istniejącego kodu. **Uwaga na UX-02:** plan dużego okna single/compare/grid/QSplitter/dock jest zastąpiony docelowym modelem launcher + niezależne systemowe okna. Bez względu na migrację nie wolno zmienić dialogu „O programie”. Jednak w starej bazie są materiały, które **nie mogą być normatywnymi wymaganiami dla kolejnych ticketów**:
 
 - `docs/requirements/lab-02.md` ... `lab-06.md` — szkice po wykładach, zastępowane nowymi specyfikacjami z PDF.
-- `docs/requirements/menu_items.md` — zachować prawdziwy stan MDI w audycie, lecz docelowe menu jest zdefiniowane dla launchera i osobnych okien. `UX-001` to układanie okien Windows, nie QSplitter.
+- [Mapa aktualnego menu](../README.md#mapa-menu-okna-obrazu) opisuje launcher i samodzielne okna. `UX-001` dotyczy ich układania na pulpicie.
 - `.agent/plans/lab-01-male-kroki.md` — historyczna lista pracy i MDI, nie źródło decyzji o docelowym GUI.
 - `.agent/plans/open-image-without-cv2.md` — historyczna rozważana ścieżka; **teraz OpenCV można użyć do dekodowania plików**.
 - Istniejący `README.md` w bazie wspomina zakomentowane „Okno”; opis realnej implementacji trzeba aktualizować przy konkretnych PR.

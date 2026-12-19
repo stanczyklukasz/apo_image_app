@@ -1,7 +1,4 @@
-"""Ręczne słupki histogramu: własna normalizacja i 256 wywołań QPainter.
-
-Nie używamy chart series, automatycznych wykresów słupkowych ani OpenCV.
-"""
+"""Wykres histogramu ze słupkami skalowanymi względem największej liczności."""
 
 import numpy as np
 from numpy.typing import NDArray
@@ -56,7 +53,6 @@ class HistogramPlot(QWidget):
             painter.setPen(QPen(self._color, 1))
             painter.setBrush(self._color)
             for intensity in range(256):
-                # Jednoznaczne normowanie wysokości i własnoręczny słupek.
                 h = int(self._values[intensity]) * height / max_count
                 x0 = left + intensity * width / 256
                 x1 = left + (intensity + 1) * width / 256

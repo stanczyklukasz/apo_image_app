@@ -1,5 +1,4 @@
-"""LAB3 zadanie 3: ToDo uzupełnić opis
-"""
+"""Operacje morfologiczne na obrazach szarych z elementem krzyżowym lub prostokątnym."""
 
 from typing import cast
 

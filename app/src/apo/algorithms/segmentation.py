@@ -1,4 +1,4 @@
-"""Progowanie obrazów w odcieniach szarości dla LAB3."""
+"""Progowanie obrazów w odcieniach szarości."""
 
 from math import isfinite
 from typing import cast

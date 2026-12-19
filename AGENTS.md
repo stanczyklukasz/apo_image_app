@@ -22,7 +22,7 @@ conflicting, point this out before making a choice that would affect grading.
 
 ## Target GUI design (implemented in source, pending Windows GUI QA)
 
-Read `docs/design/ux-ui-spec.md` and `docs/architecture/adr/0005-launcher-native-windows.md` before UI work. The desired design is **small launcher + independent top-level ImageWindow per document + modeless ToolWindow, coordinated by WindowManager**. Do **not** build a monolithic central tabs/QSplitter/grid/dock workspace as the target. The bootstrap runs a launcher and top-level `ImageWindow` via `WindowManager` with independent tool windows. `QMdiArea` is no longer on the startup path; `document_window.py` is legacy. `GUI-000..004`, `UX-001` are implemented in source but require Windows GUI QA. Before further work read `CHECKPOINT.md` and `docs/LAB2_IMPLEMENTATION_STATUS.md`.
+Read `docs/design/ux-ui-spec.md` and `docs/architecture/adr/0005-launcher-native-windows.md` before UI work. The design is **small launcher + independent top-level ImageWindow per document + modeless ToolWindow, coordinated by WindowManager**. Keep the existing independent windows. The active user documentation and QA links are in `docs/README.md`.
 
 ## Tekst i układ interfejsu (przyjęta konwencja)
 
@@ -90,7 +90,7 @@ Examples of forbidden shortcuts for a manual histogram task include `cv2.calcHis
 Examples of forbidden shortcuts for a manual equalization task include `cv2.equalizeHist` or
 using a ready-made library equalization operation as the production implementation.
 
-OpenCV/reference implementations may be used as a test oracle for manual tasks when suitable. Detailed source precedence and open decisions live in CHECKPOINT.md.
+OpenCV/reference implementations may be used as a test oracle for manual tasks when suitable. See `docs/requirements/sources-and-conflicts.md` and `docs/decisions/open-questions.md` for precedence and open decisions.
 
 The detailed policy is in `docs/requirements/algorithm-policy.md`.
 
@@ -141,10 +141,6 @@ uv run pyright
 
 If a check cannot run, state why instead of pretending it passed.
 
-## Current LAB2 checkpoint
-
-The user explicitly authorized moving to LAB2 despite pending formal LAB1 Windows QA. LAB2 code is implemented provisionally; complete Windows QA before claiming v0.2.0. Read `docs/engineering/lab2-gui-smoke.md`. Do not change About text or LAB1 threshold/LUT behavior.
-
 ## Planning
 
 For a small, local change, implement directly.
@@ -182,7 +178,7 @@ A task is done when:
 
 ## Mandatory handoff checkpoint
 
-**Before working on any ticket, read `CHECKPOINT.md`, `docs/decisions/decision-log.md`, and `docs/engineering/codex-handoff.md`.** The original lab PDFs are present in `docs/` and outrank planning prose. Current active lab is LAB1; do not begin LAB2 work until LAB1 v0.1.0 is accepted.
+**Before working on a ticket, read `docs/README.md`, `docs/decisions/decision-log.md`, and the relevant requirements and test evidence.** The original lab PDFs in `docs/` outrank planning prose. Use `backlog/backlog.csv` for ticket status.
 
 ## Aktualny UX-03 (obowiązuje od bieżącego checkpointu)
 

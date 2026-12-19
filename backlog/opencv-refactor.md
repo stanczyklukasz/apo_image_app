@@ -18,7 +18,7 @@ Punktacja i zakres zadań wynikają z oryginalnych instrukcji.
    `cv2.inRange(pixels, t1, t2)` i usunąć ręczną LUT tej funkcji.
    Zachować ręczny histogram i wspólną LUT LAB1.
 2. Przepiąć import w `WindowManager` oraz istniejące testy. Zachować
-   akcję `Lab 3 → Progowanie dwoma progami…`, histogram i zaznaczenie
+   akcję `Segmentacja → Progowanie dwoma progami…`, histogram i zaznaczenie
    przedziału w tym samym oknie oraz powiązanie ze źródłowym `document_id`.
    Wynik `uint8` 0/255 otwiera się w osobnym oknie przez obecny worker.
 3. Powtórzyć test `[79,80,120,121] → [0,255,255,0]` dla granic 80 i 120,

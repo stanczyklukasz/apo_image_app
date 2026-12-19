@@ -48,10 +48,12 @@ def test_lab3_stretch_validates_bounds_and_saves_source_bound_result(
     peer = manager.open_path(peer_path)
 
     image = manager.images[source.document_id]
-    menu = next(action.menu() for action in image.menuBar().actions() if action.text() == "Lab 3")
+    menu = next(
+        action.menu() for action in image.menuBar().actions() if action.text() == "Segmentacja"
+    )
     assert isinstance(menu, QMenu)
     stretch = next(
-        action for action in menu.actions() if action.text() == "Rozciąganie histogramu…"
+        action for action in menu.actions() if action.text() == "Rozciąganie między zakresami…"
     )
     stretch.trigger()
     dialog = manager.tools[(source.document_id, "lab3_stretch")]
@@ -111,7 +113,9 @@ def test_lab3_threshold_range_updates_histogram_and_saves_source_bound_mask(
     peer = manager.open_path(peer_path)
 
     image = manager.images[source.document_id]
-    menu = next(action.menu() for action in image.menuBar().actions() if action.text() == "Lab 3")
+    menu = next(
+        action.menu() for action in image.menuBar().actions() if action.text() == "Segmentacja"
+    )
     assert isinstance(menu, QMenu)
     threshold = next(
         action for action in menu.actions() if action.text() == "Progowanie dwoma progami…"
@@ -167,7 +171,7 @@ def test_lab3_otsu_keeps_each_threshold_with_its_source_and_saved_mask(
         manager.activate_context(other.document_id)
         image = manager.images[source.document_id]
         menu = next(
-            action.menu() for action in image.menuBar().actions() if action.text() == "Lab 3"
+            action.menu() for action in image.menuBar().actions() if action.text() == "Segmentacja"
         )
         assert isinstance(menu, QMenu)
         next(action for action in menu.actions() if action.text() == "Progowanie Otsu").trigger()
@@ -201,7 +205,9 @@ def test_lab3_adaptive_threshold_uses_form_parameters_and_saves_source_bound_mas
     peer = manager.open_path(peer_path)
 
     image = manager.images[source.document_id]
-    menu = next(action.menu() for action in image.menuBar().actions() if action.text() == "Lab 3")
+    menu = next(
+        action.menu() for action in image.menuBar().actions() if action.text() == "Segmentacja"
+    )
     assert isinstance(menu, QMenu)
     action = next(option for option in menu.actions() if option.text() == "Progowanie adaptacyjne…")
     action.trigger()
@@ -249,7 +255,9 @@ def test_lab3_menu_runs_morphology_on_its_source(
     source = manager.open_path(source_path)
     peer = manager.open_path(peer_path)
     image = manager.images[source.document_id]
-    menu = next(action.menu() for action in image.menuBar().actions() if action.text() == "Lab 3")
+    menu = next(
+        action.menu() for action in image.menuBar().actions() if action.text() == "Segmentacja"
+    )
     assert isinstance(menu, QMenu)
     next(action for action in menu.actions() if action.text() == "Morfologia…").trigger()
     dialog = manager.tools[(source.document_id, "lab3")]
@@ -307,7 +315,7 @@ def test_lab3_only_grabcut_is_enabled_for_rgb(tmp_path: Path, launcher: MainWind
     menu = next(
         a.menu()
         for a in main.manager.images[doc.document_id].menuBar().actions()
-        if a.text() == "Lab 3"
+        if a.text() == "Segmentacja"
     )
     assert isinstance(menu, QMenu)
     assert [action.text() for action in menu.actions() if action.isEnabled()] == [
@@ -329,7 +337,9 @@ def test_lab3_grabcut_draws_rectangle_refines_mask_and_saves_png(
     source = manager.open_path(source_path)
     peer = manager.open_path(peer_path)
     image = manager.images[source.document_id]
-    menu = next(action.menu() for action in image.menuBar().actions() if action.text() == "Lab 3")
+    menu = next(
+        action.menu() for action in image.menuBar().actions() if action.text() == "Segmentacja"
+    )
     assert isinstance(menu, QMenu)
     next(action for action in menu.actions() if action.text() == "Segmentacja GrabCut…").trigger()
     dialog = manager.tools[(source.document_id, "grabcut")]
@@ -403,7 +413,7 @@ def test_lab3_skeletonization_validates_source_and_saves_mask(
     for document_id in (gray.document_id, source.document_id):
         image = manager.images[document_id]
         menu = next(
-            action.menu() for action in image.menuBar().actions() if action.text() == "Lab 3"
+            action.menu() for action in image.menuBar().actions() if action.text() == "Segmentacja"
         )
         assert isinstance(menu, QMenu)
         next(action for action in menu.actions() if action.text() == "Szkieletyzacja").trigger()

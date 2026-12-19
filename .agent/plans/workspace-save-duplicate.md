@@ -10,7 +10,7 @@ Użytkownik doprecyzował: „context” to aktywne zdjęcie dla poleceń z menu
 
 - `docs/requirements/lab-01.md`, zadanie 1: zapis, duplikacja, wiele obrazów równocześnie.
 - `docs/requirements/course.md`: aktywne dokumenty, Save As, źródło i wynik bez zmiany źródła.
-- `docs/requirements/menu_items.md`: menu Plik i istniejący Dialog-001.
+- `docs/README.md`: menu Plik i obsługa okna obrazu.
 - Użytkownik dopuszcza cv2 do odczytu; przeliczenia kursowe pozostają ręczne.
 
 ## Constraints

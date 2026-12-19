@@ -67,4 +67,4 @@ testów LAB2 W2. Pełny pytest zatrzymuje się na brakującym imporcie
 formatu i Pyright. Powyżej zapisano wyniki pierwotnego wdrożenia.
 
 Po migracji na OpenCV w `L3-015` użytkownik zaakceptował `L3-003`
-i odbiór LAB3. [Stan bieżący](../../CHECKPOINT.md)
+i odbiór LAB3. [Dokumentacja](../../docs/README.md)

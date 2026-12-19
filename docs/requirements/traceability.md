@@ -38,7 +38,7 @@ Stan bazowy `feat_apo1` przed implementacją LAB1_NATIVE (kolumna „Stan bazowy
 | L1-4 | Manualny stretch/equalize | Testy na macierzach PASS | **NOT_RUN** | **NIE** |
 | L1-5 | Manualna negacja/kwantyzacja/progowanie + fixture | Testy na macierzach PASS | **NOT_RUN** | **NIE** |
 
-Nie przedstawiaj napisania kodu jako pełnego zaliczenia zadania. GUI, QA Windows i kompletne `pytest` nadal są wymagane. Zobacz `IMPLEMENTATION_CHECKPOINT_LAB1_NATIVE.md`.
+Stan weryfikacji jest dostępny w [protokole LAB5](../LAB5_PROTOKOL_TESTOW.md).
 
 
 

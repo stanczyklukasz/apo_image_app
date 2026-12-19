@@ -30,7 +30,7 @@ podajemy przyczynę w menu lub w krótkim komunikacie, np. „Najpierw utwórz m
 ### L3-001 — potwierdzenie istniejącego zakresu i skrót z menu
 
 - **Stan.** `ACCEPTED` na podstawie akceptacji użytkownika. Akcja
-  `Lab 3 → Rozciąganie histogramu…` otwiera `OperationsWindow` w trybie
+  `Segmentacja → Rozciąganie histogramu…` otwiera `OperationsWindow` w trybie
   ręcznym. Formularz ma cztery pola w zakresie `0–255`. Komunikat przy
   polach wyjaśnia naruszenie `p1 < p2` albo `q3 < q4` i blokuje wykonanie.
   Użytkownik określa oba zakresy niezależnie, co pozwala też zawęzić i
@@ -50,7 +50,7 @@ podajemy przyczynę w menu lub w krótkim komunikacie, np. „Najpierw utwórz m
 ### L3-002 — progowanie dwoma progami
 
 - **Stan.** `ACCEPTED` na podstawie akceptacji użytkownika. Akcja
-  `Lab 3 → Progowanie dwoma progami…` otwiera niemodalne narzędzie z dwoma
+  `Segmentacja → Progowanie dwoma progami…` otwiera niemodalne narzędzie z dwoma
   polami, znacznikami i podświetleniem zakresu na ręcznym histogramie.
 - **Algorytm.** Wariant binarny ze str. 5 wykładu W3. `cv2.inRange` przypisuje
   255 dla `t1 ≤ piksel ≤ t2` i 0 poza przedziałem. Progi spełniają
@@ -66,7 +66,7 @@ podajemy przyczynę w menu lub w krótkim komunikacie, np. „Najpierw utwórz m
 
 ### L3-003 — automatyczny próg Otsu
 
-- **Stan.** `ACCEPTED` przez użytkownika. Akcja `Lab 3 → Progowanie Otsu`
+- **Stan.** `ACCEPTED` przez użytkownika. Akcja `Segmentacja → Progowanie Otsu`
   tworzy maskę w osobnym oknie, np. `obraz.png - progowanie Otsu t=20`.
 - **Algorytm.** `cv2.threshold` z `THRESH_BINARY | THRESH_OTSU` wyznacza próg
   i maskę. Przy remisie obowiązuje optymalny próg wybrany przez OpenCV.
@@ -134,7 +134,7 @@ podajemy przyczynę w menu lub w krótkim komunikacie, np. „Najpierw utwórz m
 - **Stan.** `ACCEPTED` przez użytkownika. Test natywnych okien Windows
   obejmuje prostokąt po powiększeniu, poprawki dwóch klas, zapis maski PNG
   i zamknięcie źródła podczas pracy.
-- `Lab 3 → Segmentacja GrabCut…` otwiera okno dla wybranego źródła.
+- `Segmentacja → Segmentacja GrabCut…` otwiera okno dla wybranego źródła.
   Użytkownik rysuje prostokąt i klika `Wykonaj - nowy obraz`.
   Domyślnie ustawionych jest 5 iteracji.
 - Po pierwszym wyniku można dorysować `Obiekt (zielony)` lub
@@ -148,7 +148,7 @@ podajemy przyczynę w menu lub w krótkim komunikacie, np. „Najpierw utwórz m
 ### L3-008–010 — zaakceptowane przez prowadzącą
 
 Użytkownik potwierdził odbiór morfologii przez prowadzącą. Zakres zaakceptowany
-obejmuje istniejący dialog `Lab 3 / Morfologia…`, cztery operacje i dwa
+obejmuje istniejący dialog `Segmentacja / Morfologia…`, cztery operacje i dwa
 elementy 5×5. Zadanie LAB3 Z3 jest zamknięte.
 
 Cztery bezpośrednie pozycje menu, po jednej dla każdej operacji, są opcjonalnym
@@ -163,7 +163,7 @@ brzegu i zapisem wyniku można wykorzystać w regresji LAB3.
 - **Stan.** `ACCEPTED` przez użytkownika. Test natywnych okien
   Windows sprawdza wykonanie z menu, komunikat dla wejścia z odcieniami
   szarości, powiązanie ze źródłem i zapis maski PNG.
-- **Obsługa.** `Lab 3 → Szkieletyzacja` działa bez parametrów. Worker
+- **Obsługa.** `Segmentacja → Szkieletyzacja` działa bez parametrów. Worker
   przyjmuje maskę 0/1 albo 0/255 i tworzy osobny dokument w tym samym
   kodowaniu i rozmiarze. Komunikat dla obrazu z poziomami pośrednimi
   wskazuje, że trzeba najpierw wykonać progowanie.

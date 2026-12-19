@@ -6,7 +6,7 @@
 
 ## [Unreleased] - Lab 3: morfologia, zadanie 3 (2026-11-21)
 
-- Menu `Lab 3 / Morfologia…` w oknie obrazu i modalny dialog parametrów.
+- Menu `Segmentacja / Morfologia…` w oknie obrazu i modalny dialog parametrów.
 - Ręczne erozja, dylacja, otwarcie i zamknięcie z elementem 5x5 krzyż/prostokąt.
 - Obsługa szarości uint8 i masek binarnych, podgląd elementu, obliczenia w tle,
   wynik w nowym dokumencie i zachowanie źródła.

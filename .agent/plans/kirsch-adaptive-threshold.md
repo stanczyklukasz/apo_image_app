@@ -66,4 +66,4 @@ W pełnej kolekcji pytest brakuje obecnie `sharpen_filter`. Statyczny
 test W2 wymaga 17 pozycji selektora LAB2, który obecnie ma 15.
 Ruff, format i Pyright dla nowych modułów progowania i testów przeszły.
 Pełne kontrole wykazują wcześniejsze błędy.
-[Checkpoint](../../CHECKPOINT.md#kirsch-i-l3-004--progowanie-adaptacyjne)
+[Instrukcja użytkownika](../../docs/README.md)

@@ -1,7 +1,6 @@
-"""Obliczenia obrazu w tle, bez blokowania wątku GUI.
+"""Wykonywanie operacji obrazowych w puli wątków.
 
-QThreadPool wpływa na responsywność, nie gwarantuje przyspieszenia Pythona.
-"""
+Wynik lub błąd wraca do wątku interfejsu przez sygnał."""
 
 from collections.abc import Callable
 from dataclasses import dataclass

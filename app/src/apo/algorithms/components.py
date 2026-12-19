@@ -1,4 +1,4 @@
-"""Etykietowanie i wybór obiektu z maski LAB4."""
+"""Etykietowanie spójnych obszarów maski binarnej."""
 
 from dataclasses import dataclass
 from typing import cast

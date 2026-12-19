@@ -1,7 +1,6 @@
-"""LAB 2 / zadanie 1: własne algorytmy arytmetyczne, BEZ OpenCV.
+"""Operacje arytmetyczne na obrazach szarych uint8.
 
-Wszystkie operacje pracują na 8-bitowych obrazach monochromatycznych.
-Przy braku wysycenia uprzednio zawężamy zakres operandów, zgodnie z PDF.
+W trybie bez wysycenia zakresy operandów są ograniczane przed obliczeniem.
 """
 
 from collections.abc import Sequence
@@ -46,7 +45,7 @@ def add_images(
             for x in range(image.shape[1]):
                 value = int(image[y, x])
                 if not saturation:
-                    # Osobne zwężenie każdego operandu, bez ukrytego uint8 overflow.
+                    # Każdy operand jest skalowany przed dodaniem.
                     value = value * upper // 255
                 result[y, x] += value
     return np.clip(result, 0, 255).astype(np.uint8)

@@ -1,8 +1,6 @@
-"""Ręczne zliczanie pikseli do histogramu / tablicy LUT (LAB 1).
+"""Liczności poziomów jasności obliczane osobno dla każdego kanału.
 
-Domyślnie zachowujemy historyczny kontrakt LUT dla RGBA (kolumny RGB).
-Histogramy obrazów RGBA mogą dodatkowo zażądać kolumny alfa.
-"""
+Dla RGBA kanał alfa jest liczony po ustawieniu include_alpha."""
 
 import numpy as np
 from numpy.typing import NDArray
@@ -11,7 +9,7 @@ from numpy.typing import NDArray
 def count_histogram(
     pixels: NDArray[np.uint8], *, include_alpha: bool = False
 ) -> NDArray[np.int64]:
-    """Policz liczności poziomów 0-255 ręcznie, bez algorytmów OpenCV/NumPy hist.
+    """Policz wystąpienia poziomów 0-255 w każdym kanale.
 
     Wynik ma postać ``counts[poziom, kanał]``. Dla RGBA ``include_alpha=False``
     utrzymuje trzy kolumny wykorzystywane w niezmienionym oknie LUT.

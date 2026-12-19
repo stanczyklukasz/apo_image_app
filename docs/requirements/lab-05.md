@@ -20,14 +20,16 @@ Prezentacja: organizacja 3, kompletność 2, sposób 2, zrozumienie 3; kod: stru
 
 | ID | Zakres | Warunek odbioru | Status |
 |---|---|---|---|
-| L5-001 | Scenariusze wzajemnych testów | Inny tester wykonuje LAB1–4 i zapisuje wynik | NOT_STARTED |
+| L5-001 | Scenariusze wzajemnych testów | Inny tester wykonuje LAB1–4 i zapisuje wynik | PARTIAL |
 | L5-002 | Błędy i poprawki | Każdy krytyczny bug ma reprodukcję, test regresyjny i status | NOT_STARTED |
 | L5-003 | Odporność na błędy | Brak crash w testach negatywnych, czytelne komunikaty | NOT_STARTED |
-| L5-004 | Opis menu i instrukcja użytkownika | Dokumentacja kompletna z menu i przykładami | NOT_STARTED |
+| L5-004 | Opis menu i instrukcja użytkownika | Dokumentacja kompletna z menu i przykładami | PARTIAL |
 | L5-005 | Prezentacja z kryteriami 10 pkt | Dema wszystkich laboratoriów, mieści się w wyznaczonym czasie | NOT_STARTED |
 | L5-006 | Tag v0.5.0 QA | QA zaakceptowana, brak blockerów, tag v0.5.0 | NOT_STARTED |
 
 ## Gate wydania
+
+[Próby według formularza](../LAB5_PROTOKOL_TESTOW.md) · [Instrukcja użytkownika](../README.md)
 
 - [ ] Każdy wymagany algorytm poprawny na małej macierzy z wynikiem kontrolnym.
 - [ ] Wszystkie wymagane parametry da się ustawić w GUI; błędy pokazują komunikaty.

@@ -40,7 +40,7 @@ jeszcze ręczną checklistę wydania. [Instrukcja pokazu](LAB2_JAK_KORZYSTAC.md)
 
 ### Weryfikacja Kirscha
 
-`LAB 2 → Kirsch - detekcja kierunkowa…` udostępnia osiem kierunków.
+`Arytmetyka i filtry → Kirsch - detekcja kierunkowa…` udostępnia osiem kierunków.
 `kirsch_filter` wywołuje wspólny splot z `cv2.filter2D` w trybie `CV_64F`
 i zwraca moduł wyniku obcięty do 0–255. Testy liczbowe sprawdzają każdy
 kierunek i wszystkie trzy strategie brzegów. Natywny test Qt potwierdził

@@ -1,6 +1,6 @@
 # Epiki i backlog — GUI checkpoint UX-02 / 2026-11-20
 
-**Kanoniczne źródło:** `backlog/backlog.csv` (**85 ticketów**). `CHECKPOINT.md` zawiera ustalone decyzje, PDF-y LAB obowiązują nadrzędnie. Zadania `EXTRA-UX` **nie blokują** wydania LAB1–6, o ile funkcje PDF są spełnione.
+**Kanoniczne źródło:** `backlog/backlog.csv`. Decyzje projektowe są w [dzienniku decyzji](../docs/decisions/decision-log.md), a wymagania określają PDF-y LAB.
 
 ## LAB1 — 26 zadań
 
@@ -108,10 +108,10 @@
 
 | Ticket | Zakres | Priorytet | Zależności | Status |
 |---|---|---|---|---|
-| L5-001 | Scenariusze wzajemnych testów | P0 | L4-009 | NOT_STARTED |
+| L5-001 | Scenariusze wzajemnych testów | P0 | L4-009 | PARTIAL |
 | L5-002 | Błędy i poprawki | P0 | L5-001 | NOT_STARTED |
 | L5-003 | Odporność na błędy | P0 | L5-002 | NOT_STARTED |
-| L5-004 | Opis menu i instrukcja użytkownika | P0 | L4-009 | NOT_STARTED |
+| L5-004 | Opis menu i instrukcja użytkownika | P0 | L4-009 | PARTIAL |
 | L5-005 | Prezentacja z kryteriami 10 pkt | P0 | L5-004 | NOT_STARTED |
 | L5-006 | Tag v0.5.0 QA | P0 | L5-002, L5-003, L5-004, L5-005 | NOT_STARTED |
 

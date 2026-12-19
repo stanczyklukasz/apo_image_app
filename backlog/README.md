@@ -65,9 +65,7 @@ w tym w LAB3 i LAB4. Chronione algorytmy LAB1 i LAB2 zad. 1 są ręczne.
    wdrożona w jednej akcji menu, z testami i wzorcem linii.
    [Scenariusz pokazu](../docs/LAB4_ZADANIE_2_POKAZ.md)
 
-`L2-015` pozostaje odrębnym zadaniem. W2 wymaga uzgodnienia wariantów
-wyostrzania, wygładzania i Sobela oraz selektora operacji. Pełny pytest
-zatrzymuje się na brakującym `sharpen_filter`. [Checkpoint](../CHECKPOINT.md)
+`L2-015` obejmuje formalny odbiór LAB2. Poprawki W2 i aktualne próby opisują [instrukcja LAB2](../docs/LAB2_JAK_KORZYSTAC.md) oraz [protokół LAB5](../docs/LAB5_PROTOKOL_TESTOW.md).
 
 ## Testy, prezentacja i oddanie według W4
 

@@ -1,4 +1,4 @@
-"""Niemodalny histogram LAB1 z ręcznym QPainter i progowaniem w jego kontekście."""
+"""Niemodalny histogram obrazu szarego z wyborem progu."""
 
 from uuid import UUID
 
@@ -26,7 +26,6 @@ class HistogramWindow(QDialog):
         self.resize(620, 440)
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel(f"Dokument: {document.name}  |  {document.width} × {document.height} px"))
-        layout.addWidget(QLabel("Histogram słupkowy: ręczne liczenie, normowanie i rysowanie QPainter."))
         channels = ["Szarości"] if counts.shape[1] == 1 else ["R - czerwony", "G - zielony", "B - niebieski"]
         row = QHBoxLayout()
         row.addWidget(QLabel("Kanał:"))
@@ -61,7 +60,7 @@ class HistogramWindow(QDialog):
         actions.addWidget(self.inverse_button)
         layout.addLayout(actions)
         if document.pixels.ndim != 2:
-            layout.addWidget(QLabel("Progowanie LAB 1 wymaga obrazu w skali szarości."))
+            layout.addWidget(QLabel("Progowanie jest dostępne dla obrazów w skali szarości."))
         close = QPushButton("Zamknij")
         close.clicked.connect(self.close)
         layout.addWidget(close, 0, Qt.AlignmentFlag.AlignRight)

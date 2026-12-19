@@ -72,6 +72,6 @@ Negacja, redukcja poziomów szarości/rekantyzacja, próg binarny i odwrotny z z
 - [ ] Dla LAB1 z2: przewijanie tabeli z krokami 1/10/50 i jasne rozróżnienie liczników źródłowych / roboczych.
 - [ ] Dla LAB1 z5: sprawdzone p=t, p=t-1 i p=t+1 dla progowania odwrotnego.
 
-## Checkpoint źródłowy LAB1_NATIVE
+## Dowody testowe
 
-Założenia są zaimplementowane w kodzie, ale GUI pozostaje **NOT_RUN** z powodu braku PySide6 na aktualnym systemie. Oznaczenie `PARTIAL` oznacza wykonanie kodu i oczekiwanie na gate Windows; **nie jest równoznaczne z zaliczeniem LAB1**. Zobacz `IMPLEMENTATION_CHECKPOINT_LAB1_NATIVE.md`.
+Dostępne ścieżki obsługi i aktualne dowody testów opisuje [instrukcja i indeks dokumentacji](../README.md).

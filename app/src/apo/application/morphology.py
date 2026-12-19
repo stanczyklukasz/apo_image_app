@@ -1,4 +1,4 @@
-"""Wybór operacji LAB3; obliczenia są wydzielone do algorithms.morphology."""
+"""Złożone operacje morfologiczne składane z erozji i dylacji."""
 
 import numpy as np
 from numpy.typing import NDArray

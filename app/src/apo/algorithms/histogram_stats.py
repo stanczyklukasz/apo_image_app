@@ -1,8 +1,4 @@
-"""Statystyki ręcznie policzone z liczników histogramu LAB 1.
-
-Brak np.histogram/calcHist; zarówno wartości, jak i liczności są jawnie
-przetwarzane. Statystyki odnoszą się do jednego wskazanego kanału.
-"""
+"""Statystyki jednego kanału obliczane bezpośrednio z liczności histogramu."""
 
 from dataclasses import dataclass
 

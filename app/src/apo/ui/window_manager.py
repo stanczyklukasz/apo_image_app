@@ -1,8 +1,6 @@
-"""Rejestr natywnych okien obrazów i narzędzi - bez QMdiArea.
+"""Rejestr okien obrazów, narzędzi i operacji w toku.
 
-Dokumenty należą do WorkspaceService; WindowManager utrzymuje wyłącznie widoki,
-ich geometrię i oczekujące zadania. Akcje mają jawny document_id.
-"""
+Akcje są wiązane z identyfikatorem dokumentu."""
 
 from __future__ import annotations
 
@@ -268,7 +266,7 @@ class WindowManager(QObject):
                 self._show_tool(document_id, "histogram", build_gray)
                 return
 
-            # Ręczne zliczanie włącznie z alfa; nie zmieniamy kontraktu LUT.
+            # Histogram uwzględnia kanał alfa, jeśli jest dostępny.
             counts = count_histogram(doc.pixels, include_alpha=True)
             new_windows: list[tuple[int, QWidget]] = []
             for index, name in enumerate(("R", "G", "B", "A")[: counts.shape[1]]):
@@ -372,7 +370,7 @@ class WindowManager(QObject):
                 tool.refresh_documents(documents)
 
     def show_lab2(self, document_id: UUID, operation: str | None = None) -> None:
-        """LAB 2: narzędzie dla konkretnego obrazu A, z jawną listą operandów."""
+        """Otwórz parametry operacji dla wskazanego obrazu A."""
         if document_id not in self.images:
             return
 
@@ -387,13 +385,13 @@ class WindowManager(QObject):
             tool.select_operation(operation)
 
     def _on_lab2_request(self, source_id: UUID, key: str, params: object) -> None:
-        """Wiąże wybrane obrazy z czystymi funkcjami LAB2; obliczenia wykonuje worker."""
+        """Sprawdź operandy i przekaż wybraną operację do kolejki."""
         if not isinstance(params, dict) or source_id not in self.images:
             return
         try:
             base = self.service.workspace.get(source_id).pixels
             if base.ndim != 2 or base.dtype != np.uint8:
-                raise ValueError("LAB 2 obsługuje obrazy jednokanałowe uint8.")
+                raise ValueError("Wybierz obraz w skali szarości o głębi 8 bitów.")
 
             def other_image(doc_id: UUID) -> NDArray[np.uint8]:
                 doc = self.service.workspace.get(doc_id)
@@ -488,11 +486,11 @@ class WindowManager(QObject):
                 low, high = int(params["low"]), int(params["high"])
                 operation = partial(canny, threshold_low=low, threshold_high=high)
             else:
-                raise ValueError(f"Nieznana operacja LAB 2: {key}")
+                raise ValueError("Wybrana operacja jest niedostępna.")
 
             self.run_algorithm(source_id, label, operation)
         except (ValueError, KeyError, TypeError) as error:
-            QMessageBox.warning(self.owner, "Operacja LAB 2", str(error))
+            QMessageBox.warning(self.owner, "Operacja na obrazie", str(error))
 
     def show_lab3(self, document_id: UUID) -> None:
         """Otwórz modalne parametry morfologii dla wskazanego okna obrazu."""
@@ -501,7 +499,7 @@ class WindowManager(QObject):
         source = self.service.workspace.get(document_id)
         if source.pixels.ndim != 2 or source.pixels.dtype != np.uint8:
             QMessageBox.warning(
-                self.owner, "Lab 3", "Morfologia wymaga obrazu jednokanałowego uint8."
+                self.owner, "Morfologia", "Wybierz obraz w skali szarości o głębi 8 bitów."
             )
             return
 
@@ -518,7 +516,9 @@ class WindowManager(QObject):
         operations = {key: label for label, key in Lab3Window.OPERATIONS}
         elements = {key: label for label, key in Lab3Window.ELEMENTS}
         if operation not in operations or element not in elements:
-            QMessageBox.warning(self.owner, "Lab 3", "Nieznana operacja lub element strukturalny.")
+            QMessageBox.warning(
+                self.owner, "Morfologia", "Wybierz operację i element strukturalny z listy."
+            )
             return
         label = f"{operations[operation]} - {elements[element]}"
         algorithm = partial(apply_morphology, operation=operation, element=element)
@@ -701,7 +701,9 @@ class WindowManager(QObject):
             return
         document = self.service.workspace.get(source_id)
         if document.pixels.ndim != 2:
-            QMessageBox.warning(self.owner, "Operacja LAB 1", "Operacje punktowe LAB 1 wymagają obrazu monochromatycznego (skala szarości).")
+            QMessageBox.warning(
+                self.owner, "Operacja na obrazie", "Wybierz obraz w skali szarości."
+            )
             return
         self._start_job(ImageOperationJob(source_id, label, document.pixels, algorithm))
 

@@ -22,7 +22,7 @@ uv run pyright
 
 ## Operacje i oczekiwane wyniki
 
-- [ ] Otwórz `lab2_arytmetyka_A.png` i `lab2_arytmetyka_B.png`, zobacz dwa niezależne okna i menu **LAB 2 → Wszystkie operacje…**.
+- [ ] Otwórz `lab2_arytmetyka_A.png` i `lab2_arytmetyka_B.png`, zobacz dwa niezależne okna i menu **Arytmetyka i filtry → Wszystkie operacje…**.
 - [ ] Dodaj A + B z wysyceniem. Sprawdź, że piksele o sumie ponad 255 mają wartość 255, a oryginały pozostają bez zmian.
 - [ ] Dodaj A + B bez wysycenia, porównaj obraz wynikowy. W tej wersji **każdy operand jest uprzednio liniowo zawężany do zakresu 0..floor(255/N)**.
 - [ ] Otwórz łącznie pięć monochromatycznych obrazów, wybierz cztery dodatkowe i sprawdź sumę pięciu.

@@ -1,10 +1,7 @@
-"""LAB 2 / zadania 3-5: maski wykładowe i filtry OpenCV dopuszczone w PDF.
+"""Filtry obrazu szarego z wyborem sposobu obsługi brzegów.
 
-Trzy strategie brzegowe:
-  constant_input - stała n w ramce WEJŚCIA (własny padding przed splotem)
-  constant_output - na brzegu WYNIKU wpisujemy n
-  reflect - odbicie danych wejściowych wg cv2.BORDER_REFLECT
-"""
+constant_input uzupełnia sąsiedztwo stałą przed filtracją.
+constant_output wpisuje stałą do ramki wyniku, a reflect odbija piksele."""
 
 from typing import Literal, cast
 
@@ -50,7 +47,7 @@ SOBEL: dict[str, NDArray[np.float64]] = {
     "sobel_y": np.array([[-1, -2, -1], [0, 0, 0], [1, 2, 1]], dtype=np.float64),
 }
 
-# Kierunki zgodnie z podstawowymi 8 kierunkami; dla każdego 3 wagi +5 i 5 wag -3.
+# Wagi dodatnie obejmują trzy sąsiednie pozycje na obwodzie maski.
 _RING = [(-1, -1), (-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1)]
 _NAMES = ["NW", "N", "NE", "E", "SE", "S", "SW", "W"]
 
@@ -73,7 +70,7 @@ KERNELS: dict[str, NDArray[np.float64]] = {
     **LAPLACIAN,
     **SOBEL,
     **KIRSCH,
-    # Zgodność z nazwą maski używaną przez ogólną funkcję convolution.
+    # Laplasjan podstawowy z dodanym obrazem wejściowym.
     "laplace_sharp": np.array([[0, -1, 0], [-1, 5, -1], [0, -1, 0]], dtype=np.float64),
 }
 
@@ -189,7 +186,7 @@ def kirsch_filter(
 def sobel_gradient(
     image: NDArray[np.uint8], *, border: str = "reflect", value: int = 0
 ) -> NDArray[np.uint8]:
-    """Moduł gradientu Sobela, dla dotychczasowych wywołań."""
+    """Zwróć moduł gradientu z obu składowych Sobela."""
     return sobel_filter(image, "magnitude", border=border, value=value)
 
 

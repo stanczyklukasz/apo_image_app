@@ -47,7 +47,9 @@ def test_lab4_selects_and_highlights_object_from_the_source_document(
 
     try:
         menu = next(
-            action.menu() for action in image.menuBar().actions() if action.text() == "Lab 4"
+            action.menu()
+            for action in image.menuBar().actions()
+            if action.text() == "Analiza kształtu"
         )
         assert isinstance(menu, QMenu)
         next(action for action in menu.actions() if action.text() == "Cechy obiektu…").trigger()
@@ -148,7 +150,9 @@ def test_lab4_hough_from_menu_creates_result_for_the_source(qtbot: QtBot, tmp_pa
 
     try:
         menu = next(
-            action.menu() for action in image.menuBar().actions() if action.text() == "Lab 4"
+            action.menu()
+            for action in image.menuBar().actions()
+            if action.text() == "Analiza kształtu"
         )
         assert isinstance(menu, QMenu)
         next(

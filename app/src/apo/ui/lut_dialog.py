@@ -76,7 +76,7 @@ class HistogramTableModel(QAbstractTableModel):
 
 
 class MappingTableModel(QAbstractTableModel):
-    """Osobna LUT przekształcenia jasności p→q, nie histogram liczności."""
+    """Tablica przypisująca wartość wyjściową do każdego poziomu jasności."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -135,7 +135,7 @@ class LutDialog(QDialog):
         layout.addWidget(tabs)
         hist_tab = QWidget(tabs)
         hist_layout = QVBoxLayout(hist_tab)
-        tabs.addTab(hist_tab, "Histogram - LUT liczników")
+        tabs.addTab(hist_tab, "Liczności histogramu")
         hist_layout.addWidget(QLabel(f"Obraz: {document.name}  •  {document.width * document.height} pikseli", self))
         self.description = QLabel("Edytujesz kopię roboczą liczników - oryginalny obraz pozostaje bez zmian.", self)
         self.description.setWordWrap(True)
@@ -172,7 +172,7 @@ class LutDialog(QDialog):
             navigation.addWidget(button)
         hist_layout.addLayout(navigation)
         buttons = QHBoxLayout()
-        reset = QPushButton("Przywróć oryginalną LUT", self)
+        reset = QPushButton("Przywróć histogram obrazu", self)
         reset.clicked.connect(self._model.restore)
         buttons.addWidget(reset)
         buttons.addStretch()
@@ -181,7 +181,7 @@ class LutDialog(QDialog):
         map_layout = QVBoxLayout(map_tab)
         tabs.addTab(map_tab, "Przekodowanie p→q (EXTRA)")
         desc = QLabel(
-            "Dodatkowa LUT: zmień jasność wyjściową dla każdej z 256 wartości wejściowych. "
+            "Ustaw jasność wyjściową dla wybranych poziomów wejściowych. "
             "Zastosowanie tworzy nowy dokument, a oryginał pozostaje bez zmian.", map_tab
         )
         desc.setWordWrap(True)

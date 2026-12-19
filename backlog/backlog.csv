@@ -70,10 +70,10 @@ L4-006,LAB4,TestData,Znaki i figury binarne,"Gwiazdka, wykrzyknik, dwukropek, pr
 L4-007,LAB4,Advanced,Detekcja prostych Hougha,cv2.HoughLines na mapie krawędzi Canny,"Test linii poziomej, pionowej i skośnej oraz progu detekcji",LAB4 z2,L3-013;DEC-08,L,P0,TESTED
 L4-008,LAB4,Advanced,Narzędzie Hougha i zapis wyniku,Jeden parametr głosów i wynik w nowym oknie,Weryfikacja progu i zapis obrazu wynikowego przez standardowe menu,LAB4 z2,L4-007,M,P0,TESTED
 L4-009,LAB4,Release,Odbiór i tag LAB4,"Regresja 1-4, eksport i demo",2 zadania LAB4; komplet testów; tag v0.4.0,LAB4 PDF,L4-005;L4-006;L4-008,L,P0,NOT_STARTED
-L5-001,LAB5,QA,Scenariusze wzajemnych testów,"Ścieżki użytkownika, obrazy, maski wzorcowe i wyniki pomiarów",Inny tester wykonuje LAB1–4 i dokumentuje zgodność oraz rozbieżności,LAB5 pkt1; W4 s7–10,L4-009,M,P0,NOT_STARTED
+L5-001,LAB5,QA,Scenariusze wzajemnych testów,"Ścieżki użytkownika, obrazy, maski wzorcowe i wyniki pomiarów",Inny tester wykonuje LAB1–4 i dokumentuje zgodność oraz rozbieżności,LAB5 pkt1; W4 s7–10,L4-009,M,P0,PARTIAL
 L5-002,LAB5,QA,Błędy i poprawki,Triage z kategorią odtwarzalności,"Każdy krytyczny bug ma reprodukcję, test regresyjny i status",LAB5 pkt1,L5-001,M,P0,NOT_STARTED
 L5-003,LAB5,QA,Odporność na błędy,Walidacje przy braku plików/obrazów/przekroczonych parametrach,"Brak crash w testach negatywnych, czytelne komunikaty",LAB5 oprogramowanie,L5-002,L,P0,NOT_STARTED
-L5-004,LAB5,Docs,Opis menu i instrukcja użytkownika,"Uruchomienie, mapa menu i opis akcji od wejścia do wyniku","Instrukcja ma spis treści, obrazy kontrolne, zrzuty i przykłady ograniczeń",LAB5 pkt3; W4 s12,L4-009,L,P0,NOT_STARTED
+L5-004,LAB5,Docs,Opis menu i instrukcja użytkownika,"Uruchomienie, mapa menu i opis akcji od wejścia do wyniku","Instrukcja ma spis treści, obrazy kontrolne, zrzuty i przykłady ograniczeń",LAB5 pkt3; W4 s12,L4-009,L,P0,PARTIAL
 L5-005,LAB5,Presentation,Prezentacja z kryteriami 10 pkt,"Scenariusz demonstracji, teoria i pokaz algorytmów","Dema wszystkich laboratoriów, mieści się w wyznaczonym czasie",LAB5 punktacja,L5-004,M,P0,NOT_STARTED
 L5-006,LAB5,Release,Tag v0.5.0 QA,"Raport oceny wzajemnej, poprawki, release notes","QA zaakceptowana, brak blockerów, tag v0.5.0",LAB5 PDF,L5-002;L5-003;L5-004;L5-005,L,P0,NOT_STARTED
 L6-001,LAB6,Packaging,Zbadaj pakowanie Python/PySide6/Windows,Wybierz narzędzie po smoke na systemie docelowym,EXE uruchamia się na czystym profilu/środowisku docelowym,LAB6 pkt2,L5-006,L,P0,NOT_STARTED

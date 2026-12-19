@@ -1,4 +1,4 @@
-"""Niemodalne pomiary obiektu binarnego dla LAB4."""
+"""Pomiary i eksport cech wybranego obiektu binarnego."""
 
 from pathlib import Path
 from uuid import UUID

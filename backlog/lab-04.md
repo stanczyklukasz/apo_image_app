@@ -27,7 +27,7 @@ W3, str. 9–12, daje definicje cech i przykłady OpenCV. W4, str. 4,
 liczb od sprawdzenia działania na danych użytkownika.
 [W3](../docs/lectures/AlgorytmyPO-Z-2026_2027_3z4_W3seg_anal_grabcut_impating.pdf#page=9) · [W4](../docs/lectures/AlgorytmyPO-Z-2026_2027_4z4rozp%20AI.pdf#page=4)
 
-## Menu `Lab 4` w oknie obrazu
+## Menu `Analiza kształtu` w oknie obrazu
 
 | Polecenie | Ścieżka użytkownika |
 |---|---|

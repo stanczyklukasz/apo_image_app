@@ -1,4 +1,4 @@
-"""Modalne parametry morfologii LAB3 dla konkretnego dokumentu."""
+"""Parametry morfologii dla wybranego dokumentu."""
 
 from uuid import UUID
 
@@ -37,7 +37,7 @@ class Lab3Window(QDialog):
         super().__init__(parent)
         self.document_id: UUID = source.document_id
         self._source_name = source.name
-        self.setWindowTitle("Lab 3 - morfologia")
+        self.setWindowTitle("Morfologia")
         self.setWindowModality(Qt.WindowModality.WindowModal)
         self.resize(540, 460)
         self.setMinimumSize(420, 360)

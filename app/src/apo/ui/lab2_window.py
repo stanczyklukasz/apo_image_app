@@ -1,8 +1,6 @@
-"""Niemodalne narzędzie LAB 2 powiązane z jednym obrazem źródłowym.
+"""Parametry operacji związanych z obrazem źródłowym.
 
-Interfejs ma stały nagłówek i stopkę. Tylko środek formularza może
-być przewijany, więc zmiana operacji nie przesuwa przycisków akcji.
-"""
+Środkowa część formularza przewija się niezależnie od przycisków."""
 
 from __future__ import annotations
 
@@ -94,7 +92,7 @@ class Lab2Window(QDialog):
         self._source_shape = source.pixels.shape
         self._filter_operation = ""
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
-        self.setWindowTitle(f"LAB 2 - operacje na obrazach - {source.name}")
+        self.setWindowTitle(f"Operacje na obrazie - {source.name}")
         self.resize(640, 615)
         self.setMinimumSize(500, 455)
         self._build(source, documents)
@@ -110,7 +108,6 @@ class Lab2Window(QDialog):
         root.setContentsMargins(18, 16, 18, 16)
         root.setSpacing(12)
 
-        # Nagłówek nie zmienia wysokości nawet przy długiej nazwie obrazu.
         title = QLabel("Operacja")
         title.setStyleSheet("font-weight: 600;")
         root.addWidget(title)
@@ -139,7 +136,6 @@ class Lab2Window(QDialog):
         source_row.addWidget(dimensions)
         root.addWidget(source_frame)
 
-        # Wysokość okna i położenie przycisków nie zależą od widocznych pól.
         self.content_scroll = QScrollArea()
         self.content_scroll.setWidgetResizable(True)
         self.content_scroll.setFrameShape(QFrame.Shape.NoFrame)
@@ -276,7 +272,6 @@ class Lab2Window(QDialog):
         content_layout.addWidget(self.params_section)
         content_layout.addStretch(1)
 
-        # Stopka jest zawsze na dole okna, niezależnie od wyboru operacji.
         separator = QFrame()
         separator.setFrameShape(QFrame.Shape.HLine)
         separator.setFrameShadow(QFrame.Shadow.Sunken)
@@ -411,8 +406,6 @@ class Lab2Window(QDialog):
         self.border_box.setVisible(bool(variants) or key == "median")
         self.median_box.setVisible(key == "median")
         self.canny_box.setVisible(key == "canny")
-        # Sekcja parametrów znika w całości, gdy wybrana operacja ich nie wymaga.
-        # Obszar przewijany pozostaje w układzie, żeby nie przesuwać stopki.
         needs_params = bool(variants) or key in (
             "add_images",
             "add_const",

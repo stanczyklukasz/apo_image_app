@@ -5,7 +5,7 @@ Materiał pomocniczy dla autora aplikacji. Źródło wymagań: `docs/LAB2_APOZ20
 ## Obsługa wspólna
 
 1. Otwórz w launcherze obraz szary 8-bitowy. Dla działania na dwóch lub większej liczbie obrazów otwórz także pozostałe, o tym samym rozmiarze.
-2. W **oknie obrazu** wybierz `LAB 2 - operacje na obrazach` i akcję z menu albo **Wszystkie operacje…**. Obraz, z którego uruchomiono narzędzie, to **A**.
+2. W **oknie obrazu** wybierz `Arytmetyka i filtry` i akcję z menu albo **Wszystkie operacje…**. Obraz, z którego uruchomiono narzędzie, to **A**.
 3. Ustaw parametry i kliknij **Wykonaj - nowy obraz**. Nowe zgodne obrazy pojawiają się automatycznie na liście operandów.
 
 ## Zadanie 1 - arytmetyka bez OpenCV
@@ -24,8 +24,8 @@ Przykład dla dodawania dwóch obrazów: przy A=200, B=100, z wysyceniem wynik t
 
 ### Lena po mnożeniu przez 4
 
-1. Otwórz [bmp_bw_lena.bmp](../resources/bmp_bw_lena.bmp). W oknie Leny wybierz **LAB 2 → Mnożenie przez liczbę…**, ustaw **4**, zostaw zaznaczone **Wysycenie** i wykonaj operację.
-2. Wróć do okna oryginalnej Leny i wybierz **LAB 2 → Różnica A - B…**. Jako **Obraz B** wskaż wynik `Mnożenie ×4`. W trybie **Ze znakiem (0 = szarość 128)** widać różnice poniżej 128, bo B jest jaśniejszy od A.
+1. Otwórz [bmp_bw_lena.bmp](../resources/bmp_bw_lena.bmp). W oknie Leny wybierz **Arytmetyka i filtry → Mnożenie przez liczbę…**, ustaw **4**, zostaw zaznaczone **Wysycenie** i wykonaj operację.
+2. Wróć do okna oryginalnej Leny i wybierz **Arytmetyka i filtry → Różnica A - B…**. Jako **Obraz B** wskaż wynik `Mnożenie ×4`. W trybie **Ze znakiem (0 = szarość 128)** widać różnice poniżej 128, bo B jest jaśniejszy od A.
 3. Przełącz na **Klasyczna**. Dla A - B cały wynik będzie czarny. Zmień **Kolejność** na **B - A**, a różnice staną się jasne. **Różnica bezwzględna…** pokaże ich wielkość przy dowolnej kolejności.
 
 Do porównania okien wybierz w launcherze **Okna → Ułóż obok siebie / siatka** albo **Ułóż kaskadowo**. Okna po ułożeniu działają w trybie zwykłym i dają się przesuwać za pasek tytułu.
