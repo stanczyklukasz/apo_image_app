@@ -1,1 +1,1 @@
-"""Image metadata domain model placeholder."""
+"""Metadane dokumentu obrazu."""

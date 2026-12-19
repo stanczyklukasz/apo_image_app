@@ -6,7 +6,7 @@ Akcja Obraz → Wyświetl tablicę LUT… pokazuje przewijaną tabelę licznikó
 ## Course requirements
 `docs/requirements/lab-01.md`, zadanie 2: ręczna tablica histogramu szarości i koloru,
 prezentacja całej tablicy. `docs/requirements/algorithm-policy.md`, zasady ręcznych obliczeń.
-`docs/requirements/menu_items.md`, polecenia dotyczą aktywnego dokumentu.
+`docs/README.md`, polecenia dotyczą aktywnego dokumentu.
 
 ## Constraints
 Python 3.14; bez nowych zależności. Bez cv2.calcHist, numpy.histogram/bincount ani redukcji.

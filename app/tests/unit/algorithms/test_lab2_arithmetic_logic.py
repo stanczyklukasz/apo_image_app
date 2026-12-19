@@ -35,6 +35,16 @@ def test_differences_do_not_underflow():
     assert difference(a, b, absolute=True).tolist() == [[20, 246]]
 
 
+def test_difference_signed_view_has_fixed_neutral_gray_and_preserves_input():
+    a = np.array([[0, 5, 80, 85, 255]], dtype=np.uint8)
+    b = np.array([[255, 85, 80, 5, 0]], dtype=np.uint8)
+    assert difference(a, b, signed_view=True).tolist() == [[0, 88, 128, 168, 255]]
+    np.testing.assert_array_equal(a, [[0, 5, 80, 85, 255]])
+    np.testing.assert_array_equal(b, [[255, 85, 80, 5, 0]])
+    with pytest.raises(ValueError):
+        difference(a, b, absolute=True, signed_view=True)
+
+
 def test_validation_rejects_color_mismatched_and_wrong_operand_count():
     gray = np.zeros((2, 2), dtype=np.uint8)
     with pytest.raises(ValueError, match="jednokanałowy"):

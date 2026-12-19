@@ -1,4 +1,4 @@
-"""Samodzielne algorytmy LAB 1 na monochromatycznych obrazach uint8.
+"""Samodzielne algorytmy punktowe na monochromatycznych obrazach uint8.
 
 Przetwarzanie każdego piksela oraz budowa LUT są jawne. Moduł świadomie
 nie importuje OpenCV, NumPy stosowany jest tylko jako kontener obrazu.
@@ -54,7 +54,7 @@ def threshold_binary(pixels: NDArray[np.uint8], threshold: int) -> NDArray[np.ui
 
 
 def threshold_inverse_gray(pixels: NDArray[np.uint8], threshold: int) -> NDArray[np.uint8]:
-    """Zatwierdzona decyzja DEC-02: p<=t zachowaj p, p>t ustaw 0."""
+    """Zachowaj jasność do progu włącznie, a pozostałe piksele wyzeruj."""
     _check_threshold(threshold)
     return _apply_lut(pixels, [level if level <= threshold else 0 for level in range(256)])
 
@@ -102,7 +102,7 @@ def stretch_linear(
 
 
 def equalize_selective(pixels: NDArray[np.uint8]) -> NDArray[np.uint8]:
-    """Selektywna equalizacja wg W1: CDF, D0, LUT'=(D-D0)/(1-D0)*255.
+    """Selektywna equalizacja na podstawie dystrybuanty histogramu.
 
     Na podstawie histogramu budowana jest nowa tablica przekodowań,
     której użycie celowo zachowuje selektywny (nierówny) rozkład wyjścia.
@@ -118,7 +118,7 @@ def equalize_selective(pixels: NDArray[np.uint8]) -> NDArray[np.uint8]:
         if first_nonzero is None and cumulative:
             first_nonzero = cumulative
         if first_nonzero is None or total == first_nonzero:
-            mapped = level  # stały obraz, brak zdefiniowanego mianownika
+            mapped = level
         else:
             mapped = round((cumulative - first_nonzero) * 255 / (total - first_nonzero))
         mapping.append(max(0, min(255, mapped)))

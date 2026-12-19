@@ -1,12 +1,12 @@
 # Polityka implementacji algorytmów
 
-Ten plik jest techniczną zasadą repozytorium: algorytmy dydaktyczne implementujemy jawnie, tak aby
-można było pokazać i wyjaśnić każdy etap obliczeń.
+Ręczne algorytmy obowiązują w LAB1 i LAB2 zad. 1. Od LAB2 zad. 2,
+w tym w LAB3 i LAB4, stosujemy OpenCV zgodnie z wymaganiami zadań.
 
-## Reguła domyślna
+## Reguła implementacji ręcznej
 
-Jeżeli zadanie laboratoryjne dotyczy implementacji algorytmu, produkcyjna wersja algorytmu ma być
-napisana samodzielnie.
+Gdy zadanie wymaga ręcznego algorytmu, produkcyjną implementację piszemy
+samodzielnie.
 
 Oznacza to m.in.:
 
@@ -27,7 +27,7 @@ Dozwolone jako infrastruktura danych:
 - indeksowanie i przypisania skalarne;
 - przygotowanie danych testowych i asercje.
 
-Domyślnie niedozwolone w implementacji algorytmu dydaktycznego:
+Niedozwolone jako skróty w ręcznych algorytmach:
 
 - `np.histogram`;
 - `np.bincount`;
@@ -37,10 +37,13 @@ Domyślnie niedozwolone w implementacji algorytmu dydaktycznego:
 
 ## OpenCV
 
-OpenCV może być używany do integracji lub jako implementacja referencyjna w testach, ale nie może
-zastępować algorytmu wymaganego do samodzielnego napisania.
-
-Wyjątek jest już przyjęty dla LAB2 zad.2–5: po zad.1 PDF zawiera jawne polecenie użycia OpenCV. LAB2 zad.1 ma bezpośredni zakaz; LAB1 algorytmy (LUT, histogram, transformacje i punktowe) muszą być ręczne. Dla LAB3/4 sprawdzaj PDF zadanie po zadaniu. Szczegóły i cytowane źródło: `docs/engineering/algorithm-policy-strict.md` oraz `docs/decisions/decision-log.md`.
+- **LAB1 i LAB2 zad. 1.** Algorytmy produkcyjne pozostają ręczne.
+  OpenCV można stosować w integracji technicznej i jako wzorzec testowy.
+- **LAB2 zad. 2–5, LAB3, LAB4.** Gotowe operacje OpenCV są dopuszczone.
+  PDF LAB2 zawiera polecenie korzystania z OpenCV po zad. 1.
+  Użytkownik potwierdził, że polecenie obejmuje także LAB3 i LAB4.
+  Wybrana funkcja musi realizować metodę, parametry i wynik zadania.
+  [DEC-10](../decisions/decision-log.md) · [Szczegóły polityki](../engineering/algorithm-policy-strict.md)
 
 ## Testy referencyjne
 
@@ -53,6 +56,6 @@ Dopuszczalne jest porównanie własnego wyniku z biblioteką referencyjną w te�
 
 ## Czytelność ponad mikrooptymalizację
 
-Na laboratoriach priorytetem jest transparentność algorytmu. W pierwszej wersji poprawny i prosty
-kod z pętlami jest lepszy niż sprytna optymalizacja. Optymalizacje można dodawać później, o ile nie
-zacierają wymaganej implementacji dydaktycznej.
+W zadaniach ręcznych każdą fazę obliczeń da się wyjaśnić na małym przykładzie.
+Przy OpenCV dokumentujemy wywołanie, zakres i typ danych, parametry, reguły
+brzegowe i test wyniku.

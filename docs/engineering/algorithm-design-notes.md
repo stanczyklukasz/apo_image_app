@@ -67,8 +67,22 @@ Canny (LAB2 zad.5): dopuszczamy `cv2.Canny` wg PDF; konieczne są parametry uży
 
 ## LAB4
 
-Cechy obiektu binarnego: przed analizą rozdziel komponenty lub pozwól wybrać jeden — PDF nie określa dokładnego przepływu wieloobiektowego. Momenty raw `m_pq = Σ x^p y^q` dla pikseli obiektu i centralne `μ_pq = Σ(x-xbar)^p(y-ybar)^q` (zakres rzędów do decyzji); pole jako liczba pikseli, obwód według jawnej definicji 4/8 sąsiedztwa lub łańcucha; kształty: `aspectRatio=w/h`, `extent=area/(w*h)`, `solidity=area/convex_hull_area`, `equivalentDiameter=sqrt(4*area/π)`. Dzielniki zero i obiekty degenerowane obsługiwać. Testy: prostokąt, kwadrat, koło dyskretne, gwiazdka, `!`, `:`, `;`, `,`.
+Cechy obiektu binarnego według `DEC-07`. OpenCV etykietuje składowe
+8-spójne, a użytkownik wybiera jedną składową albo całą maskę. OpenCV
+liczy momenty zwykłe, centralne i znormalizowane do rzędu 3. Pole
+to `m00`, a obwód to `4 * m00 - 2 * liczba_par_stykających_się_bokiem`.
+Współczynniki to `aspectRatio=w/h`, `extent=area/(w*h)`,
+`solidity=area/convex_hull_area` i `equivalentDiameter=sqrt(4*area/π)`.
+Otoczkę liczymy na narożnikach kwadratów pikseli, więc ma dodatnie pole
+także dla pojedynczego piksela.
 
-Eksport CSV UTF-8 o polskich kolumnach / separator średnik (`;`) do Excela, z informacją o jednostkach i metodzie obwodu, ewentualnie TXT tab-delimited. Oznacz ID obiektu i źródło.
+CSV zawiera źródło, wybór, polaryzację i cechy. Stosuje UTF-8 z BOM,
+separator średnik i przecinek dziesiętny. Jednostki są w nagłówkach
+cech wymiarowych. [Wzorce oraz scenariusz pokazu](../LAB4_ZADANIE_1_POKAZ.md)
 
-W LAB4 zad.2 wybór zgodnie z PDF to **Hough albo inpainting**. Proponowany **Hough prostych**: ręczna akumulacja `ρ = x cosθ + y sinθ`, kolejne biny `ρ/θ`, lokalne maksima, rysowanie wyznaczonych prostych na nowym obrazie. Interfejs parametry progu i rozdzielczości siatki. Hough stanowi propozycję wyboru do zatwierdzenia.
+W LAB4 zad. 2 zgodnie z `DEC-08` stosujemy Canny z progami 50 i 150
+oraz `cv2.HoughLines` z krokiem 1 px i 1°. Proste opisujemy równaniem
+`ρ = x cosθ + y sinθ`. Formularz przyjmuje minimalną liczbę głosów
+włącznie, więc do OpenCV przekazujemy próg o jeden mniejszy. Wynik
+łączy szare krawędzie Canny i białe proste przycięte do granic obrazu.
+[Scenariusz pokazu](../LAB4_ZADANIE_2_POKAZ.md)

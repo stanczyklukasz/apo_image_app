@@ -31,5 +31,5 @@
 
 - „OpenCV dostępne w środowisku” ≠ „OpenCV implementuje algorytm zaliczeniowy”.
 - `np.ndarray` to pojemnik danych, nie licencja na gotowe `np.histogram`, `np.quantile`, `np.median`, `np.convolve`, `np.where` zamiast jawnego algorytmu.
-- LAB2 zad.2–5 korzysta z jawnego polecenia PDF o dołączeniu i używaniu OpenCV. Zapisujemy API i źródło dla każdego algorytmu; zakazy LAB1/LAB2 z1 pozostają bez wyjątków. Przykłady z wykładów nie są automatycznym rozszerzeniem zakresu innych LAB.
+- Polecenie używania OpenCV jest w PDF LAB2 po zad. 1. Użytkownik doprecyzował, że obejmuje ono także LAB3 i LAB4. LAB1 oraz LAB2 zad. 1 pozostają ręczne. [DEC-10](../decisions/decision-log.md)
 - Projekty referencyjne są źródłem inspiracji i potencjalnych antywzorców; nie mogą zmieniać wymagań.

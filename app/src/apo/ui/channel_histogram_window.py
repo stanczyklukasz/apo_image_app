@@ -1,8 +1,4 @@
-"""Niezależne, niemodalne okno histogramu jednego kanału RGB / RGBA.
-
-Słupki rysuje wspólny HistogramPlot metodą QPainter (bez generatora wykresów).
-Nie zawiera progowania; istniejące narzędzie progowania dla szarości pozostaje bez zmian.
-"""
+"""Niemodalny histogram i statystyki pojedynczego kanału koloru lub alfa."""
 
 from uuid import UUID
 

@@ -7,7 +7,7 @@ Ten plik uzupełnia, ale nie zastępuje istniejącego `AGENTS.md` w repo.
 1. Otwórz `AGENTS.md`, właściwy `docs/requirements/lab-NN.md`, `docs/requirements/traceability.md`, `docs/engineering/algorithm-policy-strict.md` oraz powiązany PDF.
 2. Zweryfikuj, że jest to **aktywny LAB** i release poprzedniego LAB został zatwierdzony.
 3. Sprawdź `backlog/backlog.csv` dla ticketu, jego zależności i kryteriów odbioru.
-4. Przeczytaj `CHECKPOINT.md` oraz `docs/decisions/decision-log.md`; otwarte `DEC-xx` weryfikuj przed pracą nad zależnym ticketem.
+4. Przeczytaj `docs/README.md` oraz `docs/decisions/decision-log.md` i sprawdź otwarte decyzje związane z ticketem.
 5. Zaplanuj zmiany małymi krokami, zachowaj warstwy.
 
 ## Zatwierdzona wizja GUI (UX-02) i zabezpieczenie „O programie”
@@ -64,7 +64,9 @@ Dokończenie: testy, ruff/pyright, screenshot (jeśli dostępny), dokumentacja,
 - Jeden ticket/PR, chyba że małe powiązane zmiany; bez LAB2 w gałęzi LAB1.
 - Testy tiny arrays muszą być widoczne przed implementacją UI.
 - Nie dopisywać rzekomo „zrobione” w README bez testu.
-- W `algorithms/` zabroniony import Qt, filesystem i UI; gotowe `cv2` tylko dla LAB2 zad.2–5 z udokumentowaną zgodą z PDF, a nie dla LAB1 ani LAB2 zad.1.
+- W `algorithms/` obowiązuje rozdzielenie obliczeń od Qt, plików i UI.
+  OpenCV jest dopuszczone od LAB2 zad. 2, w tym w LAB3 i LAB4.
+  LAB1 i LAB2 zad. 1 zachowują ręczne algorytmy. [DEC-10](../decisions/decision-log.md)
 - Kiedy nowy kod ma więcej niż dwie interpretacje parametru, zaktualizować `docs/decisions/open-questions.md` lub ADR.
 - Nie kopiować kodu referencyjnych projektów w miejsce własnego algorytmu.
 - Po releasie LAB przyjmujemy tylko bugfixy do poprzednich LAB; nowy zakres przechodzi do kolejnego LAB.

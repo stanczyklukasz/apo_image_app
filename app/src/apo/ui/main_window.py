@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
 from PySide6.QtWidgets import (
     QApplication, QLabel, QListWidget, QListWidgetItem, QMainWindow, QMessageBox,
@@ -18,10 +18,10 @@ from apo.ui.window_manager import WindowManager
 class MainWindow(QMainWindow):
     """Niewielkie centrum sterowania, bez powielania funkcji okna obrazu."""
 
-    def __init__(self, service: WorkspaceService) -> None:
+    def __init__(self, service: WorkspaceService, *, settings: QSettings | None = None) -> None:
         super().__init__()
         self._service = service
-        self.manager = WindowManager(service, self)
+        self.manager = WindowManager(service, self, settings=settings)
         self.setWindowTitle("APO - centrum sterowania")
         self.resize(410, 330)
         self.setMinimumSize(350, 260)
@@ -160,9 +160,6 @@ class MainWindow(QMainWindow):
         super().closeEvent(event)
         if event.isAccepted():
             QApplication.instance().quit()
-
-
-LauncherWindow = MainWindow
 
 
 LauncherWindow = MainWindow

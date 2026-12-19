@@ -9,7 +9,7 @@ Treat this file as the default contract for every coding task in the repository.
 
 1. The user's explicit task is the highest-priority task instruction.
 2. Course requirements in `docs/requirements/` define what the application must do.
-3. The manual-algorithm rule may be relaxed **only for specific tasks allowed in the current PDF** and accepted in `docs/decisions/decision-log.md`: LAB2 task 2–5 currently allow OpenCV; LAB1 processing/histogram and LAB2 task 1 do not.
+3. Follow the OpenCV scope in `docs/decisions/decision-log.md` (DEC-10). LAB1 processing and LAB2 task 1 are manual. The instruction to use OpenCV starts at LAB2 task 2 and also applies to LAB3 and LAB4, as clarified by the user.
 4. Architecture rules in `docs/architecture/` define module boundaries.
 5. Repo-scoped Codex skills under `.codex/skills/` provide reusable workflows.
 
@@ -22,7 +22,7 @@ conflicting, point this out before making a choice that would affect grading.
 
 ## Target GUI design (implemented in source, pending Windows GUI QA)
 
-Read `docs/design/ux-ui-spec.md` and `docs/architecture/adr/0005-launcher-native-windows.md` before UI work. The desired design is **small launcher + independent top-level ImageWindow per document + modeless ToolWindow, coordinated by WindowManager**. Do **not** build a monolithic central tabs/QSplitter/grid/dock workspace as the target. The bootstrap runs a launcher and top-level `ImageWindow` via `WindowManager` with independent tool windows. `QMdiArea` is no longer on the startup path; `document_window.py` is legacy. `GUI-000..004`, `UX-001` are implemented in source but require Windows GUI QA. Before further work read `CHECKPOINT.md` and `docs/LAB2_IMPLEMENTATION_STATUS.md`.
+Read `docs/design/ux-ui-spec.md` and `docs/architecture/adr/0005-launcher-native-windows.md` before UI work. The design is **small launcher + independent top-level ImageWindow per document + modeless ToolWindow, coordinated by WindowManager**. Keep the existing independent windows. The active user documentation and QA links are in `docs/README.md`.
 
 ## Tekst i układ interfejsu (przyjęta konwencja)
 
@@ -73,7 +73,7 @@ Read `docs/architecture/overview.md` before significant structural changes.
 
 ## Manual course algorithms — critical rule
 
-Algorithms that the course **requires to be manual** must be implemented explicitly, step by step. For LAB2 task 2–5, OpenCV calls are allowed by the PDF instruction preceding task 2; keep documented inputs/parameters and tests. Do not apply this exception to LAB1 or LAB2 task 1.
+Algorithms that the course **requires to be manual** must be implemented explicitly, step by step. LAB2 tasks 2–5, LAB3 and LAB4 permit OpenCV. Document the API, inputs, parameters and tests. LAB1 and LAB2 task 1 require manual algorithms.
 
 For those implementations:
 
@@ -90,7 +90,7 @@ Examples of forbidden shortcuts for a manual histogram task include `cv2.calcHis
 Examples of forbidden shortcuts for a manual equalization task include `cv2.equalizeHist` or
 using a ready-made library equalization operation as the production implementation.
 
-OpenCV/reference implementations may be used as a test oracle for manual tasks when suitable; production OpenCV algorithms are allowed only in LAB2 tasks 2–5 at this checkpoint, with documented evidence. Detailed source precedence and open decisions live in CHECKPOINT.md.
+OpenCV/reference implementations may be used as a test oracle for manual tasks when suitable. See `docs/requirements/sources-and-conflicts.md` and `docs/decisions/open-questions.md` for precedence and open decisions.
 
 The detailed policy is in `docs/requirements/algorithm-policy.md`.
 
@@ -141,10 +141,6 @@ uv run pyright
 
 If a check cannot run, state why instead of pretending it passed.
 
-## Current LAB2 checkpoint
-
-The user explicitly authorized moving to LAB2 despite pending formal LAB1 Windows QA. LAB2 code is implemented provisionally; complete Windows QA before claiming v0.2.0. Read `docs/engineering/lab2-gui-smoke.md`. Do not change About text or LAB1 threshold/LUT behavior.
-
 ## Planning
 
 For a small, local change, implement directly.
@@ -182,7 +178,7 @@ A task is done when:
 
 ## Mandatory handoff checkpoint
 
-**Before working on any ticket, read `CHECKPOINT.md`, `docs/decisions/decision-log.md`, and `docs/engineering/codex-handoff.md`.** The original lab PDFs are present in `docs/` and outrank planning prose. Current active lab is LAB1; do not begin LAB2 work until LAB1 v0.1.0 is accepted.
+**Before working on a ticket, read `docs/README.md`, `docs/decisions/decision-log.md`, and the relevant requirements and test evidence.** The original lab PDFs in `docs/` outrank planning prose. Use `backlog/backlog.csv` for ticket status.
 
 ## Aktualny UX-03 (obowiązuje od bieżącego checkpointu)
 

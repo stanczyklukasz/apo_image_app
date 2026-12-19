@@ -10,6 +10,7 @@ SOURCE = Path(__file__).resolve().parents[1] / "src" / "apo"
 def test_no_opencv_in_manual_lab1_or_lab2_task1_algorithms() -> None:
     # Po dodaniu LAB2 nie wolno globalnie zakazywać OpenCV w katalogu algorithms:
     # PDF LAB2 pozwala użyć tej biblioteki w zadaniach 2–5.
+    # LAB3 morphology uses OpenCV on explicit user instruction (decision log).
     protected = ("histogram.py", "histogram_stats.py", "point.py", "arithmetic.py")
     for name in protected:
         file = SOURCE / "algorithms" / name

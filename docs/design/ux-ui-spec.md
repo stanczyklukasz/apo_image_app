@@ -1,6 +1,6 @@
 # Specyfikacja UX/UI — APO Studio (PySide6, niezależne okna systemowe)
 
-**Status:** `ACCEPTED / TARGET DESIGN`, **nie wdrożone w obecnym GUI**. Decyzja `UX-02` zastępuje wcześniejszą koncepcję dużego okna z `QSplitter`, zakładkami, centralnym układem `single/compare/grid` i dockami. Zobacz `docs/architecture/adr/0005-launcher-native-windows.md`.
+**Status:** bieżący interfejs korzysta z niezależnych okien. Nazwy akcji opisuje [mapa menu](../README.md#mapa-menu-okna-obrazu), a decyzję o układzie okien opisuje [ADR-0005](../architecture/adr/0005-launcher-native-windows.md).
 
 ## Założenia nadrzędne
 
@@ -44,7 +44,7 @@ WorkspaceService: jedyne źródło prawdy o dokumentach/pikselach
 ## Okno obrazu (ImageWindow)
 
 - **Jeden obraz na osobne systemowe okno** (domyślnie jedno okno na jeden `document_id`, bez kopiowania pikseli). Obraz wynikowy operacji pojawia się jako nowe okno i pozostawia źródło nietknięte.
-- Każde okno ma **standardową belkę Windows**, menu `Plik`, `Obraz`, `Analiza`, `Przekształcenia`, `Widok`; pasek zoom i status. W menu **Przekształcenia** pozycje `Negacja`, `Redukcja poziomów szarości`, `Rozciąganie histogramu`, `Wyrównywanie histogramu` otwierają istniejące narzędzie z wybraną operacją.
+- Każde okno ma **standardową belkę Windows**, pasek menu, zoom i status. **Widok → Układ menu** pozwala przełączać domyślne kategorie funkcjonalne i grupy `LAB 1`–`LAB 4`. Wybór obowiązuje we wszystkich oknach obrazów i jest zapamiętywany. Histogram z progowaniem i LUT są w **Analizie**. Polecenia przekształcania otwierają narzędzie z wybraną operacją.
 - Akcje okna są związane z **jego** `document_id` (również po zmianie focusu), nie z arbitralnym aktywnym oknem aplikacji.
 - `ImageCanvas` na `QGraphicsView`: centrowanie, pan, skalowanie **widoku**, bez modyfikacji źródłowego `numpy.ndarray`.
 - Po otwarciu obraz domyślnie w trybie **Fit to window** (cały obraz, bez przycięcia, z zachowaniem proporcji); rozmiar okna sensownie ograniczony do ekranu, nie wymuszamy maksimilizacji.
@@ -133,3 +133,13 @@ W konwolucji i medianie użytkownik zawsze widzi 3 strategie brzegów; wybrana m
 ## UI korekta 2026-11-20
 
 W oknie obrazu **nie ma osobnego menu Progowanie**. Pozostaje otwarcie narzędzia `Histogram i progowanie` przez `Analiza`, bez zmiany jego działania. Dialog LAB 2 nie zawiera wyjaśnień technicznych o implementacji; zamiast tego prezentuje wybór operacji, odpowiednie parametry i macierz wybranej maski. Nazwy są krótkie i stosują znak `-` zamiast długich pauz. Dokumentacja funkcji: `docs/LAB2_JAK_KORZYSTAC.md`.
+
+## Lab 3 - morfologia (2026-11-21)
+
+Na jawne polecenie użytkownika dodano menu `Lab 3` w ImageWindow z wejściem
+`Morfologia…`. Parametry zadania 3 są w dialogu modalnym względem źródłowego
+okna obrazu (wyjątek od domyślnej niemodalności narzędzi). Dialog ma stały
+nagłówek i stopkę, przewijany środek, wybór 4 operacji, 2 elementów 5x5
+i podgląd macierzy. Po wykonaniu zamyka się; worker tworzy osobne okno wyniku.
+Menu jest wyłączone dla RGB/RGBA. LAB2, histogram/LUT i About pozostają bez zmian.
+Ręczny odbiór Windows oczekuje; instrukcja: `docs/LAB3_MORFOLOGIA.md`.

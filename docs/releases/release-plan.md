@@ -6,7 +6,14 @@ Użytkownik uznał LAB1 za funkcjonalnie zakończony i wyraźnie polecił przej�
 W praktyce stan LAB1 pozostał **formalnie zależny od Windows GUI QA**. Rozpoczęcie LAB2
 jest **świadomym wyjątkiem** od twardej reguły bram release, a nie automatycznym
 zalogowaniem tagu v0.1.0. LAB2 ma kod i testy algorytmów, ale wymaga swojego Windows QA
-przed v0.2.0. Aktualne dane: `CHECKPOINT.md` i `docs/LAB2_IMPLEMENTATION_STATUS.md`.
+przed v0.2.0. Aktualne dane: [indeks dokumentacji](../README.md) i `docs/LAB2_IMPLEMENTATION_STATUS.md`.
+
+## Zmiana zaakceptowana przez użytkownika (LAB3 → LAB4)
+
+Użytkownik zamknął odbiór funkcjonalny LAB3 i polecił rozpocząć LAB4.
+Materiały demonstracyjne LAB3 dostarczy prowadząca. Zamknięcie
+`L3-013` odnotowano w backlogu. Tag `v0.3.0` pozostaje osobną
+czynnością wydawniczą. [Protokół LAB5](../LAB5_PROTOKOL_TESTOW.md)
 
 ## Twarda reguła kolejności
 
@@ -18,7 +25,7 @@ Wydania są **stabilne i demonstracyjne**: algorytm + UI + testy + dane demonstr
 |---|---|---|
 | `v0.1.0` / LAB1 | Pełne zadania LAB1 1–5, manualny histogram i edytowalna LUT, wiele zdjęć i 3 wymagane skale; pełny polish UX nie blokuje | 11 pkt zakresu sprawdzonych, własne obrazy testowe, brak zakazanych procedur |
 | `v0.2.0` / LAB2 | Arytmetyka manualna, logika/filtry/mediana/Canny z dozwolonym OpenCV w zad.2–5 | 9,5 pkt zakresu, zgodne wymiary operandów, Kirsch 8, 3 brzegi, regresja LAB1 |
-| `v0.3.0` / LAB3 | Przekształcenie zakresu, 4 segmentacje w tym GraphCut, 4 morfologie, szkielet | 8 pkt zakresu, stabilne manualne GraphCut, regresja 1–2 |
+| `v0.3.0` / LAB3 | Przekształcenie zakresu, 4 segmentacje w tym GrabCut według DEC-06, 4 morfologie, szkielet | 8 pkt zakresu, odbiór funkcjonalny LAB3, regresja 1–2 |
 | `v0.4.0` / LAB4 | Cechy obiektów + eksport + Hough **lub** inpainting (wybór otwarty) | 5 pkt zakresu, figury znaków, regresja 1–3 |
 | `v0.5.0` / LAB5 | Peer QA, prezentacja, opisy i komplet testów | Raport testów wzajemnych, brak blockerów, rubryka 10/25/15 |
 | `v1.0.0` / LAB6 | Release finalny, EXE, źródła, dokumentacja, materiały demonstracyjne | Przetestowane uruchomienie i komplet do Teams |

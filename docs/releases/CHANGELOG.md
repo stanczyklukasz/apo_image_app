@@ -1,3 +1,18 @@
+## [Unreleased] - Lab 3: morfologia OpenCV na polecenie użytkownika
+
+- Zastąpiono ręczne pętle przez `cv2.getStructuringElement`, `cv2.erode` i `cv2.dilate`.
+- Zachowano API, elementy 5x5, neutralny brzeg, kodowanie masek i niezależny wynik.
+- Testy korzystają z niezależnego ręcznego wzorca; wyjątek ograniczono do LAB3 zad.3.
+
+## [Unreleased] - Lab 3: morfologia, zadanie 3 (2026-11-21)
+
+- Menu `Segmentacja / Morfologia…` w oknie obrazu i modalny dialog parametrów.
+- Ręczne erozja, dylacja, otwarcie i zamknięcie z elementem 5x5 krzyż/prostokąt.
+- Obsługa szarości uint8 i masek binarnych, podgląd elementu, obliczenia w tle,
+  wynik w nowym dokumencie i zachowanie źródła.
+- Testy macierzowe, wzorzec OpenCV wyłącznie w testach i integracja modalnego GUI.
+- Pozostałe zadania LAB3 i formalny odbiór wydań nadal oczekują.
+
 ## [Unreleased] - LAB2: ukrycie pustej sekcji parametrów
 
 - Ukryto całą ramkę `Parametry` dla operacji bez dodatkowych ustawień, usunięto informację `Brak dodatkowych parametrów`.
