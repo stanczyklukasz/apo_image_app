@@ -12,7 +12,7 @@ from uuid import UUID
 
 import numpy as np
 from numpy.typing import NDArray
-from PySide6.QtCore import QObject, QRect, Qt, QThreadPool, QTimer, Signal, Slot
+from PySide6.QtCore import QObject, QRect, QSettings, Qt, QThreadPool, QTimer, Signal, Slot
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox, QWidget
 
 from apo.algorithms.arithmetic import add_constant, add_images, difference, multiply_constant
@@ -72,13 +72,20 @@ from apo.ui.threshold_range_window import ThresholdRangeWindow
 class WindowManager(QObject):
     changed = Signal()
     operation_finished = Signal(str)
+    _LAB_MENU_SETTING = "view/lab_menu"
 
-    def __init__(self, service: WorkspaceService, owner: QWidget) -> None:
+    def __init__(
+        self, service: WorkspaceService, owner: QWidget, *, settings: QSettings | None = None
+    ) -> None:
         super().__init__(owner)
         self.service = service
         self.owner = owner
         self.images: dict[UUID, ImageWindow] = {}
         self.tools: dict[tuple[UUID, str], QWidget] = {}
+        self._settings = settings
+        self._lab_menu_enabled = settings is not None and bool(
+            settings.value(self._LAB_MENU_SETTING, False, type=bool)
+        )
         self._operation_service = OperationService(service.workspace)
         self._workers = QThreadPool(self)
         self._jobs: dict[object, ImageOperationJob] = {}
@@ -104,6 +111,15 @@ class WindowManager(QObject):
         document = self.service.open(path)
         self._add_image(document)
         return document
+
+    def set_lab_menu_enabled(self, enabled: bool) -> None:
+        if self._lab_menu_enabled == enabled:
+            return
+        self._lab_menu_enabled = enabled
+        for window in self.images.values():
+            window.set_lab_menu_enabled(enabled)
+        if self._settings is not None:
+            self._settings.setValue(self._LAB_MENU_SETTING, enabled)
 
     def _add_image(self, document: ImageDocument) -> None:
         doc_id = document.document_id
@@ -132,7 +148,12 @@ class WindowManager(QObject):
             "stretch": lambda *_, key=doc_id: self.show_operations(key, "stretch"),
             "equalize": lambda *_, key=doc_id: self.show_operations(key, "equalize"),
         }
-        window = ImageWindow(document, callbacks)
+        window = ImageWindow(
+            document,
+            callbacks,
+            lab_menu_enabled=self._lab_menu_enabled,
+            change_menu_layout=self.set_lab_menu_enabled,
+        )
         self.images[doc_id] = window
         window.closed.connect(self._closed_image)
         window.activated.connect(self.activate_context)

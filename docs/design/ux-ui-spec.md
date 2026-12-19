@@ -44,7 +44,7 @@ WorkspaceService: jedyne źródło prawdy o dokumentach/pikselach
 ## Okno obrazu (ImageWindow)
 
 - **Jeden obraz na osobne systemowe okno** (domyślnie jedno okno na jeden `document_id`, bez kopiowania pikseli). Obraz wynikowy operacji pojawia się jako nowe okno i pozostawia źródło nietknięte.
-- Każde okno ma **standardową belkę Windows**, menu `Plik`, `Obraz`, `Analiza`, `Przekształcenia`, `Widok`; pasek zoom i status. W menu **Przekształcenia** pozycje `Negacja`, `Redukcja poziomów szarości`, `Rozciąganie histogramu`, `Wyrównywanie histogramu` otwierają istniejące narzędzie z wybraną operacją.
+- Każde okno ma **standardową belkę Windows**, pasek menu, zoom i status. **Widok → Układ menu** pozwala przełączać domyślne kategorie funkcjonalne i grupy `LAB 1`–`LAB 4`. Wybór obowiązuje we wszystkich oknach obrazów i jest zapamiętywany. Histogram z progowaniem i LUT są w **Analizie**. Polecenia przekształcania otwierają narzędzie z wybraną operacją.
 - Akcje okna są związane z **jego** `document_id` (również po zmianie focusu), nie z arbitralnym aktywnym oknem aplikacji.
 - `ImageCanvas` na `QGraphicsView`: centrowanie, pan, skalowanie **widoku**, bez modyfikacji źródłowego `numpy.ndarray`.
 - Po otwarciu obraz domyślnie w trybie **Fit to window** (cały obraz, bez przycięcia, z zachowaniem proporcji); rozmiar okna sensownie ograniczony do ekranu, nie wymuszamy maksimilizacji.

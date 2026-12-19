@@ -6,8 +6,8 @@ from uuid import UUID
 
 import numpy as np
 import pytest
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QMenu, QMessageBox
+from PySide6.QtCore import QSettings, Qt
+from PySide6.QtWidgets import QMenu, QMenuBar, QMessageBox
 from pytestqt.qtbot import QtBot
 
 from apo.application.open_image import OpenImage
@@ -19,27 +19,63 @@ from apo.ui.histogram_window import HistogramWindow
 from apo.ui.lab2_window import Lab2Window
 from apo.ui.lut_dialog import LutDialog
 from apo.ui.main_window import MainWindow
+from apo.ui.operations_window import OperationsWindow
 
 
-def launcher(qtbot: QtBot) -> MainWindow:
-    main = MainWindow(WorkspaceService(OpenImage(OpenCvImageReader()), QtImageWriter()))
+def launcher(qtbot: QtBot, *, settings: QSettings | None = None) -> MainWindow:
+    main = MainWindow(
+        WorkspaceService(OpenImage(OpenCvImageReader()), QtImageWriter()), settings=settings
+    )
     qtbot.addWidget(main)
     main.show()
     return main
 
 
+def _submenu(parent: QMenuBar | QMenu, title: str) -> QMenu:
+    menu = next(action.menu() for action in parent.actions() if action.text() == title)
+    assert isinstance(menu, QMenu)
+    return menu
+
+
+def _menu_layout(bar: QMenuBar) -> QMenu:
+    return _submenu(_submenu(bar, "Widok"), "Układ menu")
+
+
 def _trigger_lab2_action(main: MainWindow, document_id: UUID, title: str) -> Lab2Window:
     image = main.manager.images[document_id]
-    menu = next(
-        action.menu()
-        for action in image.menuBar().actions()
-        if action.text() == "Arytmetyka i filtry"
-    )
-    assert isinstance(menu, QMenu)
+    menu = _submenu(image.menuBar(), "Arytmetyka i filtry")
     next(action for action in menu.actions() if action.text() == title).trigger()
     dialog = main.manager.tools[(document_id, "lab2")]
     assert isinstance(dialog, Lab2Window)
     return dialog
+
+
+def test_lab2_menu_routes_all_operations_to_the_source_document(
+    qtbot: QtBot, tmp_path: Path
+) -> None:
+    main = launcher(qtbot)
+    manager = main.manager
+    path = tmp_path / "gray.png"
+    QtImageWriter().write(np.zeros((8, 8), dtype=np.uint8), path)
+    source, peer = manager.open_path(path), manager.open_path(path)
+    try:
+        bar = manager.images[source.document_id].menuBar()
+        _menu_layout(bar).actions()[1].trigger()
+        menu = _submenu(bar, "LAB 2")
+        logic = _submenu(menu, "Logika i maski")
+        operations = []
+        for action in (*menu.actions(), *logic.actions()):
+            if not action.isVisible() or action.isSeparator() or action.menu() is not None:
+                continue
+            manager.activate_context(peer.document_id)
+            action.trigger()
+            dialog = manager.tools[(source.document_id, "lab2")]
+            assert isinstance(dialog, Lab2Window) and dialog.document_id == source.document_id
+            assert (peer.document_id, "lab2") not in manager.tools
+            operations.append(dialog.operation.currentData())
+        assert sorted(operations) == sorted(key for _, key in Lab2Window.OPERATIONS)
+    finally:
+        manager.close_all()
 
 
 def test_lab2_runs_selected_kirsch_direction_on_source(qtbot: QtBot, tmp_path: Path) -> None:
@@ -185,7 +221,20 @@ def test_rgba_opens_four_independent_histograms_and_reopens_closed_channel(
     main = launcher(qtbot)
     document = main.manager.open_path(path)
     assert document.pixels.shape == (1, 2, 4)
-    main.manager.show_histogram(document.document_id)
+    menu_bar = main.manager.images[document.document_id].menuBar()
+    _menu_layout(menu_bar).actions()[1].trigger()
+    lab1 = _submenu(menu_bar, "LAB 1")
+    analysis = _submenu(lab1, "Analiza")
+    enabled_actions = [
+        action.text()
+        for action in lab1.actions()
+        if action.isVisible() and not action.isSeparator() and action.isEnabled()
+    ]
+    assert enabled_actions == ["Analiza"]
+    assert not _submenu(menu_bar, "LAB 2").isEnabled()
+    next(
+        action for action in analysis.actions() if action.text() == "Histogramy kanałów…"
+    ).trigger()
     windows = [main.manager.tools[(document.document_id, f"histogram_{c}")] for c in "RGBA"]
     assert len({id(window) for window in windows}) == 4
     assert all(
@@ -214,25 +263,132 @@ def test_launcher_is_minimal_and_tools_are_in_image_menu(qtbot: QtBot, tmp_path:
     path = tmp_path / "gray.png"
     QtImageWriter().write(np.array([[40]], dtype=np.uint8), path)
     document = main.manager.open_path(path)
-    image = main.manager.images[document.document_id]
-    menu_titles = [action.text() for action in image.menuBar().actions()]
-    assert "Analiza" in menu_titles
-    assert "Przekształcenia" in menu_titles
-    assert "Progowanie" not in menu_titles
-    analysis_menu = next(
-        action.menu() for action in image.menuBar().actions() if action.text() == "Analiza"
-    )
-    assert analysis_menu is not None
-    histogram_action = next(
-        action for action in analysis_menu.actions() if "Histogram" in action.text()
-    )
-    assert histogram_action.text() == "Histogram i progowanie…"
-    main.manager.show_operations(document.document_id, "requantize")
-    assert (
-        main.manager.tools[(document.document_id, "operations")].operation.currentData()
-        == "requantize"
-    )
-    main.manager.close_all()
+    try:
+        image = main.manager.images[document.document_id]
+        analysis_menu = _submenu(image.menuBar(), "Analiza")
+        histogram_action = next(
+            action
+            for action in analysis_menu.actions()
+            if action.text() == "Histogram i progowanie…"
+        )
+        assert histogram_action.shortcut().toString() == "Ctrl+H"
+        histogram_action.trigger()
+        assert (document.document_id, "histogram") in main.manager.tools
+
+        lut_action = next(
+            action for action in analysis_menu.actions() if action.text() == "Tablica LUT…"
+        )
+        assert lut_action.shortcut().toString() == "Ctrl+L"
+        lut_action.trigger()
+        assert (document.document_id, "lut") in main.manager.tools
+
+        transforms = _submenu(image.menuBar(), "Przekształcenia")
+        next(
+            action
+            for action in transforms.actions()
+            if action.text() == "Redukcja poziomów szarości…"
+        ).trigger()
+        operations = main.manager.tools[(document.document_id, "operations")]
+        assert (
+            isinstance(operations, OperationsWindow)
+            and operations.operation.currentData() == "requantize"
+        )
+    finally:
+        main.manager.close_all()
+
+
+def test_menu_layout_switches_all_windows_and_remembers_selection(
+    qtbot: QtBot, tmp_path: Path
+) -> None:
+    config = str(tmp_path / "settings.ini")
+    settings = QSettings(config, QSettings.Format.IniFormat)
+    main = launcher(qtbot, settings=settings)
+    manager = main.manager
+    gray = tmp_path / "gray.png"
+    color = tmp_path / "color.png"
+    QtImageWriter().write(np.zeros((8, 8), dtype=np.uint8), gray)
+    colors = np.zeros((8, 8, 3), dtype=np.uint8)
+    colors[:, :, 0] = 255
+    QtImageWriter().write(colors, color)
+    general_titles = [
+        "Plik",
+        "Obraz",
+        "Analiza",
+        "Przekształcenia",
+        "Arytmetyka i filtry",
+        "Segmentacja",
+        "Analiza kształtu",
+        "Widok",
+    ]
+    lab_titles = ["Plik", "Obraz", "LAB 1", "LAB 2", "LAB 3", "LAB 4", "Widok"]
+    try:
+        source = manager.open_path(gray)
+        peer = manager.open_path(color)
+        source_bar = manager.images[source.document_id].menuBar()
+        peer_bar = manager.images[peer.document_id].menuBar()
+        general, lab = _menu_layout(source_bar).actions()
+        assert [general.text(), lab.text()] == ["Menu ogólne", "Menu LAB"]
+        assert general.isChecked() and not lab.isChecked()
+        assert [action.text() for action in source_bar.actions()] == general_titles
+        assert not _submenu(peer_bar, "Przekształcenia").isEnabled()
+
+        analysis = _submenu(source_bar, "Analiza")
+        arithmetic = _submenu(source_bar, "Arytmetyka i filtry")
+        assert [
+            action.text()
+            for action in arithmetic.actions()
+            if action.isVisible() and not action.isSeparator()
+        ] == [
+            "Wszystkie operacje…",
+            "Mnożenie przez liczbę…",
+            "Różnica A - B…",
+            "Różnica bezwzględna…",
+            "Wygładzanie…",
+            "Wyostrzanie…",
+            "Kirsch - detekcja kierunkowa…",
+            "Sobel - detekcja krawędzi…",
+        ]
+        next(
+            action for action in arithmetic.actions() if action.text() == "Wszystkie operacje…"
+        ).trigger()
+        tool = manager.tools[(source.document_id, "lab2")]
+        assert isinstance(tool, Lab2Window)
+
+        lab.trigger()
+        assert lab.isChecked() and not general.isChecked()
+        for bar in (source_bar, peer_bar):
+            assert [action.text() for action in bar.actions()] == lab_titles
+            assert _menu_layout(bar).actions()[1].isChecked()
+        assert _submenu(_submenu(source_bar, "LAB 1"), "Analiza") is analysis
+        assert _submenu(source_bar, "LAB 2") is arithmetic
+        _submenu(arithmetic, "Logika i maski").actions()[0].trigger()
+        assert manager.tools[(source.document_id, "lab2")] is tool
+        assert tool.operation.currentData() == "not"
+        assert (peer.document_id, "lab2") not in manager.tools
+
+        new_doc = manager.open_path(gray)
+        new_bar = manager.images[new_doc.document_id].menuBar()
+        assert [action.text() for action in new_bar.actions()] == lab_titles
+        _menu_layout(peer_bar).actions()[0].trigger()
+        for bar in (source_bar, peer_bar, new_bar):
+            assert [action.text() for action in bar.actions()] == general_titles
+            assert _menu_layout(bar).actions()[0].isChecked()
+        assert _submenu(source_bar, "Analiza") is analysis
+        assert manager.tools[(source.document_id, "lab2")] is tool
+        lab.trigger()
+    finally:
+        manager.close_all()
+        main.close()
+
+    settings.sync()
+    reopened = launcher(qtbot, settings=QSettings(config, QSettings.Format.IniFormat))
+    try:
+        document = reopened.manager.open_path(gray)
+        bar = reopened.manager.images[document.document_id].menuBar()
+        assert [action.text() for action in bar.actions()] == lab_titles
+        assert _menu_layout(bar).actions()[1].isChecked()
+    finally:
+        reopened.manager.close_all()
 
 
 def test_threshold_result_opens_new_native_window(qtbot: QtBot, tmp_path: Path) -> None:
@@ -240,8 +396,13 @@ def test_threshold_result_opens_new_native_window(qtbot: QtBot, tmp_path: Path) 
     QtImageWriter().write(np.array([[127, 128, 129]], dtype=np.uint8), path)
     main = launcher(qtbot)
     source = main.manager.open_path(path)
-    main.manager.show_histogram(source.document_id)
+    menu_bar = main.manager.images[source.document_id].menuBar()
+    analysis = _submenu(menu_bar, "Analiza")
+    next(
+        action for action in analysis.actions() if action.text() == "Histogram i progowanie…"
+    ).trigger()
     histogram = main.manager.tools[(source.document_id, "histogram")]
+    assert isinstance(histogram, HistogramWindow)
     histogram.threshold_spin.setValue(128)
     histogram.binary_button.click()
     qtbot.waitUntil(lambda: len(main.manager.images) == 2, timeout=15000)
@@ -249,6 +410,14 @@ def test_threshold_result_opens_new_native_window(qtbot: QtBot, tmp_path: Path) 
         d for d in main._service.workspace.documents if d.document_id != source.document_id
     )
     np.testing.assert_array_equal(other.pixels, [[0, 0, 255]])
+    histogram.inverse_button.click()
+    qtbot.waitUntil(lambda: len(main.manager.images) == 3, timeout=15000)
+    inverse = next(
+        d
+        for d in main._service.workspace.documents
+        if d.document_id not in {source.document_id, other.document_id}
+    )
+    np.testing.assert_array_equal(inverse.pixels, [[127, 128, 0]])
     np.testing.assert_array_equal(source.pixels, [[127, 128, 129]])
     main.manager.close_all()
 

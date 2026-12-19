@@ -15,14 +15,14 @@ uv run pyright
 
 ## Kontrola uproszczonego interfejsu
 
-- [ ] W oknie obrazu nie ma samodzielnego menu `Progowanie`. W `Analiza / Histogram i progowanie` nadal działa ustawianie progu i tworzenie wyniku.
+- [ ] W **Analiza → Histogram i progowanie…** ustaw próg i sprawdź oba rodzaje wyniku. W układzie LAB otwórz **Analizę** z **LAB 1**.
 - [ ] W dialogu LAB 2 nie ma zbędnego panelu opisującego implementację lub to, czy OpenCV jest dopuszczone. Widoczne pozostają wyłącznie wymagane pola i podgląd maski.
 - [ ] Nazwy w interfejsie używają krótkiego łącznika `-`, a nie długich pauz.
 - [ ] Tekst `O programie` jest identyczny z zamrożonym wzorcem.
 
 ## Operacje i oczekiwane wyniki
 
-- [ ] Otwórz `lab2_arytmetyka_A.png` i `lab2_arytmetyka_B.png`, zobacz dwa niezależne okna i menu **Arytmetyka i filtry → Wszystkie operacje…**.
+- [ ] Otwórz `lab2_arytmetyka_A.png` i `lab2_arytmetyka_B.png`. W pierwszym oknie wybierz **Arytmetyka i filtry → Wszystkie operacje… → Dodaj 2-5 obrazów** lub **LAB 2 → Dodaj 2-5 obrazów…** i sprawdź listę dodatkowych obrazów.
 - [ ] Dodaj A + B z wysyceniem. Sprawdź, że piksele o sumie ponad 255 mają wartość 255, a oryginały pozostają bez zmian.
 - [ ] Dodaj A + B bez wysycenia, porównaj obraz wynikowy. W tej wersji **każdy operand jest uprzednio liniowo zawężany do zakresu 0..floor(255/N)**.
 - [ ] Otwórz łącznie pięć monochromatycznych obrazów, wybierz cztery dodatkowe i sprawdź sumę pięciu.

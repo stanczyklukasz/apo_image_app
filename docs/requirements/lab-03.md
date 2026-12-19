@@ -46,7 +46,7 @@ Poniższa checklista dotyczy osobnego wydania oznaczonego tagiem.
 Zadanie 3 zostało zaimplementowane na jawne polecenie użytkownika przed formalnym
 odbiorem LAB2. Morfologia używa OpenCV. Zakres stosowania biblioteki i plan
 pozostałych zmian są w [DEC-10](../decisions/decision-log.md)
-i [backlogu](../../backlog/opencv-refactor.md). Menu `Segmentacja / Morfologia…` otwiera modalny
+i opisie algorytmów. Menu **LAB 3 → Morfologia…** otwiera modalny
 dialog. Użytkownik potwierdził akceptację zadania 3 przez prowadzącą.
 Kontrakt, odbiór i scenariusze regresji opisuje [dokumentacja morfologii](../LAB3_MORFOLOGIA.md).
 

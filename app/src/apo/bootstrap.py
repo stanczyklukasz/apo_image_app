@@ -2,6 +2,7 @@
 
 import sys
 
+from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication
 
 from apo.application.open_image import OpenImage
@@ -22,6 +23,6 @@ def run_application() -> int:
     service = WorkspaceService(
         OpenImage(OpenCvImageReader()), QtImageWriter(), object_report_writer=write_object_report
     )
-    window = MainWindow(service)
+    window = MainWindow(service, settings=QSettings("APO", "APO Studio", application))
     window.show()
     return application.exec()

@@ -7,7 +7,7 @@ Pozostałe zadania LAB3 nie są częścią tej implementacji.
 ## Korzystanie
 
 1. Otwórz obraz w skali szarości lub maskę binarną.
-2. W jego oknie wybierz `Segmentacja / Morfologia…`.
+2. W jego oknie wybierz **Segmentacja → Morfologia…** (w układzie LAB wybierz **LAB 3 → Morfologia…**).
 3. Wybierz operację i element strukturalny. Macierz pokazuje aktywne pola jako 1;
    środek znajduje się w wierszu 3, kolumnie 3 (indeksy 2, 2).
 4. Kliknij `Wykonaj - nowy obraz`. Dialog zamknie się, obliczenia wykonają się

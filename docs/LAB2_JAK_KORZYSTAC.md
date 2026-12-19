@@ -5,7 +5,7 @@ Materiał pomocniczy dla autora aplikacji. Źródło wymagań: `docs/LAB2_APOZ20
 ## Obsługa wspólna
 
 1. Otwórz w launcherze obraz szary 8-bitowy. Dla działania na dwóch lub większej liczbie obrazów otwórz także pozostałe, o tym samym rozmiarze.
-2. W **oknie obrazu** wybierz `Arytmetyka i filtry` i akcję z menu albo **Wszystkie operacje…**. Obraz, z którego uruchomiono narzędzie, to **A**.
+2. W **oknie obrazu** wybierz akcję w menu **Arytmetyka i filtry**. Pełną listę otwiera **Wszystkie operacje…**. Gdy włączysz **Menu LAB**, wybieraj akcje w **LAB 2**, a operacje bitowe i konwersje masek znajdziesz w **Logika i maski**. Obraz, z którego uruchomiono narzędzie, to **A**.
 3. Ustaw parametry i kliknij **Wykonaj - nowy obraz**. Nowe zgodne obrazy pojawiają się automatycznie na liście operandów.
 
 ## Zadanie 1 - arytmetyka bez OpenCV
@@ -72,7 +72,7 @@ Parametr **Wartość n** dotyczy tylko wariantów stałych. Te trzy sposoby są 
 
 ## Dlaczego lista jest długa?
 
-Pełna lista ma 17 pozycji. Najważniejsze operacje porównawcze oraz cztery filtry z zadania 3 są dostępne bezpośrednio w menu LAB 2.
+Pełna lista ma 17 pozycji. Główne operacje porównawcze i cztery filtry z zadania 3 są dostępne bezpośrednio w obu układach menu.
 
 ## Ważna uwaga o OpenCV
 
