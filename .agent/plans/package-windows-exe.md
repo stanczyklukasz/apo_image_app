@@ -2,7 +2,7 @@
 
 ## Goal
 
-Zbudować jeden plik `APO-Studio.exe` do uruchomienia bez osobnej
+Zbudować jeden plik `17821_APO-Studio.exe` do uruchomienia bez osobnej
 instalacji Pythona i zależności.
 
 ## Course requirements
@@ -27,7 +27,7 @@ Skrypt PowerShell używa wersji PyInstallera określonej przy wywołaniu.
 ## Implementation steps
 
 1. Dodać skrypt budowania.
-2. Wytworzyć `dist/APO-Studio.exe`.
+2. Wytworzyć `../../dist/17821_APO-Studio.exe`.
 3. Uruchomić kopię pliku samodzielnie poza katalogiem źródeł i sprawdzić GUI.
 
 ## Tests and verification
@@ -47,7 +47,7 @@ Dystrybucja ma postać jednego pliku i uruchamia się bez konsoli.
 
 ## Result
 
-`dist/APO-Studio.exe` to jeden plik PE x64 z podsystemem okienkowym.
+`../../dist/17821_APO-Studio.exe` to jeden plik PE x64 z podsystemem okienkowym.
 Na Windows 11 skopiowano sam EXE do oddzielnego katalogu i uruchomiono
 go bez ścieżek Pythona w środowisku testowym. W oknach aplikacji otwarto
 BMP, TIFF, PNG i JPEG. Pełny pytest źródeł zaliczył 328 testów.

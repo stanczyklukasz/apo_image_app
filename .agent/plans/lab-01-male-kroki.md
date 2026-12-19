@@ -18,7 +18,7 @@ i wyświetlenie obrazu bez cv2; szczegóły w [planie tego wycinka](open-image-w
 - `docs/requirements/lab-01.md`: uporządkowany zakres i niejednoznaczności.
 - `docs/requirements/course.md`: menu, wiele dokumentów, zapis pod nową nazwą.
 - `docs/requirements/algorithm-policy.md`: samodzielne implementacje.
-- Pomocniczo `docs/AlgorytmyPO-Z-2026_2027_1z4_W1.pdf`, s. 4–8 i 10–11:
+- Pomocniczo `../../docs/lectures/AlgorytmyPO-Z-2026_2027_1z4_W1.pdf`, s. 4–8 i 10–11:
   statystyki, histogram, wzory transformacji i przykłady operacji punktowych.
 
 | Część PDF-a | Punkty | Kroki |

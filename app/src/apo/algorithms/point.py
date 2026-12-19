@@ -118,7 +118,7 @@ def equalize_selective(pixels: NDArray[np.uint8]) -> NDArray[np.uint8]:
         if first_nonzero is None and cumulative:
             first_nonzero = cumulative
         if first_nonzero is None or total == first_nonzero:
-            mapped = level  # stały obraz, brak zdefiniowanego mianownika
+            mapped = level
         else:
             mapped = round((cumulative - first_nonzero) * 255 / (total - first_nonzero))
         mapping.append(max(0, min(255, mapped)))

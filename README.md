@@ -4,7 +4,7 @@ Aplikacja Windows do otwierania, porównywania i przetwarzania obrazów. Każdy 
 
 ## Wersja przenośna Windows
 
-Przekaż odbiorcy sam plik `dist/APO-Studio.exe`. Na Windows x64 uruchamia się dwuklikiem i ma dołączony Python oraz zależności aplikacji.
+Przekaż odbiorcy sam plik `dist/17821_APO-Studio.exe`. Na Windows x64 uruchamia się dwuklikiem i ma dołączony Python oraz zależności aplikacji.
 
 Aby zbudować plik ponownie na Windows, uruchom polecenie z katalogu projektu. Wymaga zainstalowanego `uv`.
 

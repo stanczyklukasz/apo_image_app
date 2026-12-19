@@ -19,7 +19,7 @@ try {
         throw "PyInstaller failed with exit code $LASTEXITCODE."
     }
 
-    Get-Item -LiteralPath 'dist/APO-Studio.exe'
+    Get-Item -LiteralPath 'dist/17821_APO-Studio.exe'
 } finally {
     Pop-Location
 }

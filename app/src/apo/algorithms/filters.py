@@ -70,7 +70,6 @@ KERNELS: dict[str, NDArray[np.float64]] = {
     **LAPLACIAN,
     **SOBEL,
     **KIRSCH,
-    # Laplasjan podstawowy z dodanym obrazem wejściowym.
     "laplace_sharp": np.array([[0, -1, 0], [-1, 5, -1], [0, -1, 0]], dtype=np.float64),
 }
 

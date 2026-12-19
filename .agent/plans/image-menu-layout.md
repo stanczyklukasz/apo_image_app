@@ -55,5 +55,5 @@ Oba układy są dostępne w menu Widok każdego obrazu. Przeszło 330 testów,
 w tym 28 uruchomionych osobno z natywnymi oknami Windows. Skróty histogramu
 i LUT sprawdzono w obu układach oraz po ponownym przełączeniu. Ruff
 i Pyright zgłaszają wcześniej występujące problemy w repozytorium.
-Przebudowany `dist/APO-Studio.exe` uruchomiono z osobnego katalogu
+Przebudowany `../../dist/17821_APO-Studio.exe` uruchomiono z osobnego katalogu
 i otwarto cztery pliki próbne w formatach BMP, TIFF, PNG i JPEG.
